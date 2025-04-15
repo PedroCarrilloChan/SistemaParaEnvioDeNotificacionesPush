@@ -22,14 +22,26 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-xl w-full rounded-lg shadow-xl p-6 md:p-8 mx-auto main-container-glass mt-16">
+      <div 
+        className="max-w-xl w-full rounded-lg p-6 md:p-8 mx-auto main-container-glass mt-16"
+        style={{ 
+          boxShadow: "0 15px 35px rgba(0, 0, 0, 0.15), 0 5px 15px rgba(0, 0, 0, 0.08)",
+          transform: "translateY(-2px)" 
+        }}>
         <Logo />
         
         <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand text-center">
           Notificaciones Push
         </h1>
         
-        <div className="bg-brand p-4 rounded-lg mb-6 text-white">
+        <div 
+          className="bg-brand p-4 rounded-lg mb-6 text-white relative"
+          style={{
+            boxShadow: "0 8px 20px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.15)",
+            transform: "translateY(0)",
+            zIndex: 1
+          }}
+        >
           <p className="text-sm md:text-base mb-3 flex items-start">
             <CheckIcon className="h-5 w-5 text-red-300 mr-2 flex-shrink-0 mt-0.5" />
             <span>Utiliza esta forma para mandar una notificación push a TODOS tus suscriptores.</span>
