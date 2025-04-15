@@ -116,7 +116,7 @@ export default function History() {
         </div>
         <div className="flex items-center space-x-4">
           <Link 
-            to="/" 
+            href="/" 
             className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
           >
             <ArrowLeftCircle className="h-4 w-4 mr-2" />
@@ -138,7 +138,7 @@ export default function History() {
               </p>
             </div>
             <div className="mt-4 md:mt-0">
-              <Link to="/" className="btn-primary py-2 px-4 rounded-md flex items-center">
+              <Link href="/" className="btn-primary py-2 px-4 rounded-md flex items-center">
                 <Clock3 className="h-4 w-4 mr-2" />
                 Nueva Notificación
               </Link>
