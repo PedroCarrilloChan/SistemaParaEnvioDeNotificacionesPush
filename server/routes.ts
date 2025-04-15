@@ -63,13 +63,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint for sending or scheduling notifications
   app.post("/api/notifications", async (req, res) => {
     try {
-      const { message, isScheduled, scheduledFor } = req.body;
+      const { message, isScheduled, scheduledFor, timeZone } = req.body;
+      
+      // Log para depuración
+      console.log("Recibiendo notificación:", { 
+        message, 
+        isScheduled, 
+        scheduledFor,
+        timeZone 
+      });
       
       // Validate input
       const result = notificationSchema.safeParse({
         message,
         isScheduled: isScheduled || false,
-        scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined
+        scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
+        timeZone
       });
       
       if (!result.success) {
@@ -89,6 +98,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             message: "La fecha de programación debe ser en el futuro" 
           });
         }
+        
+        // Log de zona horaria
+        console.log(`Programando notificación para ${scheduledDate.toISOString()} (Zona horaria: ${timeZone || 'No especificada'})`);
       }
       
       // Crear la notificación en el almacenamiento

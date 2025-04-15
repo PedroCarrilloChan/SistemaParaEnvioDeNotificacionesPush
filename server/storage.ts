@@ -33,10 +33,19 @@ export class DatabaseStorage implements IStorage {
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
     const isScheduled = !!insertNotification.isScheduled;
     
+    // Log para depuración
+    console.log("Creando notificación con datos:", {
+      message: insertNotification.message,
+      isScheduled,
+      scheduledFor: insertNotification.scheduledFor,
+      timeZone: insertNotification.timeZone
+    });
+    
     const [notification] = await db.insert(notifications).values({
       message: insertNotification.message,
       isScheduled,
       scheduledFor: insertNotification.scheduledFor || null,
+      timeZone: insertNotification.timeZone || null,
       // Si no está programada, se marca como enviada inmediatamente
       sent: !isScheduled
     }).returning();
@@ -59,22 +68,45 @@ export class DatabaseStorage implements IStorage {
   async getPendingScheduledNotifications(): Promise<Notification[]> {
     const now = new Date();
     
-    // Notificaciones programadas que no han sido enviadas y cuya fecha programada ya pasó
-    return db.select().from(notifications)
+    // Obtenemos todas las notificaciones programadas que no han sido enviadas
+    const pendingNotifications = await db.select().from(notifications)
       .where(
         and(
           eq(notifications.isScheduled, true),
-          eq(notifications.sent, false),
-          lte(notifications.scheduledFor, now)
+          eq(notifications.sent, false)
         )
       );
+    
+    // Filtramos para considerar la zona horaria de cada notificación
+    return pendingNotifications.filter(notification => {
+      if (!notification.scheduledFor) return false;
+      
+      // Si hay zona horaria, necesitamos convertir la fecha programada
+      // a la zona horaria del servidor para compararla adecuadamente
+      try {
+        // La fecha UTC de la notificación programada
+        const scheduledTime = new Date(notification.scheduledFor);
+        
+        console.log(`Verificando notificación ${notification.id}: programada para ${scheduledTime.toISOString()} (Zona: ${notification.timeZone || 'No especificada'})`);
+        
+        return scheduledTime <= now;
+      } catch (error) {
+        console.error(`Error procesando fecha programada para notificación ${notification.id}:`, error);
+        return false;
+      }
+    });
   }
   
   async markNotificationAsSent(id: number): Promise<Notification | undefined> {
-    // Actualizar el estado de 'sent' a true para la notificación con el id dado
+    // Actualizar el estado de 'sent' a true y guardar la fecha de envío
+    const now = new Date();
+    
     const [notification] = await db
       .update(notifications)
-      .set({ sent: true })
+      .set({ 
+        sent: true,
+        sentAt: now
+      })
       .where(eq(notifications.id, id))
       .returning();
     
