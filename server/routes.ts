@@ -23,12 +23,41 @@ async function sendPushNotification(message: string): Promise<any> {
       })
     });
     
+    // Capturar el texto de la respuesta primero
+    const text = await response.text();
+    
+    // Verificar el código de estado
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
+      // Intentar parsear el JSON si hay texto
+      if (text && text.trim() !== '') {
+        try {
+          const errorData = JSON.parse(text);
+          throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
+        } catch (jsonError) {
+          // Si falla el parseo, usar el texto tal cual
+          console.error("Error al parsear respuesta de error:", jsonError);
+          throw new Error(`Error enviando notificación: ${response.status} ${text || response.statusText}`);
+        }
+      } else {
+        // No hay texto, solo usar el código de estado
+        throw new Error(`Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`);
+      }
     }
     
-    return await response.json();
+    // Para respuestas exitosas
+    if (!text || text.trim() === '') {
+      console.warn("API devolvió respuesta vacía pero exitosa");
+      return { success: true, message: "Notificación enviada" };
+    }
+    
+    // Intentar parsear la respuesta como JSON
+    try {
+      return JSON.parse(text);
+    } catch (jsonError) {
+      console.warn("Respuesta de API no es JSON válido:", text);
+      // Si la respuesta es OK pero no es JSON válido, asumir éxito
+      return { success: true, message: "Notificación enviada" };
+    }
   } catch (error) {
     console.error("Error al enviar notificación:", error);
     throw error;
@@ -114,7 +143,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.markNotificationAsSent(notification.id);
         } catch (sendError) {
           console.error("Error al enviar notificación inmediata:", sendError);
-          // No fallamos la operación completa, ya tenemos la notificación guardada
+          
+          // Propagar el error al cliente para mejor manejo de UX
+          return res.status(500).json({
+            message: sendError.message || "Error al enviar la notificación",
+            notification: notification, // Devolver la notificación de todos modos
+            stored: true // Indicar que fue almacenada pero no enviada
+          });
         }
       }
       

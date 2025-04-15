@@ -101,8 +101,26 @@ export function NotificationForm() {
       }
     },
     onError: (error: any) => {
+      console.error("Error detallado:", error);
       setNotificationStatus('error');
-      setErrorMessage(error.message || "Error al enviar la notificación");
+      
+      // Mejorar el mensaje de error para mostrar al usuario
+      let errorMsg = "Error al enviar la notificación";
+      
+      if (error.message) {
+        if (error.message.includes("json") || error.message.includes("JSON")) {
+          // Error específico de parseo JSON
+          errorMsg = "Error al procesar la respuesta del servidor. Intenta de nuevo.";
+        } else if (error.message.includes("network") || error.message.includes("Failed to fetch")) {
+          // Error de red
+          errorMsg = "Error de conexión. Verifica tu conexión a internet e intenta de nuevo.";
+        } else {
+          // Usar el mensaje de error original si no es un caso especial
+          errorMsg = error.message;
+        }
+      }
+      
+      setErrorMessage(errorMsg);
     }
   });
 
@@ -404,6 +422,11 @@ export function NotificationForm() {
               {notificationStatus === 'success' && "Notificación enviada"}
               {notificationStatus === 'error' && "Error al enviar"}
             </DialogTitle>
+            <DialogDescription>
+              {notificationStatus === 'pending' && "Por favor espera mientras procesamos tu solicitud"}
+              {notificationStatus === 'success' && "Tu notificación ha sido procesada correctamente"}
+              {notificationStatus === 'error' && "Ha ocurrido un error al procesar tu solicitud"}
+            </DialogDescription>
           </DialogHeader>
           
           <div className="flex flex-col items-center justify-center py-6">
