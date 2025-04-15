@@ -8,6 +8,34 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased text-foreground;
+    background-color: #F0F0F2;
+    background-image: linear-gradient(to bottom, #f0f0f2, #f7f7f9);
   }
+}
+
+/* iMexico Real Estate color scheme */
+.nav-header {
+  background-color: #1A1E33;
+  color: white;
+}
+
+.btn-primary {
+  background-color: #E33E4D !important;
+  color: white !important;
+}
+
+.bg-brand {
+  background-color: #1A1E33;
+}
+
+.text-brand {
+  color: #1A1E33;
+}
+
+.card-glass {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px rgba(26, 30, 51, 0.1);
 }
