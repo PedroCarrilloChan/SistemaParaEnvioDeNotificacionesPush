@@ -5,24 +5,58 @@ import { notificationSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Helper function to check scheduler every minute
+// URL y token para el API de iMexico
+const SMARTPASS_API_URL = "https://pass.smartpasses.io/api/v1/loyalty/programs/5141195649187840/broadcast";
+const SMARTPASS_API_TOKEN = "qfoeaDWFgFJIAHhJYNIWSrqBsFefrLSOaOmVfOdXvKFZYTgNBvaYvnaCymVhSmvM";
+
+// Función para enviar una notificación a la API de SmartPass
+async function sendPushNotification(message: string): Promise<any> {
+  try {
+    const response = await fetch(SMARTPASS_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": SMARTPASS_API_TOKEN
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error("Error al enviar notificación:", error);
+    throw error;
+  }
+}
+
 function setupScheduler() {
   setInterval(async () => {
     try {
-      // Get all pending scheduled notifications
+      // Obtener todas las notificaciones programadas pendientes
       const pendingNotifications = await storage.getPendingScheduledNotifications();
       
       for (const notification of pendingNotifications) {
-        // In a real application, this would send the notification to subscribers
-        // through a push notification service
-        
-        // Mark the notification as sent
-        await storage.markNotificationAsSent(notification.id);
-        console.log(`Sent scheduled notification: ${notification.id}`);
+        try {
+          // Enviar la notificación usando la API de SmartPass
+          await sendPushNotification(notification.message);
+          
+          // Marcar la notificación como enviada
+          await storage.markNotificationAsSent(notification.id);
+          console.log(`Notificación programada enviada: ${notification.id}`);
+        } catch (sendError) {
+          console.error(`Error al enviar notificación programada ${notification.id}:`, sendError);
+        }
       }
     } catch (error) {
-      console.error("Error processing scheduled notifications:", error);
+      console.error("Error procesando notificaciones programadas:", error);
     }
-  }, 60000); // Check every minute
+  }, 60000); // Verificar cada minuto
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -40,32 +74,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!result.success) {
         return res.status(400).json({ 
-          message: "Invalid input", 
+          message: "Datos inválidos", 
           errors: result.error.errors 
         });
       }
       
-      // If it's scheduled, validate the date is in the future
+      // Si es programada, validar que la fecha sea en el futuro
       if (result.data.isScheduled && result.data.scheduledFor) {
         const scheduledDate = result.data.scheduledFor;
         const now = new Date();
         
         if (scheduledDate <= now) {
           return res.status(400).json({ 
-            message: "Scheduled time must be in the future" 
+            message: "La fecha de programación debe ser en el futuro" 
           });
         }
       }
       
-      // In a real application, this would send the notification to subscribers
-      // through a push notification service if not scheduled
-      
-      // Create the notification in storage
+      // Crear la notificación en el almacenamiento
       const notification = await storage.createNotification(result.data);
       
+      // Si no es programada, enviar inmediatamente a través de la API de SmartPass
+      if (!result.data.isScheduled) {
+        try {
+          await sendPushNotification(result.data.message);
+          // Marcar como enviada
+          await storage.markNotificationAsSent(notification.id);
+        } catch (sendError) {
+          console.error("Error al enviar notificación inmediata:", sendError);
+          // No fallamos la operación completa, ya tenemos la notificación guardada
+        }
+      }
+      
       const responseMessage = result.data.isScheduled 
-        ? "Notification scheduled successfully" 
-        : "Notification sent successfully";
+        ? "Notificación programada correctamente" 
+        : "Notificación enviada correctamente";
       
       return res.status(200).json({ 
         success: true, 
@@ -73,22 +116,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: responseMessage
       });
     } catch (error) {
-      console.error("Error with notification:", error);
+      console.error("Error con la notificación:", error);
       return res.status(500).json({ 
-        message: "Failed to process notification" 
+        message: "Error al procesar la notificación" 
       });
     }
   });
   
-  // API endpoint to get scheduled notifications
+  // API endpoint para obtener notificaciones programadas
   app.get("/api/notifications/scheduled", async (req, res) => {
     try {
       const notifications = await storage.getScheduledNotifications();
       return res.status(200).json(notifications);
     } catch (error) {
-      console.error("Error getting scheduled notifications:", error);
+      console.error("Error al obtener notificaciones programadas:", error);
       return res.status(500).json({ 
-        message: "Failed to get scheduled notifications" 
+        message: "Error al obtener notificaciones programadas" 
       });
     }
   });
