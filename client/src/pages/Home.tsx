@@ -8,17 +8,30 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
       {/* Header iMexico */}
-      <div className="w-full fixed top-0 left-0 nav-header py-4 px-6 shadow-md flex items-center justify-between z-10">
+      <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
         <div className="flex items-center">
           <img 
             src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
             alt="iMexico Real Estate" 
             className="h-8"
+            style={{ filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))" }}
           />
           <h2 className="ml-4 text-lg font-semibold hidden md:block">Portal de Notificaciones</h2>
         </div>
-        <div className="text-sm text-white/80">
-          Panel de Administración
+        <div className="flex items-center space-x-4">
+          <a 
+            href="/historial" 
+            className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+              <path d="M12 8v4l3 3"></path>
+              <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+            <span>Historial de Envíos</span>
+          </a>
+          <div className="text-sm text-white/80">
+            Panel de Administración
+          </div>
         </div>
       </div>
 

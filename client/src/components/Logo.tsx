@@ -7,17 +7,29 @@ export function Logo() {
     <div className="text-center">
       <div className="relative mx-auto mb-6">
         <div 
-          className="w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center mx-auto overflow-hidden bg-white"
+          className="w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center mx-auto overflow-hidden"
           style={{
             boxShadow: "0 10px 25px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1)",
-            transform: "translateY(-5px)"
+            transform: "translateY(-5px)",
+            background: "linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%)",
+            border: "2px solid rgba(255, 255, 255, 0.8)"
           }}
         >
-          <img 
-            className="w-3/4 h-3/4 object-contain"
-            src={logoUrl}
-            alt="iMexico Real Estate"
-          />
+          <div className="w-3/4 h-3/4 flex items-center justify-center relative">
+            <div 
+              className="absolute inset-0 rounded-full"
+              style={{ 
+                background: "radial-gradient(circle at center, rgba(227, 62, 77, 0.05) 0%, transparent 70%)",
+                filter: "blur(5px)"
+              }} 
+            />
+            <img 
+              className="w-full h-full object-contain relative z-10"
+              src={logoUrl}
+              alt="iMexico Real Estate"
+              style={{ filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))" }}
+            />
+          </div>
         </div>
       </div>
     </div>
