@@ -1,8 +1,8 @@
-import { users, type User, type InsertUser, type Notification, type InsertNotification } from "@shared/schema";
+import { users, notifications, type User, type InsertUser, type Notification, type InsertNotification } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, asc, lte } from "drizzle-orm";
 
-// modify the interface with any CRUD methods
-// you might need
-
+// Mantenemos la misma interfaz para asegurar compatibilidad
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -14,90 +14,73 @@ export interface IStorage {
   markNotificationAsSent(id: number): Promise<Notification | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private notifications: Map<number, Notification>;
-  currentUserId: number;
-  currentNotificationId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.notifications = new Map();
-    this.currentUserId = 1;
-    this.currentNotificationId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
 
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
-    const id = this.currentNotificationId++;
     const isScheduled = !!insertNotification.isScheduled;
     
-    const notification: Notification = { 
-      ...insertNotification, 
-      id, 
-      createdAt: new Date(),
+    const [notification] = await db.insert(notifications).values({
+      message: insertNotification.message,
       isScheduled,
       scheduledFor: insertNotification.scheduledFor || null,
-      // If it's not scheduled, it's sent right away
+      // Si no está programada, se marca como enviada inmediatamente
       sent: !isScheduled
-    };
+    }).returning();
     
-    this.notifications.set(id, notification);
     return notification;
   }
 
   async getNotifications(): Promise<Notification[]> {
-    return Array.from(this.notifications.values())
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    // Ordenados por fecha de creación descendente (más reciente primero)
+    return db.select().from(notifications).orderBy(desc(notifications.createdAt));
   }
   
   async getScheduledNotifications(): Promise<Notification[]> {
-    return Array.from(this.notifications.values())
-      .filter(notification => notification.isScheduled)
-      .sort((a, b) => {
-        // Sort by scheduledFor date
-        if (a.scheduledFor && b.scheduledFor) {
-          return a.scheduledFor.getTime() - b.scheduledFor.getTime();
-        }
-        return 0;
-      });
+    // Solo notificaciones programadas, ordenadas por fecha programada ascendente
+    return db.select().from(notifications)
+      .where(eq(notifications.isScheduled, true))
+      .orderBy(asc(notifications.scheduledFor));
   }
   
   async getPendingScheduledNotifications(): Promise<Notification[]> {
     const now = new Date();
-    return Array.from(this.notifications.values())
-      .filter(notification => 
-        notification.isScheduled && 
-        !notification.sent && 
-        notification.scheduledFor && 
-        notification.scheduledFor <= now
+    
+    // Notificaciones programadas que no han sido enviadas y cuya fecha programada ya pasó
+    return db.select().from(notifications)
+      .where(
+        and(
+          eq(notifications.isScheduled, true),
+          eq(notifications.sent, false),
+          lte(notifications.scheduledFor, now)
+        )
       );
   }
   
   async markNotificationAsSent(id: number): Promise<Notification | undefined> {
-    const notification = this.notifications.get(id);
-    if (notification) {
-      notification.sent = true;
-      this.notifications.set(id, notification);
-    }
+    // Actualizar el estado de 'sent' a true para la notificación con el id dado
+    const [notification] = await db
+      .update(notifications)
+      .set({ sent: true })
+      .where(eq(notifications.id, id))
+      .returning();
+    
     return notification;
   }
 }
 
-export const storage = new MemStorage();
+// Usamos la implementación de base de datos en lugar de la memoria
+export const storage = new DatabaseStorage();
