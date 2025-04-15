@@ -146,7 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Propagar el error al cliente para mejor manejo de UX
           return res.status(500).json({
-            message: sendError.message || "Error al enviar la notificación",
+            message: sendError instanceof Error ? sendError.message : "Error al enviar la notificación",
             notification: notification, // Devolver la notificación de todos modos
             stored: true // Indicar que fue almacenada pero no enviada
           });

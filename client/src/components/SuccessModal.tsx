@@ -29,34 +29,34 @@ export function SuccessModal({
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="bg-primary-800/80 text-white backdrop-blur-md border border-white/10 p-6 rounded-xl max-w-md">
+      <DialogContent className="bg-white text-gray-800 shadow-2xl border border-gray-200 p-6 rounded-xl max-w-md">
         <div className="text-center">
-          <div className={`w-16 h-16 mx-auto ${isScheduled ? 'bg-blue-500' : 'bg-green-500'} rounded-full flex items-center justify-center mb-4`}>
+          <div className={`w-20 h-20 mx-auto ${isScheduled ? 'bg-blue-500' : 'bg-green-500'} rounded-full flex items-center justify-center mb-6 shadow-lg`}>
             {isScheduled ? (
-              <Clock className="h-8 w-8 text-white" />
+              <Clock className="h-10 w-10 text-white" />
             ) : (
-              <CheckIcon className="h-8 w-8 text-white" />
+              <CheckIcon className="h-10 w-10 text-white" />
             )}
           </div>
           
           {isScheduled ? (
             <>
-              <h3 className="text-xl font-bold mb-2">¡Notificación Programada!</h3>
-              <p className="mb-6">
+              <h3 className="text-2xl font-bold mb-3 text-blue-600">¡Notificación Programada!</h3>
+              <p className="mb-6 text-gray-700">
                 Tu notificación ha sido programada exitosamente
                 {scheduledFor ? ` para ${formatDate(scheduledFor)}` : ''}.
               </p>
             </>
           ) : (
             <>
-              <h3 className="text-xl font-bold mb-2">¡Notificación Enviada!</h3>
-              <p className="mb-6">Tu notificación ha sido enviada exitosamente a todos tus suscriptores.</p>
+              <h3 className="text-2xl font-bold mb-3 text-green-600">¡Notificación Enviada!</h3>
+              <p className="mb-6 text-gray-700">Tu notificación ha sido enviada exitosamente a todos tus suscriptores.</p>
             </>
           )}
           
           <Button 
             onClick={onClose}
-            className="bg-white text-primary-700 hover:bg-gray-100"
+            className="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-lg shadow-md border-none min-w-32 text-base"
           >
             Aceptar
           </Button>
