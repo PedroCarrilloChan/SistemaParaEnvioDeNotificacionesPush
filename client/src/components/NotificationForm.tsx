@@ -32,6 +32,7 @@ import {
   SendIcon 
 } from "lucide-react";
 import { notificationSchema } from "@shared/schema";
+import { queryClient } from "@/lib/queryClient";
 import { SuccessModal } from "./SuccessModal";
 import { z } from "zod";
 import { Switch } from "@/components/ui/switch";
@@ -88,6 +89,10 @@ export function NotificationForm() {
     mutationFn: sendNotification,
     onSuccess: () => {
       setNotificationStatus('success');
+      
+      // Invalidar el caché para que se actualice la vista de historial
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      
       // Si es una notificación inmediata, mostrar el diálogo de estado
       if (!form.getValues().isScheduled) {
         setTimeout(() => {
