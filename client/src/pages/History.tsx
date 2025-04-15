@@ -4,7 +4,7 @@ import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Calendar, AlarmClock, Clock3, XCircle, ArrowLeftCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getScheduledNotifications } from "@/lib/api";
+import { getAllNotifications } from "@/lib/api";
 import { Link } from "wouter";
 
 type NotificationStatus = "sent" | "scheduled" | "pending" | "failed";
@@ -24,17 +24,17 @@ export default function History() {
 
   // Fetch all notifications
   const { data: notifications, isLoading } = useQuery({
-    queryKey: ['/api/notifications/scheduled'],
-    queryFn: getScheduledNotifications
+    queryKey: ['/api/notifications'],
+    queryFn: getAllNotifications
   });
 
   // Filter notifications based on tab
   const immediateNotifications = notifications?.filter(
-    (notification) => !notification.isScheduled
+    (notification: Notification) => !notification.isScheduled
   ) || [];
 
   const scheduledNotifications = notifications?.filter(
-    (notification) => notification.isScheduled
+    (notification: Notification) => notification.isScheduled
   ) || [];
 
   // Function to determine status of notification
@@ -173,7 +173,7 @@ export default function History() {
                       </tr>
                     </thead>
                     <tbody>
-                      {immediateNotifications.map((notification) => {
+                      {immediateNotifications.map((notification: Notification) => {
                         const status = getStatus(notification);
                         return (
                           <tr key={notification.id}>
@@ -208,7 +208,7 @@ export default function History() {
                       </tr>
                     </thead>
                     <tbody>
-                      {scheduledNotifications.map((notification) => {
+                      {scheduledNotifications.map((notification: Notification) => {
                         const status = getStatus(notification);
                         return (
                           <tr key={notification.id}>

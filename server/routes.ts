@@ -170,10 +170,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // API endpoint para obtener todas las notificaciones
+  app.get("/api/notifications", async (req, res) => {
+    try {
+      const notifications = await storage.getNotifications();
+      return res.status(200).json(notifications);
+    } catch (error) {
+      console.error("Error al obtener notificaciones:", error);
+      return res.status(500).json({ 
+        message: "Error al obtener notificaciones" 
+      });
+    }
+  });
+  
   // API endpoint para obtener notificaciones programadas
   app.get("/api/notifications/scheduled", async (req, res) => {
     try {
-      const notifications = await storage.getScheduledNotifications();
+      const notifications = await storage.getNotifications();
       return res.status(200).json(notifications);
     } catch (error) {
       console.error("Error al obtener notificaciones programadas:", error);

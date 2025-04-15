@@ -101,3 +101,8 @@ export async function getScheduledNotifications() {
   const response = await apiRequest("GET", "/api/notifications/scheduled");
   return response.json();
 }
+
+export async function getAllNotifications() {
+  const response = await apiRequest("GET", "/api/notifications");
+  return response.json();
+}
