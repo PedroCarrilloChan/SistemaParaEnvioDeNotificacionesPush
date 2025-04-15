@@ -9,6 +9,9 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   createNotification(notification: InsertNotification): Promise<Notification>;
   getNotifications(): Promise<Notification[]>;
+  getScheduledNotifications(): Promise<Notification[]>;
+  getPendingScheduledNotifications(): Promise<Notification[]>;
+  markNotificationAsSent(id: number): Promise<Notification | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -43,11 +46,18 @@ export class MemStorage implements IStorage {
 
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
     const id = this.currentNotificationId++;
+    const isScheduled = !!insertNotification.isScheduled;
+    
     const notification: Notification = { 
       ...insertNotification, 
       id, 
-      createdAt: new Date() 
+      createdAt: new Date(),
+      isScheduled,
+      scheduledFor: insertNotification.scheduledFor || null,
+      // If it's not scheduled, it's sent right away
+      sent: !isScheduled
     };
+    
     this.notifications.set(id, notification);
     return notification;
   }
@@ -55,6 +65,38 @@ export class MemStorage implements IStorage {
   async getNotifications(): Promise<Notification[]> {
     return Array.from(this.notifications.values())
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+  
+  async getScheduledNotifications(): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.isScheduled)
+      .sort((a, b) => {
+        // Sort by scheduledFor date
+        if (a.scheduledFor && b.scheduledFor) {
+          return a.scheduledFor.getTime() - b.scheduledFor.getTime();
+        }
+        return 0;
+      });
+  }
+  
+  async getPendingScheduledNotifications(): Promise<Notification[]> {
+    const now = new Date();
+    return Array.from(this.notifications.values())
+      .filter(notification => 
+        notification.isScheduled && 
+        !notification.sent && 
+        notification.scheduledFor && 
+        notification.scheduledFor <= now
+      );
+  }
+  
+  async markNotificationAsSent(id: number): Promise<Notification | undefined> {
+    const notification = this.notifications.get(id);
+    if (notification) {
+      notification.sent = true;
+      this.notifications.set(id, notification);
+    }
+    return notification;
   }
 }
 

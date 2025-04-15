@@ -8,31 +8,59 @@ import {
   FormField, 
   FormItem, 
   FormLabel, 
-  FormMessage 
+  FormMessage,
+  FormDescription
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { 
+  Tabs, 
+  TabsContent, 
+  TabsList, 
+  TabsTrigger 
+} from "@/components/ui/tabs";
 import { sendNotification } from "@/lib/api";
-import { BellIcon, SendIcon } from "lucide-react";
+import { BellIcon, SendIcon, Clock, CalendarIcon } from "lucide-react";
 import { notificationSchema } from "@shared/schema";
 import { SuccessModal } from "./SuccessModal";
+import { z } from "zod";
+import { Switch } from "@/components/ui/switch";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+
+// Extended schema for the form
+const formSchema = z.object({
+  message: z.string()
+    .min(1, "Message is required")
+    .max(120, "Message must be 120 characters or less"),
+  isScheduled: z.boolean().default(false),
+  scheduledFor: z.date().optional(),
+  scheduledTime: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export function NotificationForm() {
   const [showModal, setShowModal] = useState(false);
+  const [activeTab, setActiveTab] = useState("immediate");
+  const [scheduledDateTime, setScheduledDateTime] = useState<Date | undefined>();
   const MAX_CHARS = 120;
 
-  const form = useForm({
-    resolver: zodResolver(notificationSchema),
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       message: "",
+      isScheduled: false,
     },
   });
 
   const message = form.watch("message");
   const charCount = message.length;
   const isWarning = charCount > 100;
-
+  
   const mutation = useMutation({
     mutationFn: sendNotification,
     onSuccess: () => {
@@ -40,73 +68,223 @@ export function NotificationForm() {
     },
   });
 
-  function onSubmit(data: { message: string }) {
-    mutation.mutate(data);
+  function onSubmit(data: FormValues) {
+    let scheduledFor: Date | undefined;
+    
+    // If this is a scheduled notification, validate both date and time are present
+    if (data.isScheduled) {
+      if (!data.scheduledFor) {
+        form.setError("scheduledFor", { 
+          type: "required", 
+          message: "Debes seleccionar una fecha" 
+        });
+        return;
+      }
+      
+      if (!data.scheduledTime) {
+        form.setError("scheduledTime", { 
+          type: "required", 
+          message: "Debes seleccionar una hora" 
+        });
+        return;
+      }
+      
+      // Combine date and time
+      const [hours, minutes] = data.scheduledTime.split(':').map(Number);
+      scheduledFor = new Date(data.scheduledFor);
+      scheduledFor.setHours(hours, minutes);
+      
+      // Validate the combined date/time is in the future
+      if (scheduledFor <= new Date()) {
+        form.setError("scheduledTime", { 
+          type: "validate", 
+          message: "La fecha y hora de programación debe ser en el futuro" 
+        });
+        return;
+      }
+      
+      setScheduledDateTime(scheduledFor);
+    }
+    
+    mutation.mutate({
+      message: data.message,
+      isScheduled: data.isScheduled,
+      scheduledFor: scheduledFor,
+    });
   }
 
   function closeModal() {
     setShowModal(false);
     form.reset();
   }
+  
+  // Handle tab changes
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    form.setValue("isScheduled", value === "scheduled");
+    if (value === "immediate") {
+      form.setValue("scheduledFor", undefined);
+      form.setValue("scheduledTime", undefined);
+    }
+  };
 
   return (
     <>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="text-left">
-          <FormField
-            control={form.control}
-            name="message"
-            render={({ field }) => (
-              <FormItem className="mb-6">
-                <FormLabel>Notification Message</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Textarea
-                      placeholder="Type your notification message here..."
-                      rows={4}
-                      maxLength={MAX_CHARS}
-                      className="block w-full p-4 border border-gray-300 rounded-lg bg-white/90 text-gray-900 text-sm focus:ring-primary focus:border-primary resize-none"
-                      {...field}
-                    />
-                    <div className={`absolute bottom-3 right-3 text-xs ${isWarning ? 'text-red-500 font-bold' : 'text-gray-500'}`}>
-                      <span>{charCount}</span>/<span>{MAX_CHARS}</span>
+      <Tabs 
+        defaultValue="immediate" 
+        value={activeTab} 
+        onValueChange={handleTabChange}
+        className="w-full"
+      >
+        <TabsList className="grid grid-cols-2 mb-6">
+          <TabsTrigger value="immediate" className="flex items-center gap-2">
+            <SendIcon className="h-4 w-4" />
+            Enviar Ahora
+          </TabsTrigger>
+          <TabsTrigger value="scheduled" className="flex items-center gap-2">
+            <Clock className="h-4 w-4" />
+            Programar
+          </TabsTrigger>
+        </TabsList>
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="text-left">
+            <FormField
+              control={form.control}
+              name="message"
+              render={({ field }) => (
+                <FormItem className="mb-6">
+                  <FormLabel>Mensaje de Notificación</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Textarea
+                        placeholder="Escribe el mensaje de la notificación aquí..."
+                        rows={4}
+                        maxLength={MAX_CHARS}
+                        className="block w-full p-4 border border-gray-300 rounded-lg bg-white/90 text-gray-900 text-sm focus:ring-primary focus:border-primary resize-none"
+                        {...field}
+                      />
+                      <div className={`absolute bottom-3 right-3 text-xs ${isWarning ? 'text-red-500 font-bold' : 'text-gray-500'}`}>
+                        <span>{charCount}</span>/<span>{MAX_CHARS}</span>
+                      </div>
                     </div>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <Card className="flex items-center justify-between p-4 rounded-xl mb-6 bg-white/25 backdrop-blur-md border border-white/30">
-            <div className="flex items-center">
-              <BellIcon className="text-primary mr-3 h-5 w-5" />
-              <div>
-                <h3 className="text-sm font-medium text-gray-900">Preview</h3>
-                <p className="text-sm text-gray-600 italic">
-                  {message ? message : "Your message will appear here..."}
-                </p>
+            <TabsContent value="scheduled" className="mt-0 mb-6">
+              <Card className="p-4 bg-white/30 backdrop-blur-sm border border-white/30">
+                <div className="space-y-4">
+                  {/* Date picker */}
+                  <FormField
+                    control={form.control}
+                    name="scheduledFor"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fecha</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={`w-full pl-3 text-left font-normal ${!field.value ? "text-muted-foreground" : ""}`}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP", { locale: es })
+                                ) : (
+                                  <span>Selecciona una fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 bg-white" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) => date < new Date()}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {/* Time picker */}
+                  <FormField
+                    control={form.control}
+                    name="scheduledTime"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Hora</FormLabel>
+                        <FormControl>
+                          <input
+                            type="time"
+                            className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormDescription className="text-xs text-gray-500">
+                    Las notificaciones programadas se enviarán automáticamente en la fecha y hora seleccionadas.
+                  </FormDescription>
+                </div>
+              </Card>
+            </TabsContent>
+
+            <Card className="flex items-center justify-between p-4 rounded-xl mb-6 bg-white/25 backdrop-blur-md border border-white/30">
+              <div className="flex items-center">
+                <BellIcon className="text-primary mr-3 h-5 w-5" />
+                <div>
+                  <h3 className="text-sm font-medium text-gray-900">Vista Previa</h3>
+                  <p className="text-sm text-gray-600 italic">
+                    {message ? message : "Tu mensaje aparecerá aquí..."}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div>
-              <span className="text-xs bg-gray-200 px-2 py-1 rounded-full text-gray-700">Mobile</span>
-            </div>
-          </Card>
+              <div>
+                <span className="text-xs bg-gray-200 px-2 py-1 rounded-full text-gray-700">Mobile</span>
+              </div>
+            </Card>
 
-          <div className="text-center">
-            <Button 
-              type="submit" 
-              className="w-full md:w-auto bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-700 text-white font-medium py-6 px-8 rounded-xl shadow-lg transition-all duration-300"
-              disabled={mutation.isPending}
-            >
-              <SendIcon className="h-4 w-4 mr-2" />
-              {mutation.isPending ? "Sending..." : "Send Notification"}
-            </Button>
-          </div>
-        </form>
-      </Form>
+            <div className="text-center">
+              <Button 
+                type="submit" 
+                className="w-full md:w-auto bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-700 text-white font-medium py-6 px-8 rounded-xl shadow-lg transition-all duration-300"
+                disabled={mutation.isPending}
+              >
+                {activeTab === "immediate" ? (
+                  <>
+                    <SendIcon className="h-4 w-4 mr-2" />
+                    {mutation.isPending ? "Enviando..." : "Enviar Notificación"}
+                  </>
+                ) : (
+                  <>
+                    <Clock className="h-4 w-4 mr-2" />
+                    {mutation.isPending ? "Programando..." : "Programar Notificación"}
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </Tabs>
 
-      <SuccessModal open={showModal} onClose={closeModal} />
+      <SuccessModal 
+        open={showModal} 
+        onClose={closeModal} 
+        isScheduled={form.getValues().isScheduled}
+        scheduledFor={scheduledDateTime}
+      />
     </>
   );
 }
