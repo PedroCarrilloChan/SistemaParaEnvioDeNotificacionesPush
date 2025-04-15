@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
@@ -23,19 +23,19 @@ export default function History() {
   const [activeTab, setActiveTab] = useState<"immediate" | "scheduled">("immediate");
 
   // Fetch all notifications
-  const { data: notifications, isLoading } = useQuery({
+  const { data: notifications = [], isLoading } = useQuery({
     queryKey: ['/api/notifications'],
     queryFn: getAllNotifications
   });
 
   // Filter notifications based on tab
-  const immediateNotifications = notifications?.filter(
-    (notification: Notification) => !notification.isScheduled
-  ) || [];
+  const immediateNotifications = Array.isArray(notifications) 
+    ? notifications.filter((notification: Notification) => !notification.isScheduled) 
+    : [];
 
-  const scheduledNotifications = notifications?.filter(
-    (notification: Notification) => notification.isScheduled
-  ) || [];
+  const scheduledNotifications = Array.isArray(notifications) 
+    ? notifications.filter((notification: Notification) => notification.isScheduled) 
+    : [];
 
   // Function to determine status of notification
   const getStatus = (notification: Notification): NotificationStatus => {

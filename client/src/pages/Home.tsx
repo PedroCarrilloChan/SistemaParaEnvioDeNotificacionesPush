@@ -1,10 +1,10 @@
 import React from "react";
 import { Logo } from "@/components/Logo";
 import { NotificationForm } from "@/components/NotificationForm";
-import { CheckIcon, InfoIcon, Building2Icon } from "lucide-react";
+import { CheckIcon, InfoIcon, Building2Icon, ClockIcon } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Home() {
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
       {/* Header iMexico */}
@@ -19,16 +19,13 @@ export default function Home() {
           <h2 className="ml-4 text-lg font-semibold hidden md:block">Portal de Notificaciones</h2>
         </div>
         <div className="flex items-center space-x-4">
-          <a 
+          <Link 
             href="/historial" 
             className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
-              <path d="M12 8v4l3 3"></path>
-              <circle cx="12" cy="12" r="10"></circle>
-            </svg>
+            <ClockIcon className="h-4 w-4 mr-2" />
             <span>Historial de Envíos</span>
-          </a>
+          </Link>
           <div className="text-sm text-white/80">
             Panel de Administración
           </div>
