@@ -177,81 +177,83 @@ export function NotificationForm() {
             <TabsContent value="scheduled" className="mt-0 mb-6">
               <Card className="p-4 card-glass">
                 <div className="space-y-4">
-                  {/* Date picker */}
-                  <FormField
-                    control={form.control}
-                    name="scheduledFor"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel>Fecha</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={`w-full pl-3 text-left font-normal ${!field.value ? "text-muted-foreground" : ""}`}
-                              >
-                                {field.value ? (
-                                  format(field.value, "PPP", { locale: es })
-                                ) : (
-                                  <span>Selecciona una fecha</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0 bg-white" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) => date < new Date()}
-                              initialFocus
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Date picker */}
+                    <FormField
+                      control={form.control}
+                      name="scheduledFor"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Fecha</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  className={`w-full pl-3 text-left font-normal transition-all ${!field.value ? "text-muted-foreground" : ""}`}
+                                >
+                                  {field.value ? (
+                                    format(field.value, "PPP", { locale: es })
+                                  ) : (
+                                    <span>Selecciona una fecha</span>
+                                  )}
+                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 bg-white" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date()}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    {/* Time picker */}
+                    <FormField
+                      control={form.control}
+                      name="scheduledTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Hora</FormLabel>
+                          <FormControl>
+                            <input
+                              type="time"
+                              className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
+                              {...field}
                             />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                   
-                  {/* Time picker */}
-                  <FormField
-                    control={form.control}
-                    name="scheduledTime"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Hora</FormLabel>
-                        <FormControl>
-                          <input
-                            type="time"
-                            className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormDescription className="text-xs text-gray-500">
+                  <FormDescription className="text-xs text-gray-500 mt-2">
                     Las notificaciones programadas se enviarán automáticamente en la fecha y hora seleccionadas.
                   </FormDescription>
                 </div>
               </Card>
             </TabsContent>
 
-            <Card className="flex items-center justify-between p-4 rounded-lg mb-6 card-glass">
-              <div className="flex items-center">
-                <BellIcon className="text-primary mr-3 h-5 w-5" />
-                <div>
+            <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg mb-6 card-glass">
+              <div className="flex items-center w-full sm:w-auto mb-3 sm:mb-0">
+                <BellIcon className="text-primary mr-3 h-5 w-5 flex-shrink-0" />
+                <div className="flex-grow">
                   <h3 className="text-sm font-medium text-gray-900">Vista Previa</h3>
-                  <p className="text-sm text-gray-600 italic">
+                  <p className="text-sm text-gray-600 italic break-words max-w-full sm:max-w-xs md:max-w-sm">
                     {message ? message : "Tu mensaje aparecerá aquí..."}
                   </p>
                 </div>
               </div>
-              <div>
+              <div className="flex-shrink-0 w-full sm:w-auto text-right mt-1 sm:mt-0">
                 <span className="text-xs bg-gray-200 px-2 py-1 rounded-full text-gray-700">Mobile</span>
               </div>
             </Card>
@@ -259,18 +261,18 @@ export function NotificationForm() {
             <div className="text-center">
               <Button 
                 type="submit" 
-                className="w-full md:w-auto bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-medium py-6 px-8 rounded-lg shadow-lg transition-all duration-300 btn-primary"
+                className="w-full sm:w-auto bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-medium py-4 md:py-6 px-4 md:px-8 rounded-lg shadow-lg transition-all duration-300 btn-primary"
                 disabled={mutation.isPending}
               >
                 {activeTab === "immediate" ? (
                   <>
                     <SendIcon className="h-4 w-4 mr-2" />
-                    {mutation.isPending ? "Enviando..." : "Enviar Notificación"}
+                    <span className="text-sm md:text-base">{mutation.isPending ? "Enviando..." : "Enviar Notificación"}</span>
                   </>
                 ) : (
                   <>
                     <Clock className="h-4 w-4 mr-2" />
-                    {mutation.isPending ? "Programando..." : "Programar Notificación"}
+                    <span className="text-sm md:text-base">{mutation.isPending ? "Programando..." : "Programar Notificación"}</span>
                   </>
                 )}
               </Button>
