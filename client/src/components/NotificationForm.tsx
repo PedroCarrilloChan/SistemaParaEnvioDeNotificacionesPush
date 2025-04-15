@@ -34,11 +34,12 @@ import { es } from "date-fns/locale";
 // Extended schema for the form
 const formSchema = z.object({
   message: z.string()
-    .min(1, "Message is required")
-    .max(120, "Message must be 120 characters or less"),
+    .min(1, "El mensaje es obligatorio")
+    .max(120, "El mensaje debe tener 120 caracteres o menos"),
   isScheduled: z.boolean().default(false),
   scheduledFor: z.date().optional(),
   scheduledTime: z.string().optional(),
+  timeZone: z.string().optional(), // Zona horaria para ajustes
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -71,7 +72,10 @@ export function NotificationForm() {
   function onSubmit(data: FormValues) {
     let scheduledFor: Date | undefined;
     
-    // If this is a scheduled notification, validate both date and time are present
+    // Capturar la zona horaria local del navegador
+    const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
+    // Si es una notificación programada, validar que la fecha y hora estén presentes
     if (data.isScheduled) {
       if (!data.scheduledFor) {
         form.setError("scheduledFor", { 
@@ -89,12 +93,12 @@ export function NotificationForm() {
         return;
       }
       
-      // Combine date and time
+      // Combinar fecha y hora
       const [hours, minutes] = data.scheduledTime.split(':').map(Number);
       scheduledFor = new Date(data.scheduledFor);
       scheduledFor.setHours(hours, minutes);
       
-      // Validate the combined date/time is in the future
+      // Validar que la fecha/hora combinada sea en el futuro
       if (scheduledFor <= new Date()) {
         form.setError("scheduledTime", { 
           type: "validate", 
@@ -103,13 +107,16 @@ export function NotificationForm() {
         return;
       }
       
+      console.log(`Programando para: ${scheduledFor.toISOString()} (Zona horaria: ${localTimeZone})`);
       setScheduledDateTime(scheduledFor);
     }
     
+    // Mutar con todos los datos, incluyendo la zona horaria
     mutation.mutate({
       message: data.message,
       isScheduled: data.isScheduled,
       scheduledFor: scheduledFor,
+      timeZone: localTimeZone // Añadir la zona horaria local
     });
   }
 

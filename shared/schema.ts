@@ -13,8 +13,10 @@ export const notifications = pgTable("notifications", {
   message: text("message").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   scheduledFor: timestamp("scheduled_for"),
+  timeZone: text("time_zone"),  // Zona horaria para ajustar la hora programada
   isScheduled: boolean("is_scheduled").default(false).notNull(),
   sent: boolean("sent").default(false).notNull(),
+  sentAt: timestamp("sent_at"),  // Añadimos cuando fue enviada la notificación
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -28,9 +30,10 @@ export const notificationSchema = createInsertSchema(notifications)
   })
   .extend({
     message: z.string()
-      .min(1, "Message is required")
-      .max(120, "Message must be 120 characters or less"),
+      .min(1, "El mensaje es obligatorio")
+      .max(120, "El mensaje debe tener 120 caracteres o menos"),
     scheduledFor: z.date().optional(),
+    timeZone: z.string().optional(),  // Zona horaria opcional
     isScheduled: z.boolean().optional().default(false)
   });
 

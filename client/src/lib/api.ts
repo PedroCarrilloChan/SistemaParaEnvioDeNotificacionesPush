@@ -8,6 +8,7 @@ interface NotificationData {
   message: string;
   isScheduled?: boolean;
   scheduledFor?: Date | string;
+  timeZone?: string;  // Añadimos zona horaria
 }
 
 export async function sendNotification(data: NotificationData) {
