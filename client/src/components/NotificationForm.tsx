@@ -347,12 +347,129 @@ export function NotificationForm() {
         </Form>
       </Tabs>
 
+      {/* Modal de éxito (existente) */}
       <SuccessModal 
         open={showModal} 
         onClose={closeModal} 
         isScheduled={form.getValues().isScheduled}
         scheduledFor={scheduledDateTime}
       />
+
+      {/* Diálogo de confirmación */}
+      <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar envío</DialogTitle>
+            <DialogDescription>
+              {form.getValues().isScheduled 
+                ? "¿Estás seguro de que deseas programar esta notificación? Una vez programada, no podrá ser cancelada."
+                : "¿Estás seguro de que deseas enviar esta notificación ahora? No podrá ser cancelada una vez enviada."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="text-sm rounded-lg bg-gray-50 p-4 my-4 border border-gray-200">
+            <p className="font-medium mb-1">Vista previa del mensaje:</p>
+            <p className="text-gray-700">{form.getValues().message}</p>
+          </div>
+          <DialogFooter className="flex justify-between sm:justify-between">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setConfirmDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button 
+              type="button" 
+              onClick={() => {
+                setConfirmDialogOpen(false);
+                const { scheduledFor } = validateFormData(form.getValues());
+                sendNotificationData(scheduledFor);
+              }}
+              className="bg-primary text-white"
+            >
+              {form.getValues().isScheduled 
+                ? "Programar Notificación" 
+                : "Enviar Notificación"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Diálogo de estado */}
+      <Dialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {notificationStatus === 'pending' && "Enviando notificación..."}
+              {notificationStatus === 'success' && "Notificación enviada"}
+              {notificationStatus === 'error' && "Error al enviar"}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="flex flex-col items-center justify-center py-6">
+            {notificationStatus === 'pending' && (
+              <div className="text-center">
+                <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+                <p className="text-gray-600 mt-2">
+                  {form.getValues().isScheduled 
+                    ? "Programando tu notificación..." 
+                    : "Enviando tu notificación..."}
+                </p>
+              </div>
+            )}
+            
+            {notificationStatus === 'success' && (
+              <div className="text-center">
+                <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="h-8 w-8 text-green-600" />
+                </div>
+                <p className="text-gray-600 mt-2">
+                  {form.getValues().isScheduled 
+                    ? "¡Notificación programada con éxito!" 
+                    : "¡Notificación enviada con éxito!"}
+                </p>
+              </div>
+            )}
+            
+            {notificationStatus === 'error' && (
+              <div className="text-center">
+                <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="h-8 w-8 text-red-600" />
+                </div>
+                <p className="text-gray-600 mt-2">{errorMessage}</p>
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter className="flex sm:justify-between">
+            {notificationStatus !== 'pending' && (
+              <>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setStatusDialogOpen(false);
+                    if (notificationStatus === 'success') {
+                      form.reset();
+                    }
+                  }}
+                  className="w-full sm:w-auto"
+                >
+                  {notificationStatus === 'success' ? "Enviar otra" : "Intentar de nuevo"}
+                </Button>
+                
+                <a 
+                  href="/"
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 rounded-md w-full sm:w-auto"
+                >
+                  <Home className="mr-2 h-4 w-4" />
+                  Volver al inicio
+                </a>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
