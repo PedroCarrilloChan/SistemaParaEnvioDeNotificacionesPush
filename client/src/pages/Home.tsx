@@ -7,7 +7,7 @@ export default function Home() {
   const [logoUrl, setLogoUrl] = useState("https://img.iproperty.com.mx/medium/partners/imexico/logo.png");
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
       {/* Header iMexico */}
       <div className="w-full fixed top-0 left-0 nav-header py-4 px-6 shadow-md flex items-center justify-between z-10">
         <div className="flex items-center">
@@ -23,7 +23,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-xl w-full rounded-lg shadow-xl p-6 md:p-8 mx-auto card-glass mt-16">
+      <div className="max-w-xl w-full rounded-lg shadow-xl p-6 md:p-8 mx-auto main-container-glass mt-16">
         <Logo logoUrl={logoUrl} setLogoUrl={setLogoUrl} />
         
         <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand text-center">
