@@ -21,13 +21,31 @@ import {
   TabsTrigger 
 } from "@/components/ui/tabs";
 import { sendNotification } from "@/lib/api";
-import { BellIcon, SendIcon, Clock, CalendarIcon } from "lucide-react";
+import { 
+  AlertCircle,
+  BellIcon, 
+  CheckCircle,
+  Clock, 
+  CalendarIcon,
+  Home,
+  Loader2,
+  SendIcon 
+} from "lucide-react";
 import { notificationSchema } from "@shared/schema";
 import { SuccessModal } from "./SuccessModal";
 import { z } from "zod";
 import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
+
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -48,6 +66,10 @@ export function NotificationForm() {
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState("immediate");
   const [scheduledDateTime, setScheduledDateTime] = useState<Date | undefined>();
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [notificationStatus, setNotificationStatus] = useState<'pending' | 'success' | 'error'>('pending');
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const MAX_CHARS = 120;
 
   const form = useForm<FormValues>({
@@ -65,15 +87,28 @@ export function NotificationForm() {
   const mutation = useMutation({
     mutationFn: sendNotification,
     onSuccess: () => {
-      setShowModal(true);
+      setNotificationStatus('success');
+      // Si es una notificación inmediata, mostrar el diálogo de estado
+      if (!form.getValues().isScheduled) {
+        setTimeout(() => {
+          setStatusDialogOpen(false);
+          setShowModal(true);
+        }, 1500); // Dar tiempo para ver la animación de éxito
+      } else {
+        // Si es programada, cerrar el diálogo de estado y mostrar el modal de éxito
+        setStatusDialogOpen(false);
+        setShowModal(true);
+      }
     },
+    onError: (error: any) => {
+      setNotificationStatus('error');
+      setErrorMessage(error.message || "Error al enviar la notificación");
+    }
   });
 
-  function onSubmit(data: FormValues) {
+  // Función para validar los datos del formulario
+  function validateFormData(data: FormValues): { valid: boolean, scheduledFor?: Date } {
     let scheduledFor: Date | undefined;
-    
-    // Capturar la zona horaria local del navegador
-    const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     
     // Si es una notificación programada, validar que la fecha y hora estén presentes
     if (data.isScheduled) {
@@ -82,7 +117,7 @@ export function NotificationForm() {
           type: "required", 
           message: "Debes seleccionar una fecha" 
         });
-        return;
+        return { valid: false };
       }
       
       if (!data.scheduledTime) {
@@ -90,7 +125,7 @@ export function NotificationForm() {
           type: "required", 
           message: "Debes seleccionar una hora" 
         });
-        return;
+        return { valid: false };
       }
       
       // Combinar fecha y hora
@@ -104,20 +139,44 @@ export function NotificationForm() {
           type: "validate", 
           message: "La fecha y hora de programación debe ser en el futuro" 
         });
-        return;
+        return { valid: false };
       }
       
-      console.log(`Programando para: ${scheduledFor.toISOString()} (Zona horaria: ${localTimeZone})`);
       setScheduledDateTime(scheduledFor);
     }
     
+    return { valid: true, scheduledFor };
+  }
+  
+  // Función para enviar la notificación
+  function sendNotificationData(scheduledFor?: Date) {
+    // Capturar la zona horaria local del navegador
+    const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
+    // Mostrar el diálogo de estado
+    setNotificationStatus('pending');
+    setStatusDialogOpen(true);
+    
     // Mutar con todos los datos, incluyendo la zona horaria
     mutation.mutate({
-      message: data.message,
-      isScheduled: data.isScheduled,
+      message: form.getValues().message,
+      isScheduled: form.getValues().isScheduled,
       scheduledFor: scheduledFor,
-      timeZone: localTimeZone // Añadir la zona horaria local
+      timeZone: localTimeZone
     });
+  }
+
+  // Función para manejar el envío del formulario
+  function onSubmit(data: FormValues) {
+    // Validar los datos del formulario
+    const { valid, scheduledFor } = validateFormData(data);
+    
+    if (!valid) return;
+    
+    // Mostrar diálogo de confirmación
+    setConfirmDialogOpen(true);
+    
+    // La función sendNotificationData se llamará desde el diálogo de confirmación
   }
 
   function closeModal() {
