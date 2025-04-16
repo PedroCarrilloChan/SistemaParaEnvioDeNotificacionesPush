@@ -6,6 +6,9 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  name: text("name").notNull(),
+  role: text("role").notNull().default("user"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const notifications = pgTable("notifications", {
@@ -19,10 +22,24 @@ export const notifications = pgTable("notifications", {
   sentAt: timestamp("sent_at"),  // Añadimos cuando fue enviada la notificación
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
+export const insertUserSchema = createInsertSchema(users)
+  .pick({
+    username: true,
+    password: true,
+    name: true,
+    role: true,
+  })
+  .extend({
+    username: z.string()
+      .min(3, "El nombre de usuario debe tener al menos 3 caracteres")
+      .max(30, "El nombre de usuario no puede exceder los 30 caracteres")
+      .regex(/^[a-zA-Z0-9_]+$/, "El nombre de usuario solo puede contener letras, números y guiones bajos"),
+    password: z.string()
+      .min(6, "La contraseña debe tener al menos 6 caracteres"),
+    name: z.string()
+      .min(2, "El nombre debe tener al menos 2 caracteres"),
+    role: z.enum(["user", "admin"]).default("user"),
+  });
 
 export const notificationSchema = createInsertSchema(notifications)
   .pick({

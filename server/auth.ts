@@ -1,0 +1,225 @@
+import passport from 'passport';
+import { Strategy as LocalStrategy } from 'passport-local';
+import { Request, Response, NextFunction } from 'express';
+import { storage } from './storage';
+import bcrypt from 'bcryptjs';
+import { User, insertUserSchema, InsertUser } from '@shared/schema';
+
+// Configurar estrategia local de Passport
+passport.use(new LocalStrategy(
+  async (username, password, done) => {
+    try {
+      // Buscar el usuario por nombre de usuario
+      const user = await storage.getUserByUsername(username);
+      
+      // Si no existe el usuario
+      if (!user) {
+        return done(null, false, { message: 'Usuario no encontrado' });
+      }
+      
+      // Verificar la contraseña
+      const isMatch = await bcrypt.compare(password, user.password);
+      
+      if (!isMatch) {
+        return done(null, false, { message: 'Contraseña incorrecta' });
+      }
+      
+      // Autenticación exitosa
+      return done(null, user);
+    } catch (error) {
+      return done(error);
+    }
+  }
+));
+
+// Serializar usuario para la sesión
+passport.serializeUser((user: User, done) => {
+  done(null, user.id);
+});
+
+// Deserializar usuario desde la sesión
+passport.deserializeUser(async (id: number, done) => {
+  try {
+    const user = await storage.getUser(id);
+    done(null, user);
+  } catch (error) {
+    done(error, null);
+  }
+});
+
+// Middleware para verificar si el usuario está autenticado
+export function isAuthenticated(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.status(401).json({ message: 'No autorizado' });
+}
+
+// Middleware para verificar si el usuario es administrador
+export function isAdmin(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated() && req.user && (req.user as User).role === 'admin') {
+    return next();
+  }
+  res.status(403).json({ message: 'Acceso prohibido' });
+}
+
+// Función para registrar un nuevo usuario
+export async function registerUser(userData: Omit<InsertUser, 'password'> & { password: string }): Promise<User> {
+  try {
+    // Validar los datos con el esquema
+    const result = insertUserSchema.safeParse(userData);
+    
+    if (!result.success) {
+      throw new Error(`Datos de usuario inválidos: ${result.error.message}`);
+    }
+    
+    // Comprobar si el usuario ya existe
+    const existingUser = await storage.getUserByUsername(userData.username);
+    if (existingUser) {
+      throw new Error('El nombre de usuario ya está en uso');
+    }
+    
+    // Encriptar la contraseña
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(userData.password, salt);
+    
+    // Crear un nuevo usuario con la contraseña encriptada
+    const newUser = await storage.createUser({
+      ...userData,
+      password: hashedPassword
+    });
+    
+    return newUser;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// Configurar rutas de autenticación
+export function configureAuthRoutes(app: any) {
+  // Ruta de login
+  app.post('/api/auth/login', (req: Request, res: Response, next: NextFunction) => {
+    passport.authenticate('local', (err: Error, user: User, info: any) => {
+      if (err) {
+        return next(err);
+      }
+      
+      if (!user) {
+        return res.status(401).json({ 
+          success: false, 
+          message: info?.message || 'Error de autenticación' 
+        });
+      }
+      
+      req.logIn(user, (err) => {
+        if (err) {
+          return next(err);
+        }
+        
+        // No devolvemos la contraseña
+        const userResponse = {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          role: user.role
+        };
+        
+        return res.status(200).json({ 
+          success: true, 
+          user: userResponse 
+        });
+      });
+    })(req, res, next);
+  });
+  
+  // Ruta de registro (solo accesible por administradores)
+  app.post('/api/auth/register', isAdmin, async (req: Request, res: Response) => {
+    try {
+      const userData = req.body;
+      const newUser = await registerUser(userData);
+      
+      // No devolvemos la contraseña
+      const userResponse = {
+        id: newUser.id,
+        username: newUser.username,
+        name: newUser.name,
+        role: newUser.role
+      };
+      
+      res.status(201).json({ 
+        success: true, 
+        user: userResponse 
+      });
+    } catch (error: any) {
+      res.status(400).json({ 
+        success: false, 
+        message: error.message || 'Error al registrar usuario' 
+      });
+    }
+  });
+  
+  // Ruta para obtener información del usuario actual
+  app.get('/api/auth/user', isAuthenticated, (req: Request, res: Response) => {
+    const user = req.user as User;
+    
+    // No devolvemos la contraseña
+    const userResponse = {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role
+    };
+    
+    res.status(200).json({
+      success: true,
+      user: userResponse
+    });
+  });
+  
+  // Ruta para cerrar sesión
+  app.post('/api/auth/logout', (req: Request, res: Response) => {
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ 
+          success: false, 
+          message: 'Error al cerrar sesión' 
+        });
+      }
+      res.status(200).json({ 
+        success: true, 
+        message: 'Sesión cerrada correctamente' 
+      });
+    });
+  });
+  
+  // Ruta para crear el primer usuario administrador (solo si no existe ningún usuario)
+  app.post('/api/auth/setup', async (req: Request, res: Response) => {
+    try {
+      // Verificar si ya existen usuarios en el sistema
+      const users = await db.select().from(users);
+      
+      if (users.length > 0) {
+        return res.status(403).json({
+          success: false,
+          message: 'La configuración inicial ya ha sido completada'
+        });
+      }
+      
+      // Crear el primer usuario administrador
+      const userData = req.body;
+      userData.role = 'admin'; // Forzar a que sea administrador
+      
+      const newUser = await registerUser(userData);
+      
+      res.status(201).json({
+        success: true,
+        message: 'Administrador inicial creado correctamente'
+      });
+    } catch (error: any) {
+      res.status(400).json({
+        success: false,
+        message: error.message || 'Error al configurar usuario inicial'
+      });
+    }
+  });
+}
