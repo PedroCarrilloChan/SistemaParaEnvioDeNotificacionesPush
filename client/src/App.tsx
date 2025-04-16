@@ -8,6 +8,7 @@ import History from "@/pages/History";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Setup from "@/pages/Setup";
+import UserManagement from "@/pages/UserManagement";
 import { useEffect, useState } from "react";
 
 // Componente para proteger rutas que requieren autenticación
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />
       <Route path="/historial" component={(props: any) => <ProtectedRoute component={History} {...props} />} />
       <Route path="/registrar" component={(props: any) => <ProtectedRoute component={Register} {...props} />} />
+      <Route path="/usuarios" component={(props: any) => <ProtectedRoute component={UserManagement} {...props} />} />
       <Route component={NotFound} />
     </Switch>
   );

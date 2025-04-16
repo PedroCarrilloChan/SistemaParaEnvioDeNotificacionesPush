@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ClockIcon, UserPlus, LogOut, User } from "lucide-react";
+import { ClockIcon, UserPlus, LogOut, User, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -126,12 +126,20 @@ export function HeaderWithAuth() {
                 <DropdownMenuSeparator />
                 
                 {user.role === "admin" && (
-                  <Link href="/registrar">
-                    <DropdownMenuItem>
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      <span>Registrar usuario</span>
-                    </DropdownMenuItem>
-                  </Link>
+                  <>
+                    <Link href="/registrar">
+                      <DropdownMenuItem>
+                        <UserPlus className="h-4 w-4 mr-2" />
+                        <span>Registrar usuario</span>
+                      </DropdownMenuItem>
+                    </Link>
+                    <Link href="/usuarios">
+                      <DropdownMenuItem>
+                        <Users className="h-4 w-4 mr-2" />
+                        <span>Administrar usuarios</span>
+                      </DropdownMenuItem>
+                    </Link>
+                  </>
                 )}
                 
                 <DropdownMenuItem onClick={handleLogout}>
