@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useLocation } from 'wouter';
+import { useLocation, Link } from 'wouter';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -90,7 +90,7 @@ export default function SuperAdminLogin() {
           });
           
           setTimeout(() => {
-            window.location.href = '/saas/tenants';
+            setLocation('/saas/tenants');
           }, 1000);
         }
       } catch (error) {
@@ -125,7 +125,7 @@ export default function SuperAdminLogin() {
         
         // Redirigir al panel de administración
         setTimeout(() => {
-          window.location.href = '/saas/tenants';
+          setLocation('/saas/tenants');
         }, 1000);
       } else {
         const errorData = await response.json();
@@ -228,9 +228,9 @@ export default function SuperAdminLogin() {
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
             ¿No tienes cuenta de super administrador? {" "}
-            <a href="/saas/setup" className="text-primary hover:underline font-medium">
+            <Link href="/saas/setup" className="text-primary hover:underline font-medium">
               Ir a configuración
-            </a>
+            </Link>
           </p>
         </div>
       </div>
