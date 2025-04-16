@@ -1,14 +1,50 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { NotificationForm } from "@/components/NotificationForm";
 import { CheckIcon, InfoIcon, Building2Icon } from "lucide-react";
 import { HeaderWithAuth } from "@/components/HeaderWithAuth";
 
-export default function Home() {
+interface HomeProps {
+  tenantSlug?: string;
+}
+
+interface TenantInfo {
+  id: number;
+  name: string;
+  slug: string;
+  branding?: {
+    primaryColor: string;
+    logoUrl: string;
+  };
+}
+
+export default function Home({ tenantSlug }: HomeProps) {
+  const [tenant, setTenant] = useState<TenantInfo | null>(null);
+  
+  // Cargar información del tenant si estamos en modo tenant
+  useEffect(() => {
+    if (tenantSlug) {
+      const fetchTenant = async () => {
+        try {
+          const response = await fetch(`/api/tenants/${tenantSlug}/status`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.tenant) {
+              setTenant(data.tenant);
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching tenant info:", error);
+        }
+      };
+
+      fetchTenant();
+    }
+  }, [tenantSlug]);
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
-      {/* Header iMexico */}
-      <HeaderWithAuth />
+      {/* Header with tenant */}
+      <HeaderWithAuth tenantSlug={tenantSlug} />
 
       <div 
         className="max-w-xl w-full rounded-lg p-6 md:p-8 mx-auto main-container-glass mt-16"
@@ -16,10 +52,20 @@ export default function Home() {
           boxShadow: "0 15px 35px rgba(0, 0, 0, 0.15), 0 5px 15px rgba(0, 0, 0, 0.08)",
           transform: "translateY(-2px)" 
         }}>
-        <Logo />
+        {tenant?.branding?.logoUrl ? (
+          <div className="flex justify-center mb-4">
+            <img 
+              src={tenant.branding.logoUrl} 
+              alt={tenant.name} 
+              className="h-16 object-contain"
+            />
+          </div>
+        ) : (
+          <Logo />
+        )}
         
         <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand text-center">
-          Notificaciones Push
+          {tenant ? `Notificaciones de ${tenant.name}` : 'Notificaciones Push'}
         </h1>
         
         <div 
@@ -27,7 +73,8 @@ export default function Home() {
           style={{
             boxShadow: "0 8px 20px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.15)",
             transform: "translateY(0)",
-            zIndex: 1
+            zIndex: 1,
+            backgroundColor: tenant?.branding?.primaryColor || 'var(--primary)'
           }}
         >
           <p className="text-sm md:text-base mb-3 flex items-start">
@@ -52,13 +99,13 @@ export default function Home() {
           </p>
         </div>
         
-        <NotificationForm />
+        <NotificationForm tenantId={tenant?.id} />
       </div>
 
       {/* Footer with brand */}
       <div className="mt-8 text-sm text-gray-600 flex items-center">
         <Building2Icon className="h-4 w-4 mr-2" />
-        <span>© {new Date().getFullYear()} iMexico Real Estate - Sistema de Notificaciones</span>
+        <span>© {new Date().getFullYear()} {tenant?.name || 'Sistema de Notificaciones'}</span>
       </div>
     </div>
   );

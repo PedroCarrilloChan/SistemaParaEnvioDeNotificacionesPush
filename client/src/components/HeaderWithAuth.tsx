@@ -120,25 +120,60 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
     }
   };
 
+  // Determinar las URLs basadas en el modo (tenant o normal)
+  const getUrl = (path: string) => {
+    if (tenantSlug) {
+      return `/tenant/${tenantSlug}${path === '/' ? '' : path}`;
+    }
+    return path;
+  };
+  
+  // Verificar si estamos en la ruta de historial
+  const isHistoryPath = () => {
+    if (tenantSlug) {
+      return currentPath === `/tenant/${tenantSlug}/historial`;
+    }
+    return currentPath === "/historial";
+  };
+  
+  // Verificar si estamos en la ruta de inicio
+  const isHomePath = () => {
+    if (tenantSlug) {
+      return currentPath === `/tenant/${tenantSlug}`;
+    }
+    return currentPath === "/";
+  };
+
   return (
-    <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
+    <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10" 
+         style={{ backgroundColor: tenant?.branding?.primaryColor || 'var(--primary)' }}>
       <div className="flex items-center">
         <div className="bg-white rounded-full p-1 flex items-center justify-center shadow-md">
-          <img 
-            src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
-            alt="iMexico Real Estate" 
-            className="h-8"
-          />
+          {tenant?.branding?.logoUrl ? (
+            <img 
+              src={tenant.branding.logoUrl} 
+              alt={tenant.name} 
+              className="h-8"
+            />
+          ) : (
+            <img 
+              src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
+              alt="Logo" 
+              className="h-8"
+            />
+          )}
         </div>
-
+        {tenant && (
+          <span className="ml-3 text-white font-medium">{tenant.name}</span>
+        )}
       </div>
       
       <div className="flex items-center space-x-3">
         {user && (
           <>
-            {currentPath !== "/historial" && (
+            {!isHistoryPath() && (
               <Link 
-                href="/historial" 
+                href={getUrl("/historial")}
                 className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
               >
                 <ClockIcon className="h-4 w-4 mr-2" />
@@ -147,9 +182,9 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
               </Link>
             )}
             
-            {currentPath !== "/" && (
+            {!isHomePath() && (
               <Link 
-                href="/" 
+                href={getUrl("/")}
                 className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
               >
                 <span>Inicio</span>
@@ -168,23 +203,41 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
                 <div className="px-3 py-2 text-sm font-medium">
                   <div>{user.name}</div>
                   <div className="text-xs text-gray-500">{user.username}</div>
+                  {tenant && (
+                    <div className="text-xs text-primary mt-1">
+                      Tenant: {tenant.name}
+                    </div>
+                  )}
                 </div>
                 <DropdownMenuSeparator />
                 
                 {user.role === "admin" && (
                   <>
-                    <Link href="/registrar">
-                      <DropdownMenuItem>
-                        <UserPlus className="h-4 w-4 mr-2" />
-                        <span>Registrar usuario</span>
-                      </DropdownMenuItem>
-                    </Link>
-                    <Link href="/usuarios">
-                      <DropdownMenuItem>
-                        <Users className="h-4 w-4 mr-2" />
-                        <span>Administrar usuarios</span>
-                      </DropdownMenuItem>
-                    </Link>
+                    {tenantSlug ? (
+                      <>
+                        <Link href={getUrl("/usuarios")}>
+                          <DropdownMenuItem>
+                            <Users className="h-4 w-4 mr-2" />
+                            <span>Administrar usuarios</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <Link href="/registrar">
+                          <DropdownMenuItem>
+                            <UserPlus className="h-4 w-4 mr-2" />
+                            <span>Registrar usuario</span>
+                          </DropdownMenuItem>
+                        </Link>
+                        <Link href="/usuarios">
+                          <DropdownMenuItem>
+                            <Users className="h-4 w-4 mr-2" />
+                            <span>Administrar usuarios</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      </>
+                    )}
                   </>
                 )}
                 
