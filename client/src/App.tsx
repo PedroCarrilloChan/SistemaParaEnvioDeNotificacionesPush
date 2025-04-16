@@ -11,6 +11,9 @@ import Setup from "@/pages/Setup";
 import UserManagement from "@/pages/UserManagement";
 import TenantsList from "@/pages/SaaS/TenantsList";
 import TenantConfig from "@/pages/SaaS/TenantConfig";
+import TenantForm from "@/pages/SaaS/TenantForm";
+import TenantBranding from "@/pages/SaaS/TenantBranding";
+import TenantAdminSetup from "@/pages/SaaS/TenantAdminSetup";
 import SuperAdminSetup from "@/pages/SaaS/SuperAdminSetup";
 import { useEffect, useState } from "react";
 
@@ -68,22 +71,24 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // En el futuro, esta ruta debería verificar si el usuario es super-admin
-        const response = await fetch('/api/auth/user');
+        // Verificar si el usuario es super-admin
+        const response = await fetch('/api/saas/me', {
+          credentials: 'include'
+        });
         
         if (response.ok) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
           setTimeout(() => {
-            window.location.href = "/login";
+            window.location.href = "/saas/setup";
           }, 100);
         }
       } catch (error) {
-        console.error("Error verificando autenticación:", error);
+        console.error("Error verificando autenticación de super-admin:", error);
         setIsAuthenticated(false);
         setTimeout(() => {
-          window.location.href = "/login";
+          window.location.href = "/saas/setup";
         }, 100);
       }
     };
@@ -111,7 +116,11 @@ function Router() {
       
       {/* Rutas SaaS para administración de tenants */}
       <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={TenantsList} {...props} />} />
-      <Route path="/saas/tenants/:tenantId/config" component={(props: any) => <ProtectedSaaSRoute component={TenantConfig} {...props} />} />
+      <Route path="/saas/tenants/new" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
+      <Route path="/saas/tenants/:id" component={(props: any) => <ProtectedSaaSRoute component={TenantConfig} {...props} />} />
+      <Route path="/saas/tenants/:id/edit" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
+      <Route path="/saas/tenants/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={TenantBranding} {...props} />} />
+      <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={TenantAdminSetup} {...props} />} />
       
       {/* Rutas de la aplicación original */}
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />

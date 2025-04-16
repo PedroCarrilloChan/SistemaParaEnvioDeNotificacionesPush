@@ -224,7 +224,7 @@ export function configureAuthRoutes(app: any) {
   
   // Ruta para cerrar sesión
   app.post('/api/auth/logout', (req: Request, res: Response) => {
-    req.logout((err) => {
+    req.logout((err: any) => {
       if (err) {
         return res.status(500).json({ 
           success: false, 

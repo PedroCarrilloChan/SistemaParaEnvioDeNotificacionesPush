@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Logo } from "@/components/Logo";
-import { Building2Icon, User2 } from "lucide-react";
+import { BellRing, Lock } from "lucide-react";
 
 // Esquema de validación del formulario
 const formSchema = z.object({
@@ -90,7 +90,7 @@ export default function Login() {
   };
 
   // Verificar si hay un usuario existente para redirigirlo
-  React.useEffect(() => {
+  useEffect(() => {
     const checkAuth = async () => {
       try {
         const response = await fetch('/api/auth/user');
@@ -110,36 +110,33 @@ export default function Login() {
   }, [setLocation]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
-      {/* Header iMexico */}
-      <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-gradient-to-b from-indigo-50 via-white to-white">
+      <div className="w-full fixed top-0 left-0 py-3 px-6 bg-white/80 backdrop-blur-md border-b flex items-center justify-between z-10">
         <div className="flex items-center">
-          <div className="bg-white rounded-full p-1 flex items-center justify-center shadow-md">
-            <img 
-              src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
-              alt="iMexico Real Estate" 
-              className="h-8"
-            />
+          <div className="bg-primary/10 rounded-full p-2 flex items-center justify-center">
+            <BellRing className="h-6 w-6 text-primary" />
           </div>
+          <span className="ml-3 font-semibold text-xl">NotifyMe SaaS</span>
         </div>
-        <div className="text-sm text-white/80">
-          Panel de Administración
+        <div className="text-sm text-muted-foreground">
+          Plataforma de Notificaciones
         </div>
       </div>
 
-      <div 
-        className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto main-container-glass"
-        style={{ 
-          boxShadow: "0 15px 35px rgba(0, 0, 0, 0.15), 0 5px 15px rgba(0, 0, 0, 0.08)",
-          transform: "translateY(-2px)" 
-        }}>
-        <Logo />
+      <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
+        <div className="flex flex-col items-center mb-8">
+          <div className="bg-primary/10 rounded-full p-4 mb-4">
+            <BellRing className="h-10 w-10 text-primary" />
+          </div>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center">
+            Iniciar Sesión
+          </h1>
+          <p className="text-muted-foreground text-center">
+            Ingresa tus credenciales para acceder al sistema
+          </p>
+        </div>
         
-        <h1 className="text-2xl md:text-3xl font-bold mb-6 text-brand text-center">
-          Iniciar Sesión
-        </h1>
-        
-        <Card className="p-6 shadow-md">
+        <Card className="p-6 shadow-md border">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
@@ -150,10 +147,9 @@ export default function Login() {
                     <FormLabel>Nombre de Usuario</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="Ingresa tu nombre de usuario" 
+                        placeholder="usuario" 
                         {...field} 
                         disabled={isLoading}
-                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -170,10 +166,9 @@ export default function Login() {
                     <FormControl>
                       <Input 
                         type="password" 
-                        placeholder="Ingresa tu contraseña" 
+                        placeholder="••••••" 
                         {...field} 
                         disabled={isLoading}
-                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -183,7 +178,7 @@ export default function Login() {
               
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-medium py-6 rounded-lg shadow-lg transition-all duration-300 btn-primary"
+                className="w-full"
                 disabled={isLoading}
               >
                 {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
@@ -191,12 +186,20 @@ export default function Login() {
             </form>
           </Form>
         </Card>
+        
+        <div className="mt-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            ¿Necesitas configurar tu tenant? {" "}
+            <a href="/saas/setup" className="text-primary hover:underline font-medium">
+              Ir a configuración
+            </a>
+          </p>
+        </div>
       </div>
 
-      {/* Footer with brand */}
-      <div className="mt-8 text-sm text-gray-600 flex items-center">
-        <Building2Icon className="h-4 w-4 mr-2" />
-        <span>© {new Date().getFullYear()} iMexico Real Estate</span>
+      <div className="mt-8 text-sm text-muted-foreground flex items-center">
+        <Lock className="h-4 w-4 mr-2" />
+        <span>© {new Date().getFullYear()} NotifyMe SaaS Platform</span>
       </div>
     </div>
   );
