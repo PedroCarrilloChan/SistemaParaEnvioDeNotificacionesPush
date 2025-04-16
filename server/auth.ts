@@ -35,14 +35,37 @@ passport.use(new LocalStrategy(
 
 // Serializar usuario para la sesión
 passport.serializeUser((user: Express.User, done) => {
-  done(null, (user as User).id);
+  // Determinar si es un super administrador o un usuario normal
+  if ((user as any).isSuperAdmin) {
+    // Para super administradores, guardamos tipo + id
+    done(null, { type: 'superadmin', id: (user as any).id });
+  } else {
+    // Para usuarios normales, solo guardamos id
+    done(null, { type: 'user', id: (user as User).id });
+  }
 });
 
 // Deserializar usuario desde la sesión
-passport.deserializeUser(async (id: number, done) => {
+passport.deserializeUser(async (data: { type: string, id: number }, done) => {
   try {
-    const user = await storage.getUser(id);
-    done(null, user);
+    if (data.type === 'superadmin') {
+      // Buscar super administrador
+      const admin = await storage.getSuperAdmin(data.id);
+      if (admin) {
+        // Marcar como super admin
+        const adminWithFlag = {
+          ...admin,
+          isSuperAdmin: true
+        };
+        done(null, adminWithFlag);
+      } else {
+        done(new Error("Super administrador no encontrado"), null);
+      }
+    } else {
+      // Buscar usuario normal
+      const user = await storage.getUser(data.id);
+      done(null, user);
+    }
   } catch (error) {
     done(error, null);
   }

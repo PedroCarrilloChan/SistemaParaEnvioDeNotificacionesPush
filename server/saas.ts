@@ -1,11 +1,46 @@
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
 import bcrypt from 'bcryptjs';
-import { insertTenantSchema, insertTenantBrandingSchema, insertUserSchema, insertSuperAdminSchema } from '@shared/schema';
+import passport from 'passport';
+import { Strategy as LocalStrategy } from 'passport-local';
+import { insertTenantSchema, insertTenantBrandingSchema, insertUserSchema, insertSuperAdminSchema, SuperAdmin } from '@shared/schema';
+
+// Configurar estrategia local para super administradores
+passport.use('super-admin', new LocalStrategy(
+  async (username, password, done) => {
+    try {
+      // Buscar el super admin por nombre de usuario
+      const admin = await storage.getSuperAdminByUsername(username);
+      
+      // Si no existe el super admin
+      if (!admin) {
+        return done(null, false, { message: 'Usuario no encontrado' });
+      }
+      
+      // Verificar la contraseña
+      const isMatch = await bcrypt.compare(password, admin.password);
+      
+      if (!isMatch) {
+        return done(null, false, { message: 'Contraseña incorrecta' });
+      }
+      
+      // Marcar como super admin para identificarlo
+      const adminWithFlag = {
+        ...admin,
+        isSuperAdmin: true
+      };
+      
+      // Autenticación exitosa
+      return done(null, adminWithFlag);
+    } catch (error) {
+      return done(error);
+    }
+  }
+));
 
 // Middleware para verificar si un usuario es super administrador
 export function isSuperAdmin(req: Request, res: Response, next: NextFunction) {
-  if (req.isAuthenticated() && req.user && 'superadmin' in req.user) {
+  if (req.isAuthenticated() && req.user && (req.user as any).isSuperAdmin) {
     return next();
   }
   res.status(403).json({ message: 'Acceso prohibido - Se requiere acceso de super administrador' });
@@ -41,6 +76,49 @@ export function configureSaaSRoutes(app: any) {
         message: error.message || 'Error al verificar la configuración SaaS'
       });
     }
+  });
+  
+  // Ruta para autenticación de super administrador
+  app.post('/api/saas/login', (req: Request, res: Response, next: NextFunction) => {
+    passport.authenticate('super-admin', (err: Error, admin: SuperAdmin & { isSuperAdmin?: boolean }, info: any) => {
+      if (err) {
+        return next(err);
+      }
+      
+      if (!admin) {
+        return res.status(401).json({ 
+          success: false, 
+          message: info?.message || 'Error de autenticación'
+        });
+      }
+      
+      req.logIn(admin, (err) => {
+        if (err) {
+          return next(err);
+        }
+        
+        // No devolvemos la contraseña
+        const { password, ...adminResponse } = admin;
+        
+        return res.status(200).json({ 
+          success: true, 
+          admin: adminResponse
+        });
+      });
+    })(req, res, next);
+  });
+  
+  // Ruta para obtener información del super administrador actual
+  app.get('/api/saas/me', isSuperAdmin, (req: Request, res: Response) => {
+    const admin = req.user as SuperAdmin & { isSuperAdmin?: boolean };
+    
+    // No devolvemos la contraseña
+    const { password, ...adminResponse } = admin;
+    
+    res.status(200).json({
+      success: true,
+      admin: adminResponse
+    });
   });
   
   // Ruta para configuración inicial del super-admin
