@@ -425,11 +425,12 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
             <p className="font-medium mb-1">Vista previa del mensaje:</p>
             <p className="text-gray-700">{form.getValues().message}</p>
           </div>
-          <DialogFooter className="flex justify-between sm:justify-between">
+          <DialogFooter className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:justify-end mt-4">
             <Button 
               type="button" 
               variant="outline" 
               onClick={() => setConfirmDialogOpen(false)}
+              className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
@@ -440,7 +441,8 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
                 const { scheduledFor } = validateFormData(form.getValues());
                 sendNotificationData(scheduledFor);
               }}
-              className="bg-primary text-white"
+              className="w-full sm:w-auto bg-primary text-white"
+              variant="default"
             >
               {form.getValues().isScheduled 
                 ? "Programar Notificación" 
