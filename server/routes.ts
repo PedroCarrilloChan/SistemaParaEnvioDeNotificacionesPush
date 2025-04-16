@@ -335,6 +335,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // API endpoint para obtener usuarios de un tenant por slug
+  app.get("/api/tenants/:slug/users-by-slug", async (req, res) => {
+    try {
+      const slug = req.params.slug;
+      
+      // Obtener el tenant por slug
+      const tenant = await storage.getTenantBySlug(slug);
+      if (!tenant) {
+        return res.status(404).json({
+          success: false,
+          message: "Tenant no encontrado"
+        });
+      }
+      
+      // Verificar si el tenant está activo
+      if (!tenant.active) {
+        return res.status(403).json({
+          success: false,
+          message: "Tenant inactivo"
+        });
+      }
+      
+      const users = await storage.getAllUsers(tenant.id);
+      return res.status(200).json(users);
+    } catch (error) {
+      console.error(`Error al obtener usuarios para tenant slug ${req.params.slug}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al obtener usuarios del tenant"
+      });
+    }
+  });
+  
   // API endpoint para crear un usuario en un tenant específico
   app.post("/api/tenants/:id/users", async (req, res) => {
     try {

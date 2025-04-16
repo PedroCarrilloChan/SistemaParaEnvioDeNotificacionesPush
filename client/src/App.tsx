@@ -15,6 +15,7 @@ import TenantConfig from "@/pages/SaaS/TenantConfig";
 import TenantForm from "@/pages/SaaS/TenantForm";
 import TenantBranding from "@/pages/SaaS/TenantBranding";
 import TenantAdminSetup from "@/pages/SaaS/TenantAdminSetup";
+import TenantUsers from "@/pages/SaaS/TenantUsers";
 import SuperAdminSetup from "@/pages/SaaS/SuperAdminSetup";
 import SuperAdminLogin from "@/pages/SaaS/SuperAdminLogin";
 import { useEffect, useState } from "react";
@@ -179,6 +180,7 @@ function Router() {
       <Route path="/saas/tenants/:id/edit" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
       <Route path="/saas/tenants/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={TenantBranding} {...props} />} />
       <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={TenantAdminSetup} {...props} />} />
+      <Route path="/saas/tenants/:id/users" component={(props: any) => <ProtectedSaaSRoute component={TenantUsers} {...props} />} />
       
       {/* Rutas específicas para cada tenant */}
       <Route path="/tenant/:tenantSlug" component={(props: any) => <TenantRoute component={Home} {...props} />} />

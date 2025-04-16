@@ -59,22 +59,22 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
   // Consulta para obtener usuarios
   const { data: users = [], isLoading } = useQuery({
     queryKey: tenantId ? ['/api/tenants', tenantId, 'users'] : ['/api/users'],
-    refetchOnWindowFocus: false,
-    queryFn: async () => {
+    queryFn: async ({ queryKey }) => {
+      let url = '/api/users';
       if (tenantId) {
-        const response = await fetch(`/api/tenants/${tenantId}/users`);
-        if (response.ok) {
-          return response.json();
-        }
-        throw new Error('Error al cargar usuarios');
-      } else {
-        const response = await fetch('/api/users');
-        if (response.ok) {
-          return response.json();
-        }
-        throw new Error('Error al cargar usuarios');
+        url = `/api/tenants/${tenantId}/users`;
+      } else if (tenantSlug) {
+        // Si tenemos slug pero no ID, obtenemos usuarios por el slug
+        url = `/api/tenants/${tenantSlug}/users-by-slug`;
       }
-    }
+      
+      const response = await fetch(url);
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Error al cargar usuarios');
+    },
+    refetchOnWindowFocus: false
   });
 
   // Form setup
