@@ -67,19 +67,46 @@ async function sendPushNotification(message: string): Promise<any> {
 function setupScheduler() {
   setInterval(async () => {
     try {
-      // Obtener todas las notificaciones programadas pendientes
-      const pendingNotifications = await storage.getPendingScheduledNotifications();
+      // Obtener todas las notificaciones programadas pendientes para compatibilidad
+      const legacyPendingNotifications = await storage.getPendingScheduledNotificationsCompat();
       
-      for (const notification of pendingNotifications) {
+      // Procesar notificaciones antiguas sin tenant
+      for (const notification of legacyPendingNotifications) {
         try {
           // Enviar la notificación usando la API de SmartPass
           await sendPushNotification(notification.message);
           
-          // Marcar la notificación como enviada
-          await storage.markNotificationAsSent(notification.id);
-          console.log(`Notificación programada enviada: ${notification.id}`);
+          // Marcar la notificación como enviada (método compatible)
+          await storage.markNotificationAsSentCompat(notification.id);
+          console.log(`Notificación programada (legacy) enviada: ${notification.id}`);
         } catch (sendError) {
-          console.error(`Error al enviar notificación programada ${notification.id}:`, sendError);
+          console.error(`Error al enviar notificación programada (legacy) ${notification.id}:`, sendError);
+        }
+      }
+      
+      // Obtener una lista de tenants activos
+      const activeTenants = await storage.getActiveTenants();
+      
+      // Para cada tenant activo, procesar sus notificaciones pendientes
+      for (const tenant of activeTenants) {
+        try {
+          // Obtener notificaciones pendientes del tenant
+          const tenantPendingNotifications = await storage.getPendingScheduledNotifications(tenant.id);
+          
+          for (const notification of tenantPendingNotifications) {
+            try {
+              // Enviar la notificación usando la API de SmartPass
+              await sendPushNotification(notification.message);
+              
+              // Marcar la notificación como enviada
+              await storage.markNotificationAsSent(tenant.id, notification.id);
+              console.log(`Notificación programada enviada para tenant ${tenant.name} (ID: ${tenant.id}): ${notification.id}`);
+            } catch (sendError) {
+              console.error(`Error al enviar notificación programada ${notification.id} para tenant ${tenant.id}:`, sendError);
+            }
+          }
+        } catch (tenantError) {
+          console.error(`Error procesando notificaciones para tenant ${tenant.id}:`, tenantError);
         }
       }
     } catch (error) {
@@ -185,8 +212,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!result.data.isScheduled) {
         try {
           await sendPushNotification(result.data.message);
-          // Marcar como enviada
-          await storage.markNotificationAsSent(notification.id);
+          // Marcar como enviada - usar método compatible con tenant o sin tenant
+          if (result.data.tenantId) {
+            await storage.markNotificationAsSent(result.data.tenantId, notification.id);
+          } else {
+            await storage.markNotificationAsSentCompat(notification.id);
+          }
         } catch (sendError) {
           console.error("Error al enviar notificación inmediata:", sendError);
           

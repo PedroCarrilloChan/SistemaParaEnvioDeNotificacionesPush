@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -65,9 +65,33 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface NotificationFormProps {
   tenantId?: number;
+  tenantSlug?: string;
 }
 
-export function NotificationForm({ tenantId }: NotificationFormProps) {
+export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps) {
+  // Estado para almacenar información del tenant si se proporciona slug
+  const [loadedTenantId, setLoadedTenantId] = useState<number | undefined>(tenantId);
+  
+  // Cargar información del tenant si se proporciona el slug pero no el ID
+  useEffect(() => {
+    if (tenantSlug && !tenantId) {
+      const fetchTenantInfo = async () => {
+        try {
+          const response = await fetch(`/api/tenants/${tenantSlug}/status`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.tenant) {
+              setLoadedTenantId(data.tenant.id);
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching tenant info:", error);
+        }
+      };
+      
+      fetchTenantInfo();
+    }
+  }, [tenantSlug, tenantId]);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState("immediate");
   const [scheduledDateTime, setScheduledDateTime] = useState<Date | undefined>();
@@ -184,13 +208,16 @@ export function NotificationForm({ tenantId }: NotificationFormProps) {
     setNotificationStatus('pending');
     setStatusDialogOpen(true);
     
+    // Usar el tenantId cargado si está disponible, o el pasado como prop
+    const effectiveTenantId = loadedTenantId || tenantId;
+    
     // Mutar con todos los datos, incluyendo la zona horaria y el tenantId si existe
     mutation.mutate({
       message: form.getValues().message,
       isScheduled: form.getValues().isScheduled,
       scheduledFor: scheduledFor,
       timeZone: localTimeZone,
-      tenantId: tenantId
+      tenantId: effectiveTenantId
     });
   }
 
