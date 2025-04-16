@@ -136,14 +136,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint for sending or scheduling notifications
   app.post("/api/notifications", async (req, res) => {
     try {
-      const { message, isScheduled, scheduledFor, timeZone } = req.body;
+      const { message, isScheduled, scheduledFor, timeZone, tenantId } = req.body;
       
       // Log para depuración
       console.log("Recibiendo notificación:", { 
         message, 
         isScheduled, 
         scheduledFor,
-        timeZone 
+        timeZone,
+        tenantId 
       });
       
       // Validate input
@@ -151,7 +152,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message,
         isScheduled: isScheduled || false,
         scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
-        timeZone
+        timeZone,
+        tenantId: tenantId ? parseInt(tenantId) : undefined
       });
       
       if (!result.success) {
@@ -217,7 +219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint para obtener todas las notificaciones
   app.get("/api/notifications", async (req, res) => {
     try {
-      const notifications = await storage.getNotifications();
+      const notifications = await storage.getNotificationsCompat();
       return res.status(200).json(notifications);
     } catch (error) {
       console.error("Error al obtener notificaciones:", error);
@@ -230,12 +232,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint para obtener notificaciones programadas
   app.get("/api/notifications/scheduled", async (req, res) => {
     try {
-      const notifications = await storage.getScheduledNotifications();
+      const notifications = await storage.getScheduledNotificationsCompat();
       return res.status(200).json(notifications);
     } catch (error) {
       console.error("Error al obtener notificaciones programadas:", error);
       return res.status(500).json({ 
         message: "Error al obtener notificaciones programadas" 
+      });
+    }
+  });
+  
+  // API endpoint para obtener todas las notificaciones de un tenant
+  app.get("/api/tenants/:id/notifications", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.id);
+      if (isNaN(tenantId)) {
+        return res.status(400).json({
+          message: "ID de tenant inválido"
+        });
+      }
+      
+      const notifications = await storage.getNotifications(tenantId);
+      return res.status(200).json(notifications);
+    } catch (error) {
+      console.error(`Error al obtener notificaciones para tenant ${req.params.id}:`, error);
+      return res.status(500).json({ 
+        message: "Error al obtener notificaciones del tenant" 
+      });
+    }
+  });
+  
+  // API endpoint para obtener notificaciones programadas de un tenant
+  app.get("/api/tenants/:id/notifications/scheduled", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.id);
+      if (isNaN(tenantId)) {
+        return res.status(400).json({
+          message: "ID de tenant inválido"
+        });
+      }
+      
+      const notifications = await storage.getScheduledNotifications(tenantId);
+      return res.status(200).json(notifications);
+    } catch (error) {
+      console.error(`Error al obtener notificaciones programadas para tenant ${req.params.id}:`, error);
+      return res.status(500).json({ 
+        message: "Error al obtener notificaciones programadas del tenant" 
+      });
+    }
+  });
+  
+  // API endpoint para verificar el estado de un tenant por slug
+  app.get("/api/tenants/:slug/status", async (req, res) => {
+    try {
+      const slug = req.params.slug;
+      const tenant = await storage.getTenantBySlug(slug);
+      
+      if (!tenant) {
+        return res.status(404).json({
+          success: false,
+          message: "Tenant no encontrado"
+        });
+      }
+      
+      if (!tenant.active) {
+        return res.status(403).json({
+          success: false,
+          message: "Tenant inactivo"
+        });
+      }
+      
+      // Obtener el branding si existe
+      const branding = await storage.getTenantBranding(tenant.id);
+      
+      return res.status(200).json({
+        success: true,
+        tenant: {
+          ...tenant,
+          branding: branding || undefined
+        }
+      });
+    } catch (error) {
+      console.error(`Error al verificar estado del tenant ${req.params.slug}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al verificar estado del tenant"
       });
     }
   });

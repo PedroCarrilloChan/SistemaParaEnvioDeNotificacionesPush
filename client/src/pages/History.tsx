@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
@@ -60,10 +60,23 @@ export default function History({ tenantSlug }: HistoryProps) {
   }, [tenantSlug]);
   const [activeTab, setActiveTab] = useState<"immediate" | "scheduled">("immediate");
 
-  // Fetch all notifications
+  // Fetch all notifications, considerando el tenantId
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: ['/api/notifications'],
-    queryFn: getAllNotifications
+    queryKey: ['/api/notifications', tenant?.id],
+    queryFn: async () => {
+      if (tenant) {
+        // Si tenemos un tenant, filtramos por su ID
+        const response = await fetch(`/api/tenants/${tenant.id}/notifications`);
+        if (response.ok) {
+          return response.json();
+        }
+        return [];
+      } else {
+        // De lo contrario, usamos el endpoint normal
+        return getAllNotifications();
+      }
+    },
+    enabled: tenantSlug ? !!tenant : true // Solo habilitar la consulta cuando tengamos el tenant (si es necesario)
   });
 
   // Filter notifications based on tab
