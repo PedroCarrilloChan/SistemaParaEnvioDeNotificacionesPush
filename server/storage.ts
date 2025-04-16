@@ -6,6 +6,7 @@ import { eq, and, desc, asc, lte } from "drizzle-orm";
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;  // Nuevo método para obtener todos los usuarios
   createUser(user: InsertUser): Promise<User>;
   createNotification(notification: InsertNotification): Promise<Notification>;
   getNotifications(): Promise<Notification[]>;
@@ -23,6 +24,11 @@ export class DatabaseStorage implements IStorage {
   async getUserByUsername(username: string): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.username, username));
     return result[0];
+  }
+  
+  async getAllUsers(): Promise<User[]> {
+    // Ordenados por ID ascendente
+    return db.select().from(users).orderBy(asc(users.id));
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {

@@ -98,6 +98,28 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
 
 // Configurar rutas de autenticación
 export function configureAuthRoutes(app: any) {
+  // Ruta para obtener todos los usuarios (solo para administradores)
+  app.get('/api/users', isAdmin, async (req: Request, res: Response) => {
+    try {
+      const users = await storage.getAllUsers();
+      // No mostrar las contraseñas en la respuesta
+      const safeUsers = users.map(user => ({
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        role: user.role,
+        createdAt: user.createdAt
+      }));
+      
+      res.status(200).json(safeUsers);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Error al obtener los usuarios'
+      });
+    }
+  });
+  
   // Ruta de login
   app.post('/api/auth/login', (req: Request, res: Response, next: NextFunction) => {
     passport.authenticate('local', (err: Error, user: User, info: any) => {
