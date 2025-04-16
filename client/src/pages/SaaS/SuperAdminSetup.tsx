@@ -26,6 +26,9 @@ const formSchema = z.object({
   username: z.string().min(3, {
     message: "El nombre de usuario debe tener al menos 3 caracteres.",
   }),
+  email: z.string().email({
+    message: "Debe ser un correo electrónico válido",
+  }),
   password: z.string().min(6, {
     message: "La contraseña debe tener al menos 6 caracteres.",
   }),
@@ -48,6 +51,7 @@ export default function SuperAdminSetup() {
     defaultValues: {
       name: "",
       username: "",
+      email: "",
       password: "",
       passwordConfirm: "",
     }
@@ -101,6 +105,7 @@ export default function SuperAdminSetup() {
         body: JSON.stringify({
           name: data.name,
           username: data.username,
+          email: data.email,
           password: data.password,
         }),
       });
@@ -202,6 +207,19 @@ export default function SuperAdminSetup() {
                     <FormLabel>Nombre de usuario</FormLabel>
                     <FormControl>
                       <Input placeholder="Nombre de usuario" {...field} disabled={isLoading} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Correo electrónico</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="correo@ejemplo.com" {...field} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
