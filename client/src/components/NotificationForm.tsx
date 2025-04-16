@@ -63,7 +63,11 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function NotificationForm() {
+interface NotificationFormProps {
+  tenantId?: number;
+}
+
+export function NotificationForm({ tenantId }: NotificationFormProps) {
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState("immediate");
   const [scheduledDateTime, setScheduledDateTime] = useState<Date | undefined>();
@@ -180,12 +184,13 @@ export function NotificationForm() {
     setNotificationStatus('pending');
     setStatusDialogOpen(true);
     
-    // Mutar con todos los datos, incluyendo la zona horaria
+    // Mutar con todos los datos, incluyendo la zona horaria y el tenantId si existe
     mutation.mutate({
       message: form.getValues().message,
       isScheduled: form.getValues().isScheduled,
       scheduledFor: scheduledFor,
-      timeZone: localTimeZone
+      timeZone: localTimeZone,
+      tenantId: tenantId
     });
   }
 

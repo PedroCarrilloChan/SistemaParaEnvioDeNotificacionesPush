@@ -9,6 +9,7 @@ interface NotificationData {
   isScheduled?: boolean;
   scheduledFor?: Date | string;
   timeZone?: string;  // Añadimos zona horaria
+  tenantId?: number;  // Añadimos ID del tenant
 }
 
 export async function sendNotification(data: NotificationData) {
