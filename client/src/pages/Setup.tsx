@@ -45,27 +45,31 @@ export default function Setup() {
   useEffect(() => {
     const checkSetupNeeded = async () => {
       try {
-        // Intentar hacer login con cualquier credencial para verificar si se necesita configuración
-        const response = await fetch('/api/auth/user');
+        // Primero, comprobar si hay una sesión activa
+        const userResponse = await fetch('/api/auth/user');
         
-        if (response.ok) {
+        if (userResponse.ok) {
           // Si hay un usuario autenticado, redirigir a la página principal
           setLocation("/");
           setIsSetupNeeded(false);
+          return;
+        }
+        
+        // Si no hay sesión, verificar si se necesita configuración inicial
+        const setupResponse = await fetch('/api/auth/setup');
+        const setupData = await setupResponse.json();
+        
+        if (setupData.setupNeeded) {
+          // Si se necesita configuración, permitir que se muestre esta página
+          setIsSetupNeeded(true);
         } else {
-          // Si no hay usuarios o no hay sesión, necesitamos comprobar si hay usuarios en el sistema
-          try {
-            await fetch('/api/auth/setup', { method: 'GET' });
-            // Si no obtenemos error, significa que ya hay configuración
-            setIsSetupNeeded(false);
-            setLocation("/login");
-          } catch (error) {
-            // Si hay error, probablemente no hay usuarios configurados
-            setIsSetupNeeded(true);
-          }
+          // Si no se necesita configuración, redirigir al login
+          setIsSetupNeeded(false);
+          setLocation("/login");
         }
       } catch (error) {
-        // Si hay error, asumimos que se necesita configuración
+        console.error("Error verificando configuración:", error);
+        // En caso de error, asumimos que se necesita configuración
         setIsSetupNeeded(true);
       }
     };
