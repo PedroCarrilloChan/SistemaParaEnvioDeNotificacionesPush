@@ -58,8 +58,12 @@ export default function Login() {
           description: `Bienvenido, ${data.user.name}`,
           variant: "default",
         });
-        // Redirigir al usuario a la página principal
-        setLocation("/");
+        // Redirigir al usuario a la página principal con un pequeño retraso
+        // para asegurar que los estados se actualizan correctamente
+        console.log("Login exitoso, redirigiendo a la página principal...");
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 300);
       } else {
         toast({
           title: "Error de inicio de sesión",
@@ -92,7 +96,10 @@ export default function Login() {
         const response = await fetch('/api/auth/user');
         if (response.ok) {
           // Si ya hay sesión activa, redirigir al home
-          setLocation("/");
+          console.log("Usuario ya autenticado, redirigiendo a la página principal...");
+          setTimeout(() => {
+            window.location.href = "/";
+          }, 300);
         }
       } catch (error) {
         // Si hay error, significa que no hay sesión, así que no hacemos nada

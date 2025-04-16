@@ -25,11 +25,18 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
-          setLocation("/login");
+          // Añadimos un pequeño retraso para asegurar que el estado se actualiza correctamente
+          setTimeout(() => {
+            setLocation("/login");
+          }, 100);
         }
       } catch (error) {
+        console.error("Error verificando autenticación:", error);
         setIsAuthenticated(false);
-        setLocation("/login");
+        // Añadimos un pequeño retraso para asegurar que el estado se actualiza correctamente
+        setTimeout(() => {
+          setLocation("/login");
+        }, 100);
       }
     };
     
