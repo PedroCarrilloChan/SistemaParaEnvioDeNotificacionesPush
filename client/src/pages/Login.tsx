@@ -107,13 +107,13 @@ export default function Login() {
       {/* Header iMexico */}
       <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
         <div className="flex items-center">
-          <img 
-            src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
-            alt="iMexico Real Estate" 
-            className="h-8"
-            style={{ filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))" }}
-          />
-          <h2 className="ml-4 text-lg font-semibold hidden md:block">Portal de Notificaciones</h2>
+          <div className="bg-white rounded-full p-1 flex items-center justify-center shadow-md">
+            <img 
+              src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
+              alt="iMexico Real Estate" 
+              className="h-8"
+            />
+          </div>
         </div>
         <div className="text-sm text-white/80">
           Panel de Administración
@@ -189,7 +189,7 @@ export default function Login() {
       {/* Footer with brand */}
       <div className="mt-8 text-sm text-gray-600 flex items-center">
         <Building2Icon className="h-4 w-4 mr-2" />
-        <span>© {new Date().getFullYear()} iMexico Real Estate - Sistema de Notificaciones</span>
+        <span>© {new Date().getFullYear()} iMexico Real Estate</span>
       </div>
     </div>
   );
