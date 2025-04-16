@@ -416,16 +416,17 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
           <DialogHeader>
             <DialogTitle>Confirmar envío</DialogTitle>
             <DialogDescription>
-              {form.getValues().isScheduled 
-                ? "¿Estás seguro de que deseas programar esta notificación? Una vez programada, no podrá ser cancelada."
-                : "¿Estás seguro de que deseas enviar esta notificación ahora? No podrá ser cancelada una vez enviada."}
+              ¿Estás seguro de que deseas enviar esta notificación ahora?
+              No podrá ser cancelada una vez enviada.
             </DialogDescription>
           </DialogHeader>
+          
           <div className="text-sm rounded-lg bg-gray-50 p-4 my-4 border border-gray-200">
             <p className="font-medium mb-1">Vista previa del mensaje:</p>
             <p className="text-gray-700">{form.getValues().message}</p>
           </div>
-          <DialogFooter className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:justify-end mt-4">
+          
+          <div className="flex flex-col sm:flex-row gap-3 justify-end mt-6">
             <Button 
               type="button" 
               variant="outline" 
@@ -434,6 +435,7 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
             >
               Cancelar
             </Button>
+            
             <Button 
               type="button" 
               onClick={() => {
@@ -441,14 +443,14 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
                 const { scheduledFor } = validateFormData(form.getValues());
                 sendNotificationData(scheduledFor);
               }}
-              className="w-full sm:w-auto bg-primary text-white"
-              variant="default"
+              variant="destructive"
+              className="w-full sm:w-auto"
             >
               {form.getValues().isScheduled 
-                ? "Programar Notificación" 
-                : "Enviar Notificación"}
+                ? "Programar" 
+                : "Enviar"}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
