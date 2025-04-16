@@ -7,7 +7,7 @@ export const tenants = pgTable("tenants", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(), // Identificador único para la URL
-  apiProgramId: text("api_program_id").notNull(), // ID del programa de la API externa
+  notificationApiId: text("notification_api_id"), // ID opcional para la API de notificaciones externas
   active: boolean("active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -69,7 +69,7 @@ export const insertTenantSchema = createInsertSchema(tenants)
   .pick({
     name: true,
     slug: true,
-    apiProgramId: true,
+    notificationApiId: true,
     active: true,
   })
   .extend({
@@ -79,8 +79,7 @@ export const insertTenantSchema = createInsertSchema(tenants)
       .min(3, "El identificador debe tener al menos 3 caracteres")
       .max(30, "El identificador no puede exceder los 30 caracteres")
       .regex(/^[a-z0-9-]+$/, "El identificador solo puede contener letras minúsculas, números y guiones"),
-    apiProgramId: z.string()
-      .min(1, "El ID del programa es obligatorio"),
+    notificationApiId: z.string().optional(),
   });
 
 export const insertTenantBrandingSchema = createInsertSchema(tenantBranding)
