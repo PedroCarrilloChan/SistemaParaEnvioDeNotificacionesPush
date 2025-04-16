@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'wouter';
+import { useParams, Link, useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Shield, User as UserIcon, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
