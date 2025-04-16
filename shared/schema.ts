@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, integer, primaryKey, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, integer, primaryKey, foreignKey, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -32,6 +32,8 @@ export const superAdmins = pgTable("super_admins", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Configuración de la tabla de usuarios
+
 // Extendemos la tabla de usuarios con referencia al tenant
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -43,8 +45,8 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => {
   return {
-    // Clave única compuesta para asegurar que los nombres de usuario son únicos dentro de un tenant
-    uniqUsername: primaryKey({ columns: [table.tenantId, table.username] }),
+    // Índice único compuesto para asegurar que los nombres de usuario son únicos dentro de un tenant
+    tenantUserUniq: unique("tenant_username_unique").on(table.tenantId, table.username)
   };
 });
 
