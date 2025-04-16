@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import {
   Form,
   FormControl,
@@ -95,9 +95,7 @@ export default function Login() {
         if (response.ok) {
           // Si ya hay sesión activa, redirigir al home
           console.log("Usuario ya autenticado, redirigiendo a la página principal...");
-          setTimeout(() => {
-            window.location.href = "/";
-          }, 300);
+          setLocation("/");
         }
       } catch (error) {
         // Si hay error, significa que no hay sesión, así que no hacemos nada
@@ -188,9 +186,9 @@ export default function Login() {
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
             ¿Necesitas configurar tu tenant? {" "}
-            <a href="/saas/setup" className="text-primary hover:underline font-medium">
+            <Link href="/saas/setup" className="text-primary hover:underline font-medium">
               Ir a configuración
-            </a>
+            </Link>
           </p>
         </div>
       </div>
