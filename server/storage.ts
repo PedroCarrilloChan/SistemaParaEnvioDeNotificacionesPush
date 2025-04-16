@@ -74,6 +74,10 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return superAdmin;
   }
   
+  async getAllSuperAdmins(): Promise<SuperAdmin[]> {
+    return db.select().from(superAdmins).orderBy(asc(superAdmins.id));
+  }
+  
   // Métodos para tenants
   async createTenant(tenant: InsertTenant): Promise<Tenant> {
     const [newTenant] = await db.insert(tenants).values(tenant).returning();

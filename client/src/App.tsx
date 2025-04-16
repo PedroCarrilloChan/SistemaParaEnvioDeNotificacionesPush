@@ -11,6 +11,7 @@ import Setup from "@/pages/Setup";
 import UserManagement from "@/pages/UserManagement";
 import TenantsList from "@/pages/SaaS/TenantsList";
 import TenantConfig from "@/pages/SaaS/TenantConfig";
+import SuperAdminSetup from "@/pages/SaaS/SuperAdminSetup";
 import { useEffect, useState } from "react";
 
 // Componente para proteger rutas que requieren autenticación
@@ -106,6 +107,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/setup" component={Setup} />
+      <Route path="/saas/setup" component={SuperAdminSetup} />
       
       {/* Rutas SaaS para administración de tenants */}
       <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={TenantsList} {...props} />} />
