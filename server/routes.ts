@@ -116,27 +116,7 @@ function setupScheduler() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Ruta para obtener notificaciones específicas de un tenant
-  app.get('/api/tenants/:id/notifications', async (req, res) => {
-    try {
-      const tenantId = parseInt(req.params.id);
-      if (isNaN(tenantId)) {
-        return res.status(400).json({
-          success: false,
-          message: 'ID de tenant inválido'
-        });
-      }
-      
-      const notifications = await storage.getNotifications(tenantId);
-      return res.status(200).json(notifications);
-    } catch (error) {
-      console.error("Error obteniendo notificaciones del tenant:", error);
-      return res.status(500).json({
-        success: false,
-        message: 'Error al obtener notificaciones'
-      });
-    }
-  });
+  // Las rutas de notificaciones para tenant están definidas más adelante
   
   // La ruta para verificar el estado de un tenant por su slug se define más adelante
   
