@@ -5,21 +5,28 @@ import session from "express-session";
 import passport from "passport";
 import { configureAuthRoutes } from "./auth";
 import { configureSaaSRoutes } from "./saas";
-import { db } from "./db";
+import { db, pool } from "./db";
+import pgSession from 'connect-pg-simple';
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Configurar sesiones
+// Configurar sesiones con PostgreSQL para persistencia
+const PgStore = pgSession(session);
 app.use(session({
+  store: new PgStore({
+    pool,
+    createTableIfMissing: true, // Crear tabla de sesiones si no existe
+    tableName: 'session' // Nombre de la tabla para sesiones
+  }),
   secret: process.env.SESSION_SECRET || 'secret-key-for-iMexico-notifications',
   resave: false,
   saveUninitialized: false,
   cookie: {
     // En producción, solo requerimos secure: true si es https
     secure: false, // Permitir cookies en conexiones no seguras para facilitar el despliegue
-    maxAge: 1000 * 60 * 60 * 24, // 24 horas
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
     sameSite: 'lax' // Esto permite que las cookies funcionen en navegación normal
   }
 }));
