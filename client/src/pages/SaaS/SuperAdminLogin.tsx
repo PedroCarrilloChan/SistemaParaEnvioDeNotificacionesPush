@@ -62,7 +62,7 @@ export default function SuperAdminLogin() {
             });
             
             setTimeout(() => {
-              window.location.href = '/saas/setup';
+              setLocation('/saas/setup');
             }, 1500);
           }
         }

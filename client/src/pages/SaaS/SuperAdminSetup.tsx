@@ -80,8 +80,9 @@ export default function SuperAdminSetup() {
               description: 'El super administrador ya ha sido configurado',
             });
             
+            // Esperar brevemente para mostrar el mensaje
             setTimeout(() => {
-              window.location.href = '/saas/login';
+              setLocation('/saas/login');
             }, 1500);
           }
         } else {
@@ -128,8 +129,9 @@ export default function SuperAdminSetup() {
         });
         
         // Redirigir al login de superadmin
+        // Esperar brevemente para mostrar el mensaje
         setTimeout(() => {
-          window.location.href = '/saas/login';
+          setLocation('/saas/login');
         }, 1500);
       } else {
         const errorData = await response.json();
@@ -306,7 +308,7 @@ export default function SuperAdminSetup() {
                 Ya existe una cuenta de super administrador en el sistema.
                 Por favor, inicia sesión con esas credenciales.
               </p>
-              <Button onClick={() => window.location.href = '/saas/login'}>
+              <Button onClick={() => setLocation('/saas/login')}>
                 Ir al Login
               </Button>
             </CardContent>
