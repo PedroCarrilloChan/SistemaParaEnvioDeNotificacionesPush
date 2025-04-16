@@ -1,16 +1,62 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import History from "@/pages/History";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+import Setup from "@/pages/Setup";
+import { useEffect, useState } from "react";
+
+// Componente para proteger rutas que requieren autenticación
+function ProtectedRoute({ component: Component, ...rest }: any) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/user');
+        
+        if (response.ok) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+          setLocation("/login");
+        }
+      } catch (error) {
+        setIsAuthenticated(false);
+        setLocation("/login");
+      }
+    };
+    
+    checkAuth();
+  }, [setLocation]);
+
+  // Mostrar nada mientras verifica autenticación
+  if (isAuthenticated === null) {
+    return null;
+  }
+
+  // Si está autenticado, renderizar el componente
+  if (isAuthenticated) {
+    return <Component {...rest} />;
+  }
+
+  // No debería llegar aquí porque ya redirigimos, pero por si acaso
+  return null;
+}
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/historial" component={History} />
+      <Route path="/login" component={Login} />
+      <Route path="/setup" component={Setup} />
+      <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />
+      <Route path="/historial" component={(props: any) => <ProtectedRoute component={History} {...props} />} />
+      <Route path="/registrar" component={(props: any) => <ProtectedRoute component={Register} {...props} />} />
       <Route component={NotFound} />
     </Switch>
   );

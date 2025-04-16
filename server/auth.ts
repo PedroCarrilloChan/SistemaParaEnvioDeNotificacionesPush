@@ -193,6 +193,30 @@ export function configureAuthRoutes(app: any) {
     });
   });
   
+  // Ruta para verificar si se necesita configuración inicial
+  app.get('/api/auth/setup', async (req: Request, res: Response) => {
+    try {
+      const usersList = await db.select().from(usersTable);
+      
+      if (usersList.length > 0) {
+        return res.status(200).json({
+          setupNeeded: false,
+          message: 'La configuración inicial ya ha sido completada'
+        });
+      }
+      
+      return res.status(200).json({
+        setupNeeded: true,
+        message: 'Se requiere configuración inicial'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Error al verificar la configuración'
+      });
+    }
+  });
+  
   // Ruta para crear el primer usuario administrador (solo si no existe ningún usuario)
   app.post('/api/auth/setup', async (req: Request, res: Response) => {
     try {

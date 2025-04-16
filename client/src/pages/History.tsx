@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Calendar, AlarmClock, Clock3, XCircle, ArrowLeftCircle } from "lucide-react";
+import { CheckCircle2, Clock, Calendar, AlarmClock, Clock3, XCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAllNotifications } from "@/lib/api";
 import { Link } from "wouter";
+import { HeaderWithAuth } from "@/components/HeaderWithAuth";
 
 type NotificationStatus = "sent" | "scheduled" | "pending" | "failed";
 
@@ -104,29 +105,7 @@ export default function History() {
   return (
     <div className="min-h-screen flex flex-col p-4 md:p-6 bg-pattern">
       {/* Header */}
-      <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
-        <div className="flex items-center">
-          <img 
-            src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
-            alt="iMexico Real Estate" 
-            className="h-8"
-            style={{ filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))" }}
-          />
-          <h2 className="ml-4 text-lg font-semibold hidden md:block">Portal de Notificaciones</h2>
-        </div>
-        <div className="flex items-center space-x-4">
-          <Link 
-            href="/" 
-            className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
-          >
-            <ArrowLeftCircle className="h-4 w-4 mr-2" />
-            <span>Regresar</span>
-          </Link>
-          <div className="text-sm text-white/80">
-            Panel de Administración
-          </div>
-        </div>
-      </div>
+      <HeaderWithAuth />
 
       <div className="max-w-5xl w-full mx-auto mt-24">
         <div className="main-container-glass p-6 md:p-8 rounded-lg">

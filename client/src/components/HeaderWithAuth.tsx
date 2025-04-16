@@ -1,0 +1,148 @@
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
+import { ClockIcon, UserPlus, LogOut, User } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+
+interface UserInfo {
+  id: number;
+  username: string;
+  name: string;
+  role: string;
+}
+
+export function HeaderWithAuth() {
+  const [currentPath] = useLocation();
+  const [user, setUser] = useState<UserInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch('/api/auth/user');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.user) {
+            setUser(data.user);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user info:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Sesión cerrada",
+          description: "Has cerrado sesión correctamente",
+        });
+        setUser(null);
+        setLocation("/login");
+      } else {
+        toast({
+          title: "Error",
+          description: "No se pudo cerrar la sesión",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error logging out:", error);
+      toast({
+        title: "Error",
+        description: "Ha ocurrido un error al cerrar sesión",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
+      <div className="flex items-center">
+        <img 
+          src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
+          alt="iMexico Real Estate" 
+          className="h-8"
+          style={{ filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))" }}
+        />
+        <h2 className="ml-4 text-lg font-semibold hidden md:block">Portal de Notificaciones</h2>
+      </div>
+      
+      <div className="flex items-center space-x-3">
+        {user && (
+          <>
+            {currentPath !== "/historial" && (
+              <Link 
+                href="/historial" 
+                className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
+              >
+                <ClockIcon className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">Historial de Envíos</span>
+                <span className="sm:hidden">Historial</span>
+              </Link>
+            )}
+            
+            {currentPath !== "/" && (
+              <Link 
+                href="/" 
+                className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
+              >
+                <span>Inicio</span>
+              </Link>
+            )}
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="bg-white/10 border-0 text-white hover:bg-white/20">
+                  <User className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">{user.name}</span>
+                  <span className="sm:hidden">Usuario</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <div className="px-3 py-2 text-sm font-medium">
+                  <div>{user.name}</div>
+                  <div className="text-xs text-gray-500">{user.username}</div>
+                </div>
+                <DropdownMenuSeparator />
+                
+                {user.role === "admin" && (
+                  <Link href="/registrar">
+                    <DropdownMenuItem>
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      <span>Registrar usuario</span>
+                    </DropdownMenuItem>
+                  </Link>
+                )}
+                
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  <span>Cerrar sesión</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
