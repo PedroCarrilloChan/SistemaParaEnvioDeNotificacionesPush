@@ -56,22 +56,22 @@ export default function TenantUsers() {
     refetchOnWindowFocus: false,
   });
 
-  // Redirect if needed
+  const [, setLocation] = useLocation();
+  
+  // Redirección si es necesario
   useEffect(() => {
     if (redirectUrl) {
-      window.location.href = redirectUrl;
+      setLocation(redirectUrl);
     }
-  }, [redirectUrl]);
+  }, [redirectUrl, setLocation]);
 
   return (
     <div className="p-6 bg-white rounded-lg shadow max-w-[1200px] mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <Link href={`/saas/tenants/${tenantId}`}>
-            <a className="flex items-center text-blue-500 hover:text-blue-700 mb-2">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Volver al Tenant
-            </a>
+          <Link href={`/saas/tenants/${tenantId}`} className="flex items-center text-blue-500 hover:text-blue-700 mb-2">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Volver al Tenant
           </Link>
           <h1 className="text-2xl font-bold mb-1">
             {isTenantLoading ? 'Cargando...' : `Usuarios de ${tenant?.name}`}
@@ -81,10 +81,8 @@ export default function TenantUsers() {
           </p>
         </div>
         <div className="mt-4 md:mt-0">
-          <Link href={`/tenant/${tenant?.slug}/usuarios`}>
-            <a className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 inline-block">
-              Ir a Gestión de Usuarios
-            </a>
+          <Link href={`/tenant/${tenant?.slug}/usuarios`} className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 inline-block">
+            Ir a Gestión de Usuarios
           </Link>
         </div>
       </div>

@@ -34,17 +34,17 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
-          // Utilizamos window.location.href para una redirección más fiable en producción
+          // Usamos setLocation para redirigir con Wouter
           setTimeout(() => {
-            window.location.href = "/login";
+            setLocation("/login");
           }, 100);
         }
       } catch (error) {
         console.error("Error verificando autenticación:", error);
         setIsAuthenticated(false);
-        // Utilizamos window.location.href para una redirección más fiable en producción
+        // Usamos setLocation para redirigir con Wouter
         setTimeout(() => {
-          window.location.href = "/login";
+          setLocation("/login");
         }, 100);
       }
     };
