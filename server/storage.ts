@@ -43,8 +43,8 @@ export interface ISaaSStorage {
 
 // Interfaz para operaciones específicas de tenant
 export interface ITenantStorage {
-  getUser(tenantId: number, id: number): Promise<User | undefined>;
-  getUserByUsername(tenantId: number, username: string): Promise<User | undefined>;
+  getUserByTenantIdAndId(tenantId: number, id: number): Promise<User | undefined>;
+  getUserByTenantIdAndUsername(tenantId: number, username: string): Promise<User | undefined>;
   getAllUsers(tenantId: number): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   
@@ -171,7 +171,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   }
   
   // Métodos para usuarios específicos de un tenant
-  async getUser(tenantId: number, id: number): Promise<User | undefined> {
+  async getUserByTenantIdAndId(tenantId: number, id: number): Promise<User | undefined> {
     const result = await db
       .select()
       .from(users)
@@ -184,7 +184,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return result[0];
   }
 
-  async getUserByUsername(tenantId: number, username: string): Promise<User | undefined> {
+  async getUserByTenantIdAndUsername(tenantId: number, username: string): Promise<User | undefined> {
     const result = await db
       .select()
       .from(users)
@@ -319,67 +319,35 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   // una vez que todas las partes del código estén adaptadas para multi-tenant
   
   // NOTA: Estos métodos de compatibilidad solo funcionarán si existe al menos un tenant activo
-  async getUser(id: number): Promise<User | undefined>;
-  async getUser(tenantId: number, id: number): Promise<User | undefined>;
-  async getUser(tenantIdOrId: number, id?: number): Promise<User | undefined> {
-    if (id !== undefined) {
-      // Si se proporcionan ambos parámetros, usar la versión multi-tenant
-      return this.getUser(tenantIdOrId, id);
-    } else {
-      // Obtener el primer tenant activo (temporal, solo para compatibilidad)
-      const activeTenants = await this.getActiveTenants();
-      if (activeTenants.length === 0) {
-        console.error("No hay tenants activos para buscar usuarios");
-        return undefined;
-      }
-      
-      const firstTenantId = activeTenants[0].id;
-      // Usar tenantId del primer tenant y el id proporcionado
-      const result = await db
-        .select()
-        .from(users)
-        .where(
-          and(
-            eq(users.tenantId, firstTenantId),
-            eq(users.id, tenantIdOrId)
-          )
-        );
-      return result[0];
-    }
-  }
   
-  async getUserByUsername(username: string): Promise<User | undefined>;
-  async getUserByUsername(tenantId: number, username: string): Promise<User | undefined>;
-  async getUserByUsername(tenantIdOrUsername: number | string, username?: string): Promise<User | undefined> {
-    if (typeof tenantIdOrUsername === 'number' && username) {
-      // Si tenantId es un número y se proporciona username, usar la versión multi-tenant
-      return this.getUserByUsername(tenantIdOrUsername, username);
-    } else if (typeof tenantIdOrUsername === 'string') {
-      // Obtener el primer tenant activo (temporal, solo para compatibilidad)
-      const activeTenants = await this.getActiveTenants();
-      if (activeTenants.length === 0) {
-        console.error("No hay tenants activos para buscar usuarios");
-        return undefined;
-      }
-      
-      const firstTenantId = activeTenants[0].id;
-      // Usar tenantId del primer tenant y el username proporcionado
-      const result = await db
-        .select()
-        .from(users)
-        .where(
-          and(
-            eq(users.tenantId, firstTenantId),
-            eq(users.username, tenantIdOrUsername)
-          )
-        );
-      return result[0];
+  // Método de compatibilidad para getUser
+  async getUser(id: number): Promise<User | undefined> {
+    // Obtener el primer tenant activo (temporal, solo para compatibilidad)
+    const activeTenants = await this.getActiveTenants();
+    if (activeTenants.length === 0) {
+      console.error("No hay tenants activos para buscar usuarios");
+      return undefined;
     }
     
-    return undefined;
+    const firstTenantId = activeTenants[0].id;
+    return this.getUserByTenantIdAndId(firstTenantId, id);
   }
   
-  async getAllUsers(): Promise<User[]> {
+  // Método de compatibilidad para getUserByUsername
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    // Obtener el primer tenant activo (temporal, solo para compatibilidad)
+    const activeTenants = await this.getActiveTenants();
+    if (activeTenants.length === 0) {
+      console.error("No hay tenants activos para buscar usuarios");
+      return undefined;
+    }
+    
+    const firstTenantId = activeTenants[0].id;
+    return this.getUserByTenantIdAndUsername(firstTenantId, username);
+  }
+  
+  // Método de compatibilidad para getAllUsers
+  async getAllUsersCompat(): Promise<User[]> {
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
@@ -391,7 +359,8 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return this.getAllUsers(firstTenantId);
   }
   
-  async getNotifications(): Promise<Notification[]> {
+  // Método de compatibilidad para getNotifications
+  async getNotificationsCompat(): Promise<Notification[]> {
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
@@ -403,7 +372,8 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return this.getNotifications(firstTenantId);
   }
   
-  async getScheduledNotifications(): Promise<Notification[]> {
+  // Método de compatibilidad para getScheduledNotifications
+  async getScheduledNotificationsCompat(): Promise<Notification[]> {
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
@@ -415,7 +385,8 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return this.getScheduledNotifications(firstTenantId);
   }
   
-  async getPendingScheduledNotifications(): Promise<Notification[]> {
+  // Método de compatibilidad para getPendingScheduledNotifications
+  async getPendingScheduledNotificationsCompat(): Promise<Notification[]> {
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
@@ -427,7 +398,8 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return this.getPendingScheduledNotifications(firstTenantId);
   }
   
-  async markNotificationAsSent(id: number): Promise<Notification | undefined> {
+  // Método de compatibilidad para markNotificationAsSent
+  async markNotificationAsSentCompat(id: number): Promise<Notification | undefined> {
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {

@@ -17,7 +17,8 @@ import {
   UserPlus,
   UploadCloud,
   Loader2,
-  User
+  User,
+  AlertTriangle
 } from "lucide-react";
 
 // Componentes UI
@@ -143,16 +144,18 @@ export default function TenantConfig() {
       return response.json();
     },
     enabled: !!tenantId,
-    onSuccess: (data) => {
-      if (data) {
-        brandingForm.reset({
-          primaryColor: data.primaryColor || "#0F172A",
-          logoUrl: data.logoUrl || "",
-          companyName: data.companyName || "",
-        });
-      }
-    },
   });
+  
+  // Efecto para actualizar el formulario cuando se carguen los datos de branding
+  React.useEffect(() => {
+    if (branding) {
+      brandingForm.reset({
+        primaryColor: branding.primaryColor || "#0F172A",
+        logoUrl: branding.logoUrl || "",
+        companyName: branding.companyName || "",
+      });
+    }
+  }, [branding, brandingForm]);
 
   // Verificar si el tenant tiene al menos un administrador
   const { data: hasAdmin, isLoading: isLoadingAdmin } = useQuery({
@@ -439,7 +442,7 @@ export default function TenantConfig() {
               ) : !hasAdmin?.hasAdmin ? (
                 <div className="bg-amber-50 border border-amber-200 rounded-md p-4 text-amber-800">
                   <div className="flex items-start">
-                    <AlertTriangleIcon className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
                     <div>
                       <h3 className="font-medium">No hay administrador configurado</h3>
                       <p className="text-sm mt-1">

@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
 import passport from "passport";
 import { configureAuthRoutes } from "./auth";
+import { configureSaaSRoutes } from "./saas";
 import { db } from "./db";
 
 const app = express();
@@ -60,6 +61,9 @@ app.use((req, res, next) => {
 (async () => {
   // Configurar rutas de autenticación
   configureAuthRoutes(app);
+  
+  // Configurar rutas de SaaS
+  configureSaaSRoutes(app);
   
   // Configurar el resto de rutas
   const server = await registerRoutes(app);
