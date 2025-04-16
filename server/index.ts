@@ -16,8 +16,10 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 1000 * 60 * 60 * 24 // 24 horas
+    // En producción, solo requerimos secure: true si es https
+    secure: false, // Permitir cookies en conexiones no seguras para facilitar el despliegue
+    maxAge: 1000 * 60 * 60 * 24, // 24 horas
+    sameSite: 'lax' // Esto permite que las cookies funcionen en navegación normal
   }
 }));
 

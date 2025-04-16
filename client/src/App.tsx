@@ -25,17 +25,17 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
-          // Añadimos un pequeño retraso para asegurar que el estado se actualiza correctamente
+          // Utilizamos window.location.href para una redirección más fiable en producción
           setTimeout(() => {
-            setLocation("/login");
+            window.location.href = "/login";
           }, 100);
         }
       } catch (error) {
         console.error("Error verificando autenticación:", error);
         setIsAuthenticated(false);
-        // Añadimos un pequeño retraso para asegurar que el estado se actualiza correctamente
+        // Utilizamos window.location.href para una redirección más fiable en producción
         setTimeout(() => {
-          setLocation("/login");
+          window.location.href = "/login";
         }, 100);
       }
     };
