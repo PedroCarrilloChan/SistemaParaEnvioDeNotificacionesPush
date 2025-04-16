@@ -3,7 +3,8 @@ import { Strategy as LocalStrategy } from 'passport-local';
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
 import bcrypt from 'bcryptjs';
-import { User, insertUserSchema, InsertUser } from '@shared/schema';
+import { User, insertUserSchema, InsertUser, users as usersTable } from '@shared/schema';
+import { db } from './db';
 
 // Configurar estrategia local de Passport
 passport.use(new LocalStrategy(
@@ -33,8 +34,8 @@ passport.use(new LocalStrategy(
 ));
 
 // Serializar usuario para la sesión
-passport.serializeUser((user: User, done) => {
-  done(null, user.id);
+passport.serializeUser((user: Express.User, done) => {
+  done(null, (user as User).id);
 });
 
 // Deserializar usuario desde la sesión
@@ -196,9 +197,9 @@ export function configureAuthRoutes(app: any) {
   app.post('/api/auth/setup', async (req: Request, res: Response) => {
     try {
       // Verificar si ya existen usuarios en el sistema
-      const users = await db.select().from(users);
+      const usersList = await db.select().from(usersTable);
       
-      if (users.length > 0) {
+      if (usersList.length > 0) {
         return res.status(403).json({
           success: false,
           message: 'La configuración inicial ya ha sido completada'
