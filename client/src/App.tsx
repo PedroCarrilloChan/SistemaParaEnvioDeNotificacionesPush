@@ -9,6 +9,8 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Setup from "@/pages/Setup";
 import UserManagement from "@/pages/UserManagement";
+import TenantsList from "@/pages/SaaS/TenantsList";
+import TenantConfig from "@/pages/SaaS/TenantConfig";
 import { useEffect, useState } from "react";
 
 // Componente para proteger rutas que requieren autenticación
@@ -57,15 +59,64 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
   return null;
 }
 
+// Componente para proteger rutas que requieren super-admin
+function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        // En el futuro, esta ruta debería verificar si el usuario es super-admin
+        const response = await fetch('/api/auth/user');
+        
+        if (response.ok) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Error verificando autenticación:", error);
+        setIsAuthenticated(false);
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 100);
+      }
+    };
+    
+    checkAuth();
+  }, [setLocation]);
+
+  if (isAuthenticated === null) {
+    return null;
+  }
+
+  if (isAuthenticated) {
+    return <Component {...rest} />;
+  }
+
+  return null;
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/setup" component={Setup} />
+      
+      {/* Rutas SaaS para administración de tenants */}
+      <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={TenantsList} {...props} />} />
+      <Route path="/saas/tenants/:tenantId/config" component={(props: any) => <ProtectedSaaSRoute component={TenantConfig} {...props} />} />
+      
+      {/* Rutas de la aplicación original */}
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />
       <Route path="/historial" component={(props: any) => <ProtectedRoute component={History} {...props} />} />
       <Route path="/registrar" component={(props: any) => <ProtectedRoute component={Register} {...props} />} />
       <Route path="/usuarios" component={(props: any) => <ProtectedRoute component={UserManagement} {...props} />} />
+      
       <Route component={NotFound} />
     </Switch>
   );

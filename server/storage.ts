@@ -24,6 +24,7 @@ export interface ISaaSStorage {
   getSuperAdmin(id: number): Promise<SuperAdmin | undefined>;
   getSuperAdminByUsername(username: string): Promise<SuperAdmin | undefined>;
   createSuperAdmin(admin: InsertSuperAdmin): Promise<SuperAdmin>;
+  getAllSuperAdmins(): Promise<SuperAdmin[]>;
   
   // Métodos para tenants
   createTenant(tenant: InsertTenant): Promise<Tenant>;

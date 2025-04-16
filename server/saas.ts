@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
 import bcrypt from 'bcryptjs';
-import { insertTenantSchema, insertTenantBrandingSchema, insertUserSchema } from '@shared/schema';
+import { insertTenantSchema, insertTenantBrandingSchema, insertUserSchema, insertSuperAdminSchema } from '@shared/schema';
 
 // Middleware para verificar si un usuario es super administrador
 export function isSuperAdmin(req: Request, res: Response, next: NextFunction) {
@@ -17,6 +17,92 @@ export function configureSaaSRoutes(app: any) {
   const saasRouter = (handler: (req: Request, res: Response, next: NextFunction) => any) => {
     return [isSuperAdmin, handler];
   };
+  
+  // Ruta para verificar si se necesita configuración inicial de SaaS
+  app.get('/api/saas/setup', async (req: Request, res: Response) => {
+    try {
+      const superAdmins = await storage.getAllSuperAdmins();
+      
+      if (superAdmins.length > 0) {
+        return res.status(200).json({
+          setupNeeded: false,
+          message: 'La configuración inicial SaaS ya ha sido completada'
+        });
+      }
+      
+      return res.status(200).json({
+        setupNeeded: true,
+        message: 'Se requiere configuración inicial SaaS'
+      });
+    } catch (error: any) {
+      console.error('Error al verificar configuración SaaS:', error);
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Error al verificar la configuración SaaS'
+      });
+    }
+  });
+  
+  // Ruta para configuración inicial del super-admin
+  app.post('/api/saas/setup', async (req: Request, res: Response) => {
+    try {
+      // Verificar si ya existe un super-admin
+      const superAdmins = await storage.getAllSuperAdmins();
+      
+      if (superAdmins.length > 0) {
+        return res.status(403).json({
+          success: false,
+          message: 'Ya existe al menos un super-administrador'
+        });
+      }
+      
+      // Validar datos
+      const result = insertSuperAdminSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({
+          success: false,
+          message: 'Datos inválidos',
+          errors: result.error.errors 
+        });
+      }
+      
+      // Verificar si el username ya existe
+      const existingAdmin = await storage.getSuperAdminByUsername(result.data.username);
+      
+      if (existingAdmin) {
+        return res.status(400).json({
+          success: false,
+          message: 'Este nombre de usuario ya está en uso'
+        });
+      }
+      
+      // Encriptar la contraseña
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(result.data.password, salt);
+      
+      // Crear el super-admin
+      const newAdmin = await storage.createSuperAdmin({
+        ...result.data,
+        password: hashedPassword
+      });
+      
+      // No devolver la contraseña
+      const { password, ...adminResponse } = newAdmin;
+      
+      res.status(201).json({
+        success: true,
+        admin: adminResponse,
+        message: 'Super-administrador creado correctamente'
+      });
+    } catch (error: any) {
+      console.error('Error al crear super-admin:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: error.message || 'Error al crear el super-administrador' 
+      });
+    }
+  });
 
   // Obtener todos los tenants
   app.get('/api/saas/tenants', saasRouter(async (req: Request, res: Response) => {
