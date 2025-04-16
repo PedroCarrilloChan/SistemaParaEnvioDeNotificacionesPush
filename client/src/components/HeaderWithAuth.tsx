@@ -85,14 +85,7 @@ export function HeaderWithAuth() {
             className="h-8"
           />
         </div>
-        <h2 className="ml-4 text-lg font-semibold hidden md:block text-white" 
-          style={{ 
-            textShadow: "0px 1px 2px rgba(0, 0, 0, 0.8)",
-            fontWeight: "600",
-            letterSpacing: "0.3px"
-          }}>
-          Portal de Notificaciones
-        </h2>
+
       </div>
       
       <div className="flex items-center space-x-3">

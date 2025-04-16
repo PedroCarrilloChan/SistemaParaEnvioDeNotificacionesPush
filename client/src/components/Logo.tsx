@@ -31,14 +31,7 @@ export function Logo() {
           </div>
         </div>
       </div>
-      <h2 className="text-2xl font-semibold text-white mb-2" 
-        style={{ 
-          textShadow: "0px 2px 3px rgba(0, 0, 0, 0.8)",
-          fontWeight: "600",
-          letterSpacing: "0.5px"
-        }}>
-        Portal de Notificaciones
-      </h2>
+
     </div>
   );
 }

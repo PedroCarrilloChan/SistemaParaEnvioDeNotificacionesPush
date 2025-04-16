@@ -145,14 +145,7 @@ export default function Setup() {
               className="h-8"
             />
           </div>
-          <h2 className="ml-4 text-lg font-semibold hidden md:block text-white" 
-            style={{ 
-              textShadow: "0px 1px 2px rgba(0, 0, 0, 0.8)",
-              fontWeight: "600",
-              letterSpacing: "0.3px"
-            }}>
-            Portal de Notificaciones
-          </h2>
+
         </div>
         <div className="text-sm text-white/80">
           Configuración Inicial
@@ -260,7 +253,7 @@ export default function Setup() {
       {/* Footer with brand */}
       <div className="mt-8 text-sm text-gray-600 flex items-center">
         <Building2Icon className="h-4 w-4 mr-2" />
-        <span>© {new Date().getFullYear()} iMexico Real Estate - Sistema de Notificaciones</span>
+        <span>© {new Date().getFullYear()} iMexico Real Estate</span>
       </div>
     </div>
   );
