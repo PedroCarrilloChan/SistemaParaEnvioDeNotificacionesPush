@@ -4,7 +4,8 @@ import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Calendar, AlarmClock, Clock3, XCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getAllNotifications } from "@/lib/api";
+// import { getAllNotifications } from "@/lib/api"; 
+// Vamos a usar fetch directamente por ahora
 import { Link } from "wouter";
 import { HeaderWithAuth } from "@/components/HeaderWithAuth";
 

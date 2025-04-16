@@ -44,56 +44,83 @@ export async function sendNotification(data: NotificationData) {
       throw new Error(`No se pudo programar: ${message}`);
     }
   } else {
-    // Si es inmediato, usamos directamente la API de SmartPass
-    try {
-      const response = await fetch(SMARTPASS_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": SMARTPASS_API_TOKEN
-        },
-        body: JSON.stringify({
-          message: data.message
-        })
-      });
-      
-      // Verificamos primero si la respuesta está vacía
-      const text = await response.text();
-      
-      if (!response.ok) {
-        // Para respuestas de error
-        try {
-          // Intentamos parsear como JSON si hay contenido
-          if (text && text.trim() !== '') {
-            const errorData = JSON.parse(text);
-            throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
-          } else {
-            // Si no hay contenido, usamos el código de estado
-            throw new Error(`Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`);
-          }
-        } catch (jsonError) {
-          // Si no podemos parsear el JSON, usamos el texto tal cual
-          throw new Error(`Error enviando notificación: ${response.status} ${text || response.statusText || 'Error desconocido'}`);
-        }
-      }
-      
-      // Para respuestas exitosas
-      if (!text || text.trim() === '') {
-        console.warn("Respuesta vacía pero exitosa del servidor");
-        return { success: true, message: "Notificación enviada correctamente" };
-      }
-      
-      // Intentamos parsear el JSON de respuesta exitosa
+    // Si es inmediato, usamos el endpoint interno para el tenant o API SmartPass según corresponda
+    if (data.tenantId) {
       try {
-        return JSON.parse(text);
-      } catch (jsonError) {
-        console.warn("Respuesta no-JSON del servidor:", text);
-        return { success: true, message: "Notificación enviada correctamente" };
+        // Si hay un tenantId, usamos la API interna
+        const response = await apiRequest("POST", "/api/notifications", data);
+        
+        // Procesamos la respuesta
+        const text = await response.text();
+        if (!text || text.trim() === '') {
+          return { success: true, message: "Notificación enviada correctamente" };
+        }
+        
+        try {
+          return JSON.parse(text);
+        } catch (jsonError) {
+          if (response.ok) {
+            return { success: true, message: "Notificación enviada correctamente" };
+          } else {
+            throw new Error("Formato de respuesta inválido del servidor");
+          }
+        }
+      } catch (error: any) {
+        console.error("Error al enviar notificación:", error);
+        throw new Error(`No se pudo enviar: ${error.message || "Error desconocido"}`);
       }
-    } catch (error: any) {
-      console.error("Error al enviar notificación:", error);
-      // Mejorar el mensaje para el usuario final
-      throw new Error(error.message || "No se pudo enviar la notificación. Por favor intenta de nuevo.");
+    } else {
+      // Sin tenantId, usamos la API SmartPass directamente
+      try {
+        const response = await fetch(SMARTPASS_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": SMARTPASS_API_TOKEN
+          },
+          body: JSON.stringify({
+            message: data.message
+          })
+        });
+      
+        // Verificamos primero si la respuesta está vacía
+        const text = await response.text();
+        
+        if (!response.ok) {
+          // Para respuestas de error
+          try {
+            // Intentamos parsear como JSON si hay contenido
+            if (text && text.trim() !== '') {
+              const errorData = JSON.parse(text);
+              throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
+            } else {
+              // Si no hay contenido, usamos el código de estado
+              throw new Error(`Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`);
+            }
+          } catch (jsonError) {
+            // Si no podemos parsear el JSON, usamos el texto tal cual
+            throw new Error(`Error enviando notificación: ${response.status} ${text || response.statusText || 'Error desconocido'}`);
+          }
+        }
+        
+        // Para respuestas exitosas
+        if (!text || text.trim() === '') {
+          console.warn("Respuesta vacía pero exitosa del servidor");
+          return { success: true, message: "Notificación enviada correctamente" };
+        }
+        
+        // Intentamos parsear el JSON de respuesta exitosa
+        try {
+          return JSON.parse(text);
+        } catch (jsonError) {
+          console.warn("Respuesta no-JSON del servidor:", text);
+          return { success: true, message: "Notificación enviada correctamente" };
+        }
+      } catch (error: any) {
+        console.error("Error al enviar notificación:", error);
+        // Mejorar el mensaje para el usuario final
+        throw new Error(error.message || "No se pudo enviar la notificación. Por favor intenta de nuevo.");
+      }
     }
   }
 }
