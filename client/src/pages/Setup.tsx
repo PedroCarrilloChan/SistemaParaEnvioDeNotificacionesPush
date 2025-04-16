@@ -52,9 +52,7 @@ export default function Setup() {
           // Si hay un usuario autenticado, redirigir a la página principal
           console.log("Usuario autenticado, redirigiendo a la página principal...");
           setIsSetupNeeded(false);
-          setTimeout(() => {
-            window.location.href = "/";
-          }, 300);
+          setLocation("/");
           return;
         }
         
@@ -69,9 +67,7 @@ export default function Setup() {
           // Si no se necesita configuración, redirigir al login
           console.log("Configuración ya realizada, redirigiendo al login...");
           setIsSetupNeeded(false);
-          setTimeout(() => {
-            window.location.href = "/login";
-          }, 300);
+          setLocation("/login");
         }
       } catch (error) {
         console.error("Error verificando configuración:", error);
@@ -108,8 +104,9 @@ export default function Setup() {
         });
         // Redirigir al login después de la configuración
         console.log("Configuración completada, redirigiendo al login...");
+        // Dar tiempo para que el usuario vea el mensaje de éxito
         setTimeout(() => {
-          window.location.href = "/login";
+          setLocation("/login");
         }, 2000);
       } else {
         toast({
