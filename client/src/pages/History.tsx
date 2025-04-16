@@ -74,7 +74,11 @@ export default function History({ tenantSlug }: HistoryProps) {
         return [];
       } else {
         // De lo contrario, usamos el endpoint normal
-        return getAllNotifications();
+        const response = await fetch('/api/notifications');
+        if (response.ok) {
+          return response.json();
+        }
+        return [];
       }
     },
     enabled: tenantSlug ? !!tenant : true // Solo habilitar la consulta cuando tengamos el tenant (si es necesario)

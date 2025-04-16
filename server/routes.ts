@@ -116,49 +116,29 @@ function setupScheduler() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Ruta para verificar el estado de un tenant por su slug
-  app.get('/api/tenants/:slug/status', async (req, res) => {
+  // Ruta para obtener notificaciones específicas de un tenant
+  app.get('/api/tenants/:id/notifications', async (req, res) => {
     try {
-      const slug = req.params.slug;
-      const tenant = await storage.getTenantBySlug(slug);
-      
-      if (!tenant) {
-        return res.status(404).json({
+      const tenantId = parseInt(req.params.id);
+      if (isNaN(tenantId)) {
+        return res.status(400).json({
           success: false,
-          message: 'Tenant no encontrado'
+          message: 'ID de tenant inválido'
         });
       }
       
-      if (!tenant.active) {
-        return res.status(403).json({
-          success: false,
-          message: 'Este tenant está desactivado'
-        });
-      }
-      
-      // Obtener la información de branding
-      const branding = await storage.getTenantBranding(tenant.id);
-      
-      res.status(200).json({
-        success: true,
-        tenant: {
-          id: tenant.id,
-          name: tenant.name,
-          slug: tenant.slug,
-          branding: branding || {
-            primaryColor: "#6941C6",
-            logoUrl: ""
-          }
-        }
-      });
-    } catch (error: any) {
-      console.error('Error verificando tenant:', error);
-      res.status(500).json({
+      const notifications = await storage.getNotifications(tenantId);
+      return res.status(200).json(notifications);
+    } catch (error) {
+      console.error("Error obteniendo notificaciones del tenant:", error);
+      return res.status(500).json({
         success: false,
-        message: error.message || 'Error al verificar el tenant'
+        message: 'Error al obtener notificaciones'
       });
     }
   });
+  
+  // La ruta para verificar el estado de un tenant por su slug se define más adelante
   
   // API endpoint for sending or scheduling notifications
   app.post("/api/notifications", async (req, res) => {
