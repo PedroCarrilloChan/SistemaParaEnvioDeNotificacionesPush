@@ -1,586 +1,357 @@
-import React, { useState } from "react";
-import { useRoute } from "wouter";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link } from "wouter";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { apiRequest } from "@/lib/queryClient";
-import { queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import {
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { useLocation, useParams } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { 
   ArrowLeft, 
-  Palette, 
-  Building, 
-  Check, 
-  Image,
-  UserPlus,
-  UploadCloud,
-  Loader2,
-  User,
-  AlertTriangle
-} from "lucide-react";
+  PaintBucket, 
+  Users, 
+  Power, 
+  PowerOff, 
+  Settings,
+  ExternalLink
+} from 'lucide-react';
 
-// Componentes UI
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-// Interfaces
 interface Tenant {
   id: number;
   name: string;
   slug: string;
-  apiProgramId: string;
   active: boolean;
   createdAt: string;
+  notificationApiId?: string | null;
 }
 
-interface TenantBranding {
-  id: number;
+interface TenantAdminInfo {
   tenantId: number;
-  primaryColor: string;
-  logoUrl: string | null;
-  companyName: string;
-  updatedAt: string;
+  hasAdmin: boolean;
+  totalUsers: number;
 }
-
-// Esquema de validación para el formulario de branding
-const brandingFormSchema = z.object({
-  primaryColor: z.string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, "El color debe estar en formato hexadecimal (ej: #0F172A)"),
-  logoUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
-  companyName: z.string()
-    .min(2, "El nombre de la empresa debe tener al menos 2 caracteres"),
-});
-
-// Esquema para crear el primer administrador
-const adminFormSchema = z.object({
-  username: z.string()
-    .min(3, "El nombre de usuario debe tener al menos 3 caracteres")
-    .max(30, "El nombre de usuario no puede exceder los 30 caracteres")
-    .regex(/^[a-zA-Z0-9_]+$/, "El nombre de usuario solo puede contener letras, números y guiones bajos"),
-  password: z.string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres"),
-  name: z.string()
-    .min(2, "El nombre debe tener al menos 2 caracteres"),
-});
-
-type BrandingFormValues = z.infer<typeof brandingFormSchema>;
-type AdminFormValues = z.infer<typeof adminFormSchema>;
 
 export default function TenantConfig() {
   const { toast } = useToast();
-  const [, params] = useRoute<{ tenantId: string }>("/saas/tenants/:tenantId/config");
-  const tenantId = params ? parseInt(params.tenantId) : 0;
-  const [isAdminDialogOpen, setIsAdminDialogOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const params = useParams<{ id: string }>();
+  const tenantId = parseInt(params.id);
   
-  // Formulario para branding
-  const brandingForm = useForm<BrandingFormValues>({
-    resolver: zodResolver(brandingFormSchema),
-    defaultValues: {
-      primaryColor: "#0F172A",
-      logoUrl: "",
-      companyName: "",
-    },
-  });
+  const [loading, setLoading] = useState(true);
+  const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [adminInfo, setAdminInfo] = useState<TenantAdminInfo | null>(null);
+  const [statusChanging, setStatusChanging] = useState(false);
 
-  // Formulario para admin
-  const adminForm = useForm<AdminFormValues>({
-    resolver: zodResolver(adminFormSchema),
-    defaultValues: {
-      username: "",
-      password: "",
-      name: "",
-    },
-  });
+  // Cargar datos del tenant
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        
+        // Cargar información del tenant
+        const tenantResponse = await fetch(`/api/saas/tenants/${tenantId}`, {
+          credentials: 'include'
+        });
+        
+        if (!tenantResponse.ok) {
+          const errorData = await tenantResponse.json();
+          throw new Error(errorData.message || 'Error al cargar los datos del tenant');
+        }
+        
+        const tenantData = await tenantResponse.json();
+        setTenant(tenantData);
+        
+        // Verificar si el tenant tiene admin
+        const adminResponse = await fetch(`/api/saas/tenants/${tenantId}/has-admin`, {
+          credentials: 'include'
+        });
+        
+        if (adminResponse.ok) {
+          const adminData = await adminResponse.json();
+          setAdminInfo(adminData);
+        }
+      } catch (error: any) {
+        console.error('Error cargando datos:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error.message || 'No se pudieron cargar los datos del tenant'
+        });
+        // Redirigir a la lista de tenants
+        setTimeout(() => {
+          setLocation('/saas/tenants');
+        }, 1500);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    loadData();
+  }, [tenantId]);
 
-  // Obtener información del tenant
-  const { data: tenant, isLoading: isLoadingTenant } = useQuery({
-    queryKey: [`/api/saas/tenants/${tenantId}`],
-    queryFn: async () => {
-      const response = await apiRequest("GET", `/api/saas/tenants/${tenantId}`);
-      return response.json();
-    },
-    enabled: !!tenantId,
-  });
-
-  // Obtener branding del tenant
-  const { data: branding, isLoading: isLoadingBranding } = useQuery({
-    queryKey: [`/api/saas/tenants/${tenantId}/branding`],
-    queryFn: async () => {
-      const response = await apiRequest("GET", `/api/saas/tenants/${tenantId}/branding`);
-      return response.json();
-    },
-    enabled: !!tenantId,
-  });
-  
-  // Efecto para actualizar el formulario cuando se carguen los datos de branding
-  React.useEffect(() => {
-    if (branding) {
-      brandingForm.reset({
-        primaryColor: branding.primaryColor || "#0F172A",
-        logoUrl: branding.logoUrl || "",
-        companyName: branding.companyName || "",
+  // Función para activar o desactivar el tenant
+  const toggleTenantStatus = async () => {
+    if (!tenant) return;
+    
+    try {
+      setStatusChanging(true);
+      const activate = !tenant.active;
+      
+      const endpoint = activate 
+        ? `/api/saas/tenants/${tenantId}/activate` 
+        : `/api/saas/tenants/${tenantId}/deactivate`;
+      
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
+      
+      if (response.ok) {
+        const updatedTenant = await response.json();
+        
+        toast({
+          title: activate ? 'Tenant Activado' : 'Tenant Desactivado',
+          description: activate 
+            ? 'El tenant ha sido activado con éxito' 
+            : 'El tenant ha sido desactivado con éxito'
+        });
+        
+        // Actualizar el estado local
+        setTenant(prev => prev ? { ...prev, active: activate } : null);
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al cambiar el estado del tenant');
+      }
+    } catch (error: any) {
+      console.error('Error al cambiar estado:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'No se pudo cambiar el estado del tenant'
+      });
+    } finally {
+      setStatusChanging(false);
     }
-  }, [branding, brandingForm]);
-
-  // Verificar si el tenant tiene al menos un administrador
-  const { data: hasAdmin, isLoading: isLoadingAdmin } = useQuery({
-    queryKey: [`/api/saas/tenants/${tenantId}/has-admin`],
-    queryFn: async () => {
-      const response = await apiRequest("GET", `/api/saas/tenants/${tenantId}/has-admin`);
-      return response.json();
-    },
-    enabled: !!tenantId,
-  });
-
-  // Actualizar branding
-  const updateBrandingMutation = useMutation({
-    mutationFn: async (data: BrandingFormValues) => {
-      const response = await apiRequest("PUT", `/api/saas/tenants/${tenantId}/branding`, data);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Configuración actualizada",
-        description: "El branding ha sido actualizado exitosamente.",
-        variant: "default",
-      });
-      queryClient.invalidateQueries({ queryKey: [`/api/saas/tenants/${tenantId}/branding`] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error al actualizar",
-        description: error.message || "Ha ocurrido un error al actualizar el branding.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Crear administrador
-  const createAdminMutation = useMutation({
-    mutationFn: async (data: AdminFormValues) => {
-      const response = await apiRequest("POST", `/api/saas/tenants/${tenantId}/admin`, data);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Administrador creado",
-        description: "El usuario administrador ha sido creado exitosamente.",
-        variant: "default",
-      });
-      setIsAdminDialogOpen(false);
-      adminForm.reset();
-      queryClient.invalidateQueries({ queryKey: [`/api/saas/tenants/${tenantId}/has-admin`] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error al crear administrador",
-        description: error.message || "Ha ocurrido un error al crear el administrador.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Manejar envío del formulario de branding
-  const onSubmitBranding = (data: BrandingFormValues) => {
-    updateBrandingMutation.mutate(data);
   };
 
-  // Manejar envío del formulario de administrador
-  const onSubmitAdmin = (data: AdminFormValues) => {
-    createAdminMutation.mutate(data);
+  // Funciones de navegación
+  const goToTenantsList = () => {
+    setLocation('/saas/tenants');
+  };
+  
+  const goToEditTenant = () => {
+    setLocation(`/saas/tenants/${tenantId}/edit`);
+  };
+  
+  const goToTenantBranding = () => {
+    setLocation(`/saas/tenants/${tenantId}/branding`);
+  };
+  
+  const goToTenantUsers = () => {
+    setLocation(`/saas/tenants/${tenantId}/users`);
+  };
+  
+  const goToCreateAdmin = () => {
+    setLocation(`/saas/tenants/${tenantId}/admin`);
   };
 
-  if (isLoadingTenant) {
-    return (
-      <div className="container mx-auto p-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-        <p className="mt-2 text-gray-600">Cargando información del cliente...</p>
-      </div>
-    );
-  }
-
-  if (!tenant) {
-    return (
-      <div className="container mx-auto p-6 text-center">
-        <p className="text-red-500">Cliente no encontrado</p>
-        <Link href="/saas/tenants">
-          <Button variant="link" className="mt-2">
-            Volver a la lista de clientes
-          </Button>
-        </Link>
-      </div>
-    );
-  }
+  // Generar enlace al tenant
+  const tenantUrl = tenant ? `/tenant/${tenant.slug}` : '#';
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex items-center mb-6">
-        <Link href="/saas/tenants">
-          <Button variant="ghost" className="mr-2">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver
+    <div className="container mx-auto py-6">
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex items-center">
+          <Button variant="ghost" size="icon" onClick={goToTenantsList} className="mr-4">
+            <ArrowLeft className="h-4 w-4" />
           </Button>
-        </Link>
-        <h1 className="text-2xl font-bold text-primary">Configuración de {tenant.name}</h1>
+          <h1 className="text-3xl font-bold">
+            Configuración de Tenant
+            {tenant && ` - ${tenant.name}`}
+          </h1>
+        </div>
+        {tenant && (
+          <Badge variant={tenant.active ? "default" : "secondary"} className="text-base py-1 px-3">
+            {tenant.active ? 'Activo' : 'Inactivo'}
+          </Badge>
+        )}
       </div>
-
-      <Tabs defaultValue="branding" className="w-full">
-        <TabsList className="mb-6">
-          <TabsTrigger value="branding" className="flex items-center gap-2">
-            <Palette className="h-4 w-4" />
-            Branding
-          </TabsTrigger>
-          <TabsTrigger value="users" className="flex items-center gap-2">
-            <User className="h-4 w-4" />
-            Usuarios
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="branding">
+      
+      {loading ? (
+        <div className="flex justify-center my-8">
+          <div className="flex flex-col items-center">
+            <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+            <p className="mt-4 text-gray-600">Cargando datos...</p>
+          </div>
+        </div>
+      ) : tenant ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Palette className="h-5 w-5" />
-                Configuración de Branding
-              </CardTitle>
+              <CardTitle>Información General</CardTitle>
               <CardDescription>
-                Personaliza la apariencia del sistema para este cliente.
+                Detalles básicos del tenant
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              {isLoadingBranding ? (
-                <div className="text-center py-4">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
-                  <p className="mt-2 text-sm text-gray-500">Cargando configuración...</p>
+            <CardContent className="space-y-6">
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground">Nombre</h3>
+                <p className="text-lg font-semibold">{tenant.name}</p>
+              </div>
+              
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground">Identificador (slug)</h3>
+                <p className="text-lg font-semibold">{tenant.slug}</p>
+              </div>
+              
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground">ID de API de Notificaciones</h3>
+                <p className="text-lg font-semibold">{tenant.notificationApiId || '-'}</p>
+              </div>
+              
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground">Fecha de Creación</h3>
+                <p className="text-lg font-semibold">
+                  {new Date(tenant.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground">Estado</h3>
+                <div className="flex items-center mt-1">
+                  <Badge variant={tenant.active ? "default" : "secondary"} className="mr-2">
+                    {tenant.active ? 'Activo' : 'Inactivo'}
+                  </Badge>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={toggleTenantStatus}
+                    disabled={statusChanging}
+                  >
+                    {statusChanging ? (
+                      <span className="flex items-center">
+                        <div className="mr-1 h-3 w-3 animate-spin rounded-full border-2 border-t-transparent"></div>
+                        Cambiando...
+                      </span>
+                    ) : tenant.active ? (
+                      <span className="flex items-center">
+                        <PowerOff className="mr-1 h-3 w-3" />
+                        Desactivar
+                      </span>
+                    ) : (
+                      <span className="flex items-center">
+                        <Power className="mr-1 h-3 w-3" />
+                        Activar
+                      </span>
+                    )}
+                  </Button>
                 </div>
-              ) : (
-                <Form {...brandingForm}>
-                  <form onSubmit={brandingForm.handleSubmit(onSubmitBranding)} className="space-y-6">
-                    <FormField
-                      control={brandingForm.control}
-                      name="companyName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nombre de la Empresa</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ej. iMexico Real Estate" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Este nombre se mostrará en la interfaz del sistema.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={brandingForm.control}
-                      name="primaryColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Color Primario</FormLabel>
-                          <div className="flex items-center gap-3">
-                            <div 
-                              className="w-10 h-10 rounded-full border" 
-                              style={{ backgroundColor: field.value }}
-                            />
-                            <FormControl>
-                              <Input type="text" {...field} />
-                            </FormControl>
-                            <input 
-                              type="color" 
-                              value={field.value}
-                              onChange={(e) => field.onChange(e.target.value)}
-                              className="w-10 h-10 cursor-pointer"
-                            />
-                          </div>
-                          <FormDescription>
-                            Código hexadecimal del color principal (ej: #0F172A).
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={brandingForm.control}
-                      name="logoUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>URL del Logo</FormLabel>
-                          <FormControl>
-                            <div className="flex gap-3">
-                              <Input placeholder="https://ejemplo.com/logo.png" {...field} />
-                              {field.value && (
-                                <div
-                                  className="w-10 h-10 border rounded-md flex items-center justify-center bg-gray-50"
-                                >
-                                  <img
-                                    src={field.value}
-                                    alt="Logo preview"
-                                    className="max-w-full max-h-full p-1"
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMi44NTcgMjFoMTguMjg2YTEgMSAwIDAgMCAuODU3LTEuNWwtOS4xNDMtMTVhMSAxIDAgMCAwLTEuNzE0IDBsLTkuMTQzIDE1QTEgMSAwIDAgMCAyLjg1NyAyMVpNMTIgMTZhMSAxIDAgMSAwIDAgMiAxIDEgMCAwIDAgMC0yWm0tMS0yVjloMnY1aC0yWiIgZmlsbD0iI2JjYmRiZiI+PC9wYXRoPjwvc3ZnPg==';
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          </FormControl>
-                          <FormDescription>
-                            URL a la imagen del logo de la empresa. Debe ser accesible públicamente.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="bg-gray-50 p-4 rounded-md mt-6">
-                      <h3 className="text-sm font-medium mb-2">Vista Previa</h3>
-                      <div 
-                        className="rounded-md p-4 flex items-center gap-4" 
-                        style={{ 
-                          backgroundColor: brandingForm.watch("primaryColor") || "#0F172A",
-                          color: '#FFFFFF'
-                        }}
-                      >
-                        {brandingForm.watch("logoUrl") ? (
-                          <img 
-                            src={brandingForm.watch("logoUrl")} 
-                            alt="Logo" 
-                            className="h-8 max-w-[120px] bg-white rounded-sm p-1" 
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMi44NTcgMjFoMTguMjg2YTEgMSAwIDAgMCAuODU3LTEuNWwtOS4xNDMtMTVhMSAxIDAgMCAwLTEuNzE0IDBsLTkuMTQzIDE1QTEgMSAwIDAgMCAyLjg1NyAyMVpNMTIgMTZhMSAxIDAgMSAwIDAgMiAxIDEgMCAwIDAgMC0yWm0tMS0yVjloMnY1aC0yWiIgZmlsbD0iI2JjYmRiZiI+PC9wYXRoPjwvc3ZnPg==';
-                            }}
-                          />
-                        ) : (
-                          <Building className="h-6 w-6" />
-                        )}
-                        <span className="font-medium text-white">
-                          {brandingForm.watch("companyName") || "Nombre de la Empresa"}
-                        </span>
-                      </div>
-                    </div>
-                  </form>
-                </Form>
+              </div>
+              
+              {tenant.active && (
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground">Enlace de Acceso</h3>
+                  <div className="flex mt-1">
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={tenantUrl} target="_blank" rel="noopener noreferrer" className="flex items-center">
+                        Visitar Tenant
+                        <ExternalLink className="ml-1 h-3 w-3" />
+                      </a>
+                    </Button>
+                  </div>
+                </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button
-                type="button"
-                onClick={brandingForm.handleSubmit(onSubmitBranding)}
-                disabled={updateBrandingMutation.isPending}
-              >
-                {updateBrandingMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Guardando...
-                  </>
-                ) : (
-                  <>
-                    <Check className="h-4 w-4 mr-2" />
-                    Guardar Cambios
-                  </>
-                )}
+            <CardFooter className="justify-end">
+              <Button variant="outline" onClick={goToEditTenant} className="w-full">
+                <Settings className="mr-2 h-4 w-4" />
+                Editar Configuración
               </Button>
             </CardFooter>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="users">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                Usuarios y Accesos
-              </CardTitle>
-              <CardDescription>
-                Administra los usuarios que podrán acceder al sistema de notificaciones de este cliente.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoadingAdmin ? (
+          
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Administración de Usuarios</CardTitle>
+                <CardDescription>
+                  Gestión de usuarios para este tenant
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {adminInfo ? (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">Estado de Administrador</h3>
+                      <div className="flex items-center mt-1">
+                        <Badge variant={adminInfo.hasAdmin ? "default" : "destructive"} className="mr-2">
+                          {adminInfo.hasAdmin ? 'Configurado' : 'No Configurado'}
+                        </Badge>
+                        {!adminInfo.hasAdmin && (
+                          <Button variant="outline" size="sm" onClick={goToCreateAdmin}>
+                            Crear Admin
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground">Total de Usuarios</h3>
+                      <p className="text-lg font-semibold">{adminInfo.totalUsers}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground">
+                    Cargando información de usuarios...
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={goToTenantUsers}
+                  disabled={!adminInfo?.hasAdmin}
+                >
+                  <Users className="mr-2 h-4 w-4" />
+                  Gestionar Usuarios
+                </Button>
+              </CardFooter>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>Personalización</CardTitle>
+                <CardDescription>
+                  Configura la apariencia visual del tenant
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
                 <div className="text-center py-4">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
-                  <p className="mt-2 text-sm text-gray-500">Verificando usuarios...</p>
+                  <p className="mb-4">
+                    Personaliza los colores, logo y otros elementos visuales
+                    para este tenant.
+                  </p>
                 </div>
-              ) : !hasAdmin?.hasAdmin ? (
-                <div className="bg-amber-50 border border-amber-200 rounded-md p-4 text-amber-800">
-                  <div className="flex items-start">
-                    <AlertTriangle className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="font-medium">No hay administrador configurado</h3>
-                      <p className="text-sm mt-1">
-                        Para que este cliente pueda acceder al sistema, necesitas crear un primer usuario administrador.
-                      </p>
-                      <Button 
-                        onClick={() => setIsAdminDialogOpen(true)}
-                        className="mt-3"
-                      >
-                        <UserPlus className="h-4 w-4 mr-2" />
-                        Crear Administrador
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-green-50 border border-green-200 rounded-md p-4 text-green-800">
-                  <div className="flex items-start">
-                    <Check className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="font-medium">Administrador configurado</h3>
-                      <p className="text-sm mt-1">
-                        Ya existe al menos un usuario administrador para este cliente.
-                      </p>
-                      <p className="text-sm mt-2">
-                        Para gestionar más usuarios, inicia sesión directamente en la instancia del cliente.
-                      </p>
-                      <Button 
-                        variant="outline"
-                        className="mt-3"
-                        onClick={() => {
-                          // Obtener URL base actual
-                          const baseUrl = window.location.origin;
-                          // Abrir en nueva pestaña
-                          window.open(`${baseUrl}/${tenant.slug}/login`, '_blank');
-                        }}
-                      >
-                        <ArrowLeft className="h-4 w-4 mr-2" />
-                        Ir a la instancia del cliente
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-
-      {/* Diálogo para crear administrador */}
-      <Dialog open={isAdminDialogOpen} onOpenChange={setIsAdminDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Crear Administrador</DialogTitle>
-            <DialogDescription>
-              Crea el primer usuario administrador para la instancia de {tenant?.name}.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Form {...adminForm}>
-            <form onSubmit={adminForm.handleSubmit(onSubmitAdmin)} className="space-y-4">
-              <FormField
-                control={adminForm.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre Completo</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ej. Juan Pérez" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={adminForm.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre de Usuario</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ej. juanperez" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      Solo letras, números y guiones bajos.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={adminForm.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
-                    <FormControl>
-                      <Input type="password" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      Mínimo 6 caracteres.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <DialogFooter className="mt-6">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsAdminDialogOpen(false)}
-                >
-                  Cancelar
+              </CardContent>
+              <CardFooter>
+                <Button variant="outline" className="w-full" onClick={goToTenantBranding}>
+                  <PaintBucket className="mr-2 h-4 w-4" />
+                  Configurar Branding
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={createAdminMutation.isPending}
-                >
-                  {createAdminMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Creando...
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Crear Administrador
-                    </>
-                  )}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
+      ) : (
+        <div className="text-center py-8">
+          <p className="text-muted-foreground">No se pudo cargar la información del tenant</p>
+          <Button variant="outline" onClick={goToTenantsList} className="mt-4">
+            Volver a la lista de tenants
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
