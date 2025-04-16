@@ -97,10 +97,20 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
       throw new Error(`Datos de usuario inválidos: ${result.error.message}`);
     }
     
-    // Comprobar si el usuario ya existe
-    const existingUser = await storage.getUserByUsername(userData.username);
-    if (existingUser) {
-      throw new Error('El nombre de usuario ya está en uso');
+    // Comprobar si el usuario ya existe, dependiendo de si es para un tenant o no
+    let existingUser;
+    if (userData.tenantId) {
+      // Buscar por tenant y username
+      existingUser = await storage.getUserByTenantIdAndUsername(userData.tenantId, userData.username);
+      if (existingUser) {
+        throw new Error('El nombre de usuario ya está en uso en este tenant');
+      }
+    } else {
+      // Buscar por username global (compatibilidad con sistema legacy)
+      existingUser = await storage.getUserByUsername(userData.username);
+      if (existingUser) {
+        throw new Error('El nombre de usuario ya está en uso');
+      }
     }
     
     // Encriptar la contraseña

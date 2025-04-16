@@ -1,8 +1,9 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { notificationSchema } from "@shared/schema";
 import { z } from "zod";
+import { registerUser } from "./auth";
 
 // Helper function to check scheduler every minute
 // URL y token para el API de iMexico
@@ -308,6 +309,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({
         success: false,
         message: "Error al verificar estado del tenant"
+      });
+    }
+  });
+  
+  // API endpoint para obtener usuarios de un tenant específico
+  app.get("/api/tenants/:id/users", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.id);
+      if (isNaN(tenantId)) {
+        return res.status(400).json({
+          success: false,
+          message: "ID de tenant inválido"
+        });
+      }
+      
+      const users = await storage.getAllUsers(tenantId);
+      return res.status(200).json(users);
+    } catch (error) {
+      console.error(`Error al obtener usuarios para tenant ${req.params.id}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al obtener usuarios del tenant"
+      });
+    }
+  });
+  
+  // API endpoint para crear un usuario en un tenant específico
+  app.post("/api/tenants/:id/users", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.id);
+      if (isNaN(tenantId)) {
+        return res.status(400).json({
+          success: false,
+          message: "ID de tenant inválido"
+        });
+      }
+      
+      const { username, name, password, role } = req.body;
+      
+      // Validar datos de entrada
+      if (!username || !name || !password || !role) {
+        return res.status(400).json({
+          success: false,
+          message: "Faltan datos requeridos"
+        });
+      }
+      
+      // Verificar si ya existe un usuario con ese username en el tenant
+      const existingUser = await storage.getUserByTenantIdAndUsername(tenantId, username);
+      if (existingUser) {
+        return res.status(409).json({
+          success: false,
+          message: "Ya existe un usuario con ese nombre de usuario en este tenant"
+        });
+      }
+      
+      // Crear el usuario
+      const user = await registerUser({
+        username,
+        name,
+        role,
+        tenantId,
+        password
+      });
+      
+      return res.status(201).json({
+        success: true,
+        user: {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          tenantId: user.tenantId,
+          createdAt: user.createdAt
+        }
+      });
+    } catch (error) {
+      console.error(`Error al crear usuario para tenant ${req.params.id}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al crear usuario en el tenant"
       });
     }
   });
