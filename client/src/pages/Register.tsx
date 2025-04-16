@@ -66,7 +66,10 @@ export default function Register() {
               description: "No tienes permisos para acceder a esta página",
               variant: "destructive",
             });
-            setLocation("/");
+            console.log("No es administrador, redirigiendo a inicio...");
+            setTimeout(() => {
+              window.location.href = "/";
+            }, 300);
           }
         } else {
           // Si no hay sesión, redirigir al login
@@ -75,7 +78,10 @@ export default function Register() {
             description: "Debes iniciar sesión para acceder a esta página",
             variant: "destructive",
           });
-          setLocation("/login");
+          console.log("No hay sesión, redirigiendo al login...");
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 300);
         }
       } catch (error) {
         console.error("Error verificando permisos:", error);
