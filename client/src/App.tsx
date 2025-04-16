@@ -1,4 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route, useLocation, useParams } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -108,6 +108,61 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
   return null;
 }
 
+// Componente para manejar rutas específicas de tenant
+function TenantRoute({ component: Component, ...rest }: any) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [, setLocation] = useLocation();
+  const params = useParams<{ tenantSlug: string }>();
+  const tenantSlug = params.tenantSlug;
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        // Verificar si el tenant existe y está activo
+        const tenantResponse = await fetch(`/api/tenants/${tenantSlug}/status`);
+        
+        if (!tenantResponse.ok) {
+          setIsAuthenticated(false);
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 100);
+          return;
+        }
+        
+        // Verificar si el usuario está autenticado
+        const response = await fetch('/api/auth/user');
+        
+        if (response.ok) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Error verificando autenticación:", error);
+        setIsAuthenticated(false);
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 100);
+      }
+    };
+    
+    checkAuth();
+  }, [tenantSlug, setLocation]);
+
+  if (isAuthenticated === null) {
+    return null;
+  }
+
+  if (isAuthenticated) {
+    return <Component tenantSlug={tenantSlug} {...rest} />;
+  }
+
+  return null;
+}
+
 function Router() {
   return (
     <Switch>
@@ -124,7 +179,12 @@ function Router() {
       <Route path="/saas/tenants/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={TenantBranding} {...props} />} />
       <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={TenantAdminSetup} {...props} />} />
       
-      {/* Rutas de la aplicación original */}
+      {/* Rutas específicas para cada tenant */}
+      <Route path="/tenant/:tenantSlug" component={(props: any) => <TenantRoute component={Home} {...props} />} />
+      <Route path="/tenant/:tenantSlug/historial" component={(props: any) => <TenantRoute component={History} {...props} />} />
+      <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <TenantRoute component={UserManagement} {...props} />} />
+      
+      {/* Rutas de la aplicación original (se mantienen para compatibilidad) */}
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />
       <Route path="/historial" component={(props: any) => <ProtectedRoute component={History} {...props} />} />
       <Route path="/registrar" component={(props: any) => <ProtectedRoute component={Register} {...props} />} />

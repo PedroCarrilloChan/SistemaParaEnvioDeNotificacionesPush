@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import { ClockIcon, UserPlus, LogOut, User, Users } from "lucide-react";
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { Logo } from "./Logo";
 
 interface UserInfo {
   id: number;
@@ -18,9 +19,24 @@ interface UserInfo {
   role: string;
 }
 
-export function HeaderWithAuth() {
+interface TenantInfo {
+  id: number;
+  name: string;
+  slug: string;
+  branding?: {
+    primaryColor: string;
+    logoUrl: string;
+  };
+}
+
+interface HeaderWithAuthProps {
+  tenantSlug?: string;
+}
+
+export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
   const [currentPath] = useLocation();
   const [user, setUser] = useState<UserInfo | null>(null);
+  const [tenant, setTenant] = useState<TenantInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -44,6 +60,35 @@ export function HeaderWithAuth() {
 
     fetchUser();
   }, []);
+  
+  // Cargar información del tenant si estamos en un tenant
+  useEffect(() => {
+    if (tenantSlug) {
+      const fetchTenant = async () => {
+        try {
+          const response = await fetch(`/api/tenants/${tenantSlug}/status`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.tenant) {
+              setTenant(data.tenant);
+              
+              // Configurar colores si hay branding
+              if (data.tenant.branding && data.tenant.branding.primaryColor) {
+                document.documentElement.style.setProperty(
+                  '--primary', 
+                  data.tenant.branding.primaryColor
+                );
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching tenant info:", error);
+        }
+      };
+
+      fetchTenant();
+    }
+  }, [tenantSlug]);
 
   const handleLogout = async () => {
     try {
