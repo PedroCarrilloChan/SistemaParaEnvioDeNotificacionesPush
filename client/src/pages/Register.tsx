@@ -85,7 +85,10 @@ export default function Register() {
         }
       } catch (error) {
         console.error("Error verificando permisos:", error);
-        setLocation("/login");
+        console.log("Error en verificación, redirigiendo al login...");
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 300);
       }
     };
     
