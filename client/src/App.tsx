@@ -15,6 +15,7 @@ import TenantForm from "@/pages/SaaS/TenantForm";
 import TenantBranding from "@/pages/SaaS/TenantBranding";
 import TenantAdminSetup from "@/pages/SaaS/TenantAdminSetup";
 import SuperAdminSetup from "@/pages/SaaS/SuperAdminSetup";
+import SuperAdminLogin from "@/pages/SaaS/SuperAdminLogin";
 import { useEffect, useState } from "react";
 
 // Componente para proteger rutas que requieren autenticación
@@ -81,14 +82,14 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
         } else {
           setIsAuthenticated(false);
           setTimeout(() => {
-            window.location.href = "/saas/setup";
+            window.location.href = "/saas/login";
           }, 100);
         }
       } catch (error) {
         console.error("Error verificando autenticación de super-admin:", error);
         setIsAuthenticated(false);
         setTimeout(() => {
-          window.location.href = "/saas/setup";
+          window.location.href = "/saas/login";
         }, 100);
       }
     };
@@ -113,6 +114,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/setup" component={Setup} />
       <Route path="/saas/setup" component={SuperAdminSetup} />
+      <Route path="/saas/login" component={SuperAdminLogin} />
       
       {/* Rutas SaaS para administración de tenants */}
       <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={TenantsList} {...props} />} />

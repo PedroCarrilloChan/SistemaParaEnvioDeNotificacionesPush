@@ -1,22 +1,22 @@
-import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { useToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/Logo";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { BellRing, Shield } from 'lucide-react';
 
 // Esquema de validación para el formulario
 const formSchema = z.object({
@@ -25,6 +25,8 @@ const formSchema = z.object({
   }),
   username: z.string().min(3, {
     message: "El nombre de usuario debe tener al menos 3 caracteres.",
+  }).regex(/^[a-zA-Z0-9_]+$/, {
+    message: "El nombre de usuario solo puede contener letras, números y guiones bajos",
   }),
   email: z.string().email({
     message: "Debe ser un correo electrónico válido",
@@ -43,226 +45,274 @@ type FormValues = z.infer<typeof formSchema>;
 export default function SuperAdminSetup() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [isSetupNeeded, setIsSetupNeeded] = useState<boolean | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
+  
+  const [loading, setLoading] = useState(true);
+  const [setupNeeded, setSetupNeeded] = useState(true);
+  
+  // Configurar el formulario
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      username: "",
-      email: "",
-      password: "",
-      passwordConfirm: "",
-    }
+      name: '',
+      username: '',
+      email: '',
+      password: '',
+      passwordConfirm: '',
+    },
   });
 
-  // Verificar si se requiere configuración inicial
+  // Verificar si se necesita configuración
   useEffect(() => {
     const checkSetupStatus = async () => {
       try {
+        setLoading(true);
+        
         const response = await fetch('/api/saas/setup');
-        const data = await response.json();
         
-        setIsSetupNeeded(data.setupNeeded);
-        setIsLoading(false);
-        
-        // Si la configuración ya está completa, redirigir
-        if (!data.setupNeeded) {
-          toast({
-            title: "Configuración completada",
-            description: "La configuración inicial ya ha sido completada",
-          });
+        if (response.ok) {
+          const data = await response.json();
+          setSetupNeeded(data.setupNeeded);
           
-          // Redirigir al login
-          setTimeout(() => {
-            setLocation("/login");
-          }, 1500);
+          // Si no se necesita configuración, redirigir al login de superadmin
+          if (!data.setupNeeded) {
+            toast({
+              title: 'Información',
+              description: 'El super administrador ya ha sido configurado',
+            });
+            
+            setTimeout(() => {
+              window.location.href = '/saas/login';
+            }, 1500);
+          }
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Error al verificar el estado de configuración');
         }
-      } catch (error) {
-        console.error("Error al verificar el estado de configuración:", error);
-        setIsLoading(false);
+      } catch (error: any) {
+        console.error('Error:', error);
         toast({
-          variant: "destructive",
-          title: "Error",
-          description: "No se pudo verificar el estado de configuración",
+          variant: 'destructive',
+          title: 'Error',
+          description: error.message || 'No se pudo verificar el estado de configuración'
         });
+      } finally {
+        setLoading(false);
       }
     };
     
     checkSetupStatus();
-  }, [toast, setLocation]);
+  }, []);
 
-  const setupSuperAdmin = async (data: FormValues) => {
+  // Manejar envío del formulario
+  const onSubmit = async (data: FormValues) => {
     try {
-      setIsLoading(true);
+      setLoading(true);
+      
+      // Eliminar la confirmación de contraseña para el envío
+      const { passwordConfirm, ...submitData } = data;
       
       const response = await fetch('/api/saas/setup', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          name: data.name,
-          username: data.username,
-          email: data.email,
-          password: data.password,
-        }),
+        body: JSON.stringify(submitData)
       });
-      
-      const result = await response.json();
       
       if (response.ok) {
+        const result = await response.json();
+        
         toast({
-          title: "Configuración completada",
-          description: "Super administrador creado con éxito",
+          title: 'Super Administrador Creado',
+          description: 'La cuenta de super administrador ha sido creada con éxito'
         });
         
-        // Redirigir al login
+        // Redirigir al login de superadmin
         setTimeout(() => {
-          setLocation("/login");
+          window.location.href = '/saas/login';
         }, 1500);
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: result.message || "Error al crear el super administrador",
-        });
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al crear el super administrador');
       }
-    } catch (error) {
-      console.error("Error al configurar super admin:", error);
+    } catch (error: any) {
+      console.error('Error creando super admin:', error);
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Ocurrió un error al crear el super administrador",
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'No se pudo crear el super administrador'
       });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const onSubmit = (data: FormValues) => {
-    setupSuperAdmin(data);
-  };
-
-  // Mostrar un loader mientras verificamos
-  if (isLoading && isSetupNeeded === null) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="flex flex-col items-center">
-          <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
-          <p className="mt-4 text-gray-600">Cargando...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Si la configuración no es necesaria, mostramos un mensaje estático
-  // El redireccionamiento lo manejamos en el useEffect
-  if (!isSetupNeeded) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Configuración SaaS completa</h1>
-          <p className="text-gray-600">La plataforma ya está configurada.</p>
-          <p className="text-gray-600">Redirigiendo al inicio de sesión...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-1">
-          <div className="flex justify-center mb-4">
-            <Logo />
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-gradient-to-b from-indigo-50 via-white to-white">
+      <div className="w-full fixed top-0 left-0 py-3 px-6 bg-white/80 backdrop-blur-md border-b flex items-center justify-between z-10">
+        <div className="flex items-center">
+          <div className="bg-primary/10 rounded-full p-2 flex items-center justify-center">
+            <BellRing className="h-6 w-6 text-primary" />
           </div>
-          <CardTitle className="text-2xl text-center">Configuración inicial SaaS</CardTitle>
-          <CardDescription className="text-center">
-            Crea la cuenta de super administrador para gestionar la plataforma
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Nombre completo" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre de usuario</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Nombre de usuario" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Correo electrónico</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="correo@ejemplo.com" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="passwordConfirm"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirmar contraseña</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••" {...field} disabled={isLoading} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Configurando..." : "Configurar plataforma"}
+          <span className="ml-3 font-semibold text-xl">NotifyMe SaaS</span>
+        </div>
+        <div className="text-sm text-muted-foreground">
+          Plataforma de Notificaciones
+        </div>
+      </div>
+
+      <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
+        {loading ? (
+          <div className="flex justify-center my-8">
+            <div className="flex flex-col items-center">
+              <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+              <p className="mt-4 text-gray-600">Verificando estado...</p>
+            </div>
+          </div>
+        ) : setupNeeded ? (
+          <>
+            <div className="flex flex-col items-center mb-8">
+              <div className="bg-primary/10 rounded-full p-4 mb-4">
+                <Shield className="h-10 w-10 text-primary" />
+              </div>
+              <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center">
+                Configuración Inicial
+              </h1>
+              <p className="text-muted-foreground text-center">
+                Crea la cuenta de super administrador para gestionar la plataforma SaaS
+              </p>
+            </div>
+            
+            <Card className="p-6 shadow-md border">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nombre</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Nombre completo" {...field} disabled={loading} />
+                        </FormControl>
+                        <FormDescription>
+                          Nombre del super administrador
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nombre de usuario</FormLabel>
+                        <FormControl>
+                          <Input placeholder="usuario123" {...field} disabled={loading} />
+                        </FormControl>
+                        <FormDescription>
+                          Nombre de usuario para acceder al sistema (sin espacios)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Correo electrónico</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="email" 
+                            placeholder="correo@ejemplo.com" 
+                            {...field} 
+                            disabled={loading} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Correo electrónico del super administrador
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Contraseña</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="password" 
+                            placeholder="••••••" 
+                            {...field} 
+                            disabled={loading} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Contraseña para acceder al sistema (mínimo 6 caracteres)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="passwordConfirm"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Confirmar contraseña</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="password" 
+                            placeholder="••••••" 
+                            {...field} 
+                            disabled={loading} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Repita la contraseña para confirmar
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? "Creando cuenta..." : "Crear Cuenta de Super Admin"}
+                  </Button>
+                </form>
+              </Form>
+            </Card>
+          </>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Configuración Completa</CardTitle>
+              <CardDescription>
+                El super administrador ya ha sido configurado
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-center py-6">
+              <p className="mb-4">
+                Ya existe una cuenta de super administrador en el sistema.
+                Por favor, inicia sesión con esas credenciales.
+              </p>
+              <Button onClick={() => window.location.href = '/saas/login'}>
+                Ir al Login
               </Button>
-            </form>
-          </Form>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-          <p className="text-sm text-gray-500">
-            Configuración inicial de la plataforma SaaS
-          </p>
-        </CardFooter>
-      </Card>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
