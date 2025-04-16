@@ -352,7 +352,7 @@ export function configureSaaSRoutes(app: any) {
       }
       
       // Verificar si ya existe un usuario con ese username en el tenant
-      const existingUser = await storage.getUserByUsername(tenantId, result.data.username);
+      const existingUser = await storage.getUserByTenantIdAndUsername(tenantId, result.data.username);
       if (existingUser) {
         return res.status(400).json({
           success: false,
