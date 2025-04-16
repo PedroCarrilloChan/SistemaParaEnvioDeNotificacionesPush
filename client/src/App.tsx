@@ -83,16 +83,12 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
-          setTimeout(() => {
-            window.location.href = "/saas/login";
-          }, 100);
+          setLocation("/saas/login");
         }
       } catch (error) {
         console.error("Error verificando autenticación de super-admin:", error);
         setIsAuthenticated(false);
-        setTimeout(() => {
-          window.location.href = "/saas/login";
-        }, 100);
+        setLocation("/saas/login");
       }
     };
     
@@ -125,9 +121,7 @@ function TenantRoute({ component: Component, ...rest }: any) {
         
         if (!tenantResponse.ok) {
           setIsAuthenticated(false);
-          setTimeout(() => {
-            window.location.href = "/login";
-          }, 100);
+          setLocation("/login");
           return;
         }
         
@@ -138,16 +132,12 @@ function TenantRoute({ component: Component, ...rest }: any) {
           setIsAuthenticated(true);
         } else {
           setIsAuthenticated(false);
-          setTimeout(() => {
-            window.location.href = "/login";
-          }, 100);
+          setLocation("/login");
         }
       } catch (error) {
         console.error("Error verificando autenticación:", error);
         setIsAuthenticated(false);
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 100);
+        setLocation("/login");
       }
     };
     

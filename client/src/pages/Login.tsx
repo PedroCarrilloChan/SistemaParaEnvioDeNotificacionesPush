@@ -61,9 +61,7 @@ export default function Login() {
         // Redirigir al usuario a la página principal con un pequeño retraso
         // para asegurar que los estados se actualizan correctamente
         console.log("Login exitoso, redirigiendo a la página principal...");
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 300);
+        setLocation("/");
       } else {
         toast({
           title: "Error de inicio de sesión",
