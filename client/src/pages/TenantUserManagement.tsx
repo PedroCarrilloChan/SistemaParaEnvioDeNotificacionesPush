@@ -92,11 +92,11 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
 
   // Función para crear usuario
   const createUser = async (data: FormValues) => {
-    return await apiRequest({
-      url: tenantId ? `/api/tenants/${tenantId}/users` : '/api/auth/register',
-      method: 'POST',
-      body: data,
-    });
+    return await apiRequest(
+      'POST',
+      tenantId ? `/api/tenants/${tenantId}/users` : '/api/auth/register',
+      data
+    );
   };
   
   // Mutation para crear usuario
