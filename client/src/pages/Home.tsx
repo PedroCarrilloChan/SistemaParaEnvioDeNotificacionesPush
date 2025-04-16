@@ -99,7 +99,7 @@ export default function Home({ tenantSlug }: HomeProps) {
           </p>
         </div>
         
-        <NotificationForm tenantId={tenant?.id} />
+        <NotificationForm tenantId={tenant?.id} tenantSlug={tenantSlug} />
       </div>
 
       {/* Footer with brand */}

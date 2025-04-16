@@ -124,7 +124,9 @@ export function configureAuthRoutes(app: any) {
   // Ruta para obtener todos los usuarios (solo para administradores)
   app.get('/api/users', isAdmin, async (req: Request, res: Response) => {
     try {
-      const users = await storage.getAllUsers();
+      // Si es un request en contexto de tenant
+      const tenantId = (req.user as any)?.tenantId;
+      const users = tenantId ? await storage.getAllUsers(tenantId) : await storage.getAllUsersCompat();
       // No mostrar las contraseñas en la respuesta
       const safeUsers = users.map(user => ({
         id: user.id,
