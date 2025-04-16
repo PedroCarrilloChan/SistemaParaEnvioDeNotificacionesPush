@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { apiRequest } from '@/lib/queryClient';
+import { useLocation } from 'wouter';
 
 // Esquema de validación del formulario
 const formSchema = z.object({
@@ -55,6 +56,7 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   // Consulta para obtener usuarios
   const { data: users = [], isLoading } = useQuery({
@@ -164,7 +166,7 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
               
               <Button 
                 onClick={() => {
-                  window.location.href = getUrl('/');
+                  setLocation(getUrl('/'));
                 }}
                 variant="outline"
               >
