@@ -9,6 +9,7 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Setup from "@/pages/Setup";
 import UserManagement from "@/pages/UserManagement";
+import TenantUserManagement from "@/pages/TenantUserManagement";
 import TenantsList from "@/pages/SaaS/TenantsList";
 import TenantConfig from "@/pages/SaaS/TenantConfig";
 import TenantForm from "@/pages/SaaS/TenantForm";
@@ -182,7 +183,7 @@ function Router() {
       {/* Rutas específicas para cada tenant */}
       <Route path="/tenant/:tenantSlug" component={(props: any) => <TenantRoute component={Home} {...props} />} />
       <Route path="/tenant/:tenantSlug/historial" component={(props: any) => <TenantRoute component={History} {...props} />} />
-      <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <TenantRoute component={UserManagement} {...props} />} />
+      <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <TenantRoute component={TenantUserManagement} {...props} />} />
       
       {/* Rutas de la aplicación original (se mantienen para compatibilidad) */}
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />

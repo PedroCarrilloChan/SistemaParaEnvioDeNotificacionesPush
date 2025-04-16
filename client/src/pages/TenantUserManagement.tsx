@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { UseMutationOptions } from '@tanstack/react-query';
 import { 
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage 
 } from '@/components/ui/form';
@@ -58,6 +59,7 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
   // Consulta para obtener usuarios
   const { data: users = [], isLoading } = useQuery({
     queryKey: tenantId ? ['/api/tenants', tenantId, 'users'] : ['/api/users'],
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       if (tenantId) {
         const response = await fetch(`/api/tenants/${tenantId}/users`);
@@ -86,15 +88,18 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     },
   });
 
+  // Función para crear usuario
+  const createUser = async (data: FormValues) => {
+    return await apiRequest({
+      url: tenantId ? `/api/tenants/${tenantId}/users` : '/api/auth/register',
+      method: 'POST',
+      body: data,
+    });
+  };
+  
   // Mutation para crear usuario
   const createUserMutation = useMutation({
-    mutationFn: async (data: FormValues) => {
-      return apiRequest({
-        url: tenantId ? `/api/tenants/${tenantId}/users` : '/api/auth/register',
-        method: 'POST',
-        body: data,
-      });
-    },
+    mutationFn: createUser,
     onSuccess: () => {
       toast({
         title: 'Usuario creado',
