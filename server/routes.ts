@@ -426,6 +426,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+  
+  // API endpoint para editar un usuario en un tenant específico
+  app.put("/api/tenants/:tenantId/users/:userId", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.tenantId);
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(tenantId) || isNaN(userId)) {
+        return res.status(400).json({
+          success: false,
+          message: "ID de tenant o usuario inválido"
+        });
+      }
+      
+      // Verificar si el tenant existe
+      const tenant = await storage.getTenant(tenantId);
+      if (!tenant) {
+        return res.status(404).json({
+          success: false,
+          message: "Tenant no encontrado"
+        });
+      }
+      
+      // Verificar si el tenant está activo
+      if (!tenant.active) {
+        return res.status(403).json({
+          success: false,
+          message: "No se pueden editar usuarios en un tenant inactivo"
+        });
+      }
+      
+      // Verificar si el usuario existe
+      const user = await storage.getUserByTenantIdAndId(tenantId, userId);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "Usuario no encontrado en este tenant"
+        });
+      }
+      
+      const { username, name, password, role } = req.body;
+      
+      // Preparar datos para actualización
+      const updateData: any = {};
+      
+      if (name) updateData.name = name;
+      if (role) updateData.role = role;
+      
+      // Si se incluye username, verificar que no exista ya
+      if (username && username !== user.username) {
+        const existingUser = await storage.getUserByTenantIdAndUsername(tenantId, username);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(409).json({
+            success: false,
+            message: "Ya existe otro usuario con ese nombre de usuario en este tenant"
+          });
+        }
+        updateData.username = username;
+      }
+      
+      // Si se incluye password, hashearla
+      if (password) {
+        const bcrypt = await import("bcryptjs");
+        updateData.password = await bcrypt.hash(password, 10);
+      }
+      
+      // Actualizar el usuario
+      const updatedUser = await storage.updateUser(tenantId, userId, updateData);
+      
+      // Remover contraseña de la respuesta
+      const userResponse = { ...updatedUser };
+      delete userResponse.password;
+      
+      return res.status(200).json({
+        success: true,
+        user: userResponse
+      });
+    } catch (error) {
+      console.error(`Error al editar usuario en tenant ${req.params.tenantId}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al actualizar el usuario"
+      });
+    }
+  });
+  
+  // API endpoint para eliminar un usuario en un tenant específico
+  app.delete("/api/tenants/:tenantId/users/:userId", async (req, res) => {
+    try {
+      const tenantId = parseInt(req.params.tenantId);
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(tenantId) || isNaN(userId)) {
+        return res.status(400).json({
+          success: false,
+          message: "ID de tenant o usuario inválido"
+        });
+      }
+      
+      // Verificar si el tenant existe
+      const tenant = await storage.getTenant(tenantId);
+      if (!tenant) {
+        return res.status(404).json({
+          success: false,
+          message: "Tenant no encontrado"
+        });
+      }
+      
+      // Verificar si el usuario existe
+      const user = await storage.getUserByTenantIdAndId(tenantId, userId);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "Usuario no encontrado en este tenant"
+        });
+      }
+      
+      // No permitir eliminar al único administrador del tenant
+      if (user.role === "admin") {
+        const admins = await storage.getAllUsers(tenantId).then(users => 
+          users.filter(user => user.role === "admin")
+        );
+        
+        if (admins.length === 1 && admins[0].id === userId) {
+          return res.status(403).json({
+            success: false,
+            message: "No se puede eliminar al único administrador del tenant"
+          });
+        }
+      }
+      
+      // Eliminar el usuario
+      await storage.deleteUser(tenantId, userId);
+      
+      return res.status(200).json({
+        success: true,
+        message: "Usuario eliminado correctamente"
+      });
+    } catch (error) {
+      console.error(`Error al eliminar usuario en tenant ${req.params.tenantId}:`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al eliminar el usuario"
+      });
+    }
+  });
 
   const httpServer = createServer(app);
   
