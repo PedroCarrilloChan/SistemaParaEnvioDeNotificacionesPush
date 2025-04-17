@@ -125,6 +125,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
           scheduled_for TIMESTAMP,
           time_zone TEXT,
           sent BOOLEAN DEFAULT false NOT NULL,
+          sent_at TIMESTAMP,
           created_at TIMESTAMP DEFAULT NOW() NOT NULL
         );
       `);
@@ -338,6 +339,32 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+  
+  async updateUser(tenantId: number, userId: number, userData: Partial<InsertUser>): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set(userData)
+      .where(
+        and(
+          eq(users.tenantId, tenantId),
+          eq(users.id, userId)
+        )
+      )
+      .returning();
+    return updatedUser;
+  }
+  
+  async deleteUser(tenantId: number, userId: number): Promise<boolean> {
+    const result = await db
+      .delete(users)
+      .where(
+        and(
+          eq(users.tenantId, tenantId),
+          eq(users.id, userId)
+        )
+      );
+    return true; // Si llegamos aquí, la operación tuvo éxito
   }
 
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
