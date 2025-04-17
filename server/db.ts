@@ -4,8 +4,8 @@ import { superAdmins, tenants, tenantBranding, users, notifications } from "@sha
 
 const { Pool } = pg;
 
-// Usando específicamente la URL de Supabase
-const databaseUrl = process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL;
+// Usando la URL de base de datos
+const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
   throw new Error(
