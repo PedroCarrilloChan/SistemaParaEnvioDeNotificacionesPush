@@ -16,7 +16,7 @@ import {
   type InsertSuperAdmin
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc, lte, isNull } from "drizzle-orm";
+import { eq, and, desc, asc, lte, isNull, sql } from "drizzle-orm";
 
 // Interfaz para gestionar tenants (clientes) del sistema SaaS
 export interface ISaaSStorage {
@@ -74,8 +74,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       try {
         // Fallback con SQL nativo
         const result = await db.execute(
-          `SELECT * FROM super_admins WHERE username = $1 LIMIT 1`,
-          [username]
+          sql`SELECT * FROM super_admins WHERE username = ${username} LIMIT 1`
         );
         console.log("Resultado consulta nativa:", result);
         return result.rows[0] as SuperAdmin;
@@ -96,10 +95,9 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       try {
         // Fallback con SQL nativo
         const result = await db.execute(
-          `INSERT INTO public.super_admins (username, password, name, email, created_at) 
-           VALUES ($1, $2, $3, $4, NOW()) 
-           RETURNING *`,
-          [admin.username, admin.password, admin.name, admin.email]
+          sql`INSERT INTO super_admins (username, password, name, email, created_at) 
+              VALUES (${admin.username}, ${admin.password}, ${admin.name}, ${admin.email}, NOW()) 
+              RETURNING *`
         );
         console.log("Resultado inserción nativa:", result);
         return result.rows[0] as SuperAdmin;
@@ -118,9 +116,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       console.log("Error al consultar superAdmins con ORM:", error);
       try {
         // Fallback con SQL nativo para diagnosticar
-        const result = await db.execute(
-          `SELECT * FROM public.super_admins ORDER BY id ASC`
-        );
+        const result = await db.execute(sql`SELECT * FROM super_admins ORDER BY id ASC`);
         console.log("Resultado consulta nativa:", result);
         return result.rows as SuperAdmin[];
       } catch (sqlError) {
