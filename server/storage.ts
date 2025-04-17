@@ -65,17 +65,69 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   }
   
   async getSuperAdminByUsername(username: string): Promise<SuperAdmin | undefined> {
-    const result = await db.select().from(superAdmins).where(eq(superAdmins.username, username));
-    return result[0];
+    try {
+      // Intentamos primero con el ORM
+      const result = await db.select().from(superAdmins).where(eq(superAdmins.username, username));
+      return result[0];
+    } catch (error) {
+      console.log("Error al consultar superAdmin con ORM:", error);
+      try {
+        // Fallback con SQL nativo
+        const result = await db.execute(
+          `SELECT * FROM public.super_admins WHERE username = $1 LIMIT 1`,
+          [username]
+        );
+        console.log("Resultado consulta nativa:", result);
+        return result.rows[0] as SuperAdmin;
+      } catch (sqlError) {
+        console.error("Error con SQL nativo:", sqlError);
+        return undefined;
+      }
+    }
   }
   
   async createSuperAdmin(admin: InsertSuperAdmin): Promise<SuperAdmin> {
-    const [superAdmin] = await db.insert(superAdmins).values(admin).returning();
-    return superAdmin;
+    try {
+      // Intentamos primero con el ORM
+      const [superAdmin] = await db.insert(superAdmins).values(admin).returning();
+      return superAdmin;
+    } catch (error) {
+      console.log("Error al crear superAdmin con ORM:", error);
+      try {
+        // Fallback con SQL nativo
+        const result = await db.execute(
+          `INSERT INTO public.super_admins (username, password, name, email, created_at) 
+           VALUES ($1, $2, $3, $4, NOW()) 
+           RETURNING *`,
+          [admin.username, admin.password, admin.name, admin.email]
+        );
+        console.log("Resultado inserción nativa:", result);
+        return result.rows[0] as SuperAdmin;
+      } catch (sqlError) {
+        console.error("Error con SQL nativo:", sqlError);
+        throw sqlError;
+      }
+    }
   }
   
   async getAllSuperAdmins(): Promise<SuperAdmin[]> {
-    return db.select().from(superAdmins).orderBy(asc(superAdmins.id));
+    try {
+      // Intentamos primero con el ORM
+      return await db.select().from(superAdmins).orderBy(asc(superAdmins.id));
+    } catch (error) {
+      console.log("Error al consultar superAdmins con ORM:", error);
+      try {
+        // Fallback con SQL nativo para diagnosticar
+        const result = await db.execute(
+          `SELECT * FROM public.super_admins ORDER BY id ASC`
+        );
+        console.log("Resultado consulta nativa:", result);
+        return result.rows as SuperAdmin[];
+      } catch (sqlError) {
+        console.error("Error con SQL nativo:", sqlError);
+        return [];
+      }
+    }
   }
   
   // Métodos para tenants
