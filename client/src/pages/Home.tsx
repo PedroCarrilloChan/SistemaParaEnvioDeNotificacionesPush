@@ -54,11 +54,12 @@ export default function Home({ tenantSlug }: HomeProps) {
         }}>
         {tenant?.branding?.logoUrl ? (
           <div className="flex justify-center mb-4">
-            <div className="w-24 h-24 flex items-center justify-center rounded-full bg-white shadow-md overflow-hidden p-2">
+            <div className="w-32 h-32 flex items-center justify-center rounded-full bg-white shadow-md overflow-hidden p-2">
               <img 
                 src={tenant.branding.logoUrl} 
                 alt={tenant.name} 
-                className="w-full h-full object-cover rounded-full"
+                className="w-28 h-28 object-cover rounded-full"
+                style={{ margin: '4px' }}
               />
             </div>
           </div>
