@@ -7,6 +7,7 @@ import { configureAuthRoutes } from "./auth";
 import { configureSaaSRoutes } from "./saas";
 import { db, pool } from "./db";
 import pgSession from 'connect-pg-simple';
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
@@ -66,6 +67,15 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  try {
+    // Inicializar esquema de base de datos
+    console.log("Inicializando esquema de base de datos...");
+    await storage.initializeSchema();
+    console.log("Esquema de base de datos inicializado correctamente");
+  } catch (error) {
+    console.error("Error al inicializar esquema de base de datos:", error);
+  }
+
   // Configurar rutas de autenticación
   configureAuthRoutes(app);
   

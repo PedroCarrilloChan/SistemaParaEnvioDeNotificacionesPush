@@ -61,6 +61,77 @@ export interface ITenantStorage {
 
 // Implementación conjunta que maneja tanto la administración SaaS como la operación por tenant
 export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
+  // Método para inicializar el esquema directamente (crear tablas si no existen)
+  async initializeSchema(): Promise<void> {
+    try {
+      // Crear tabla super_admins
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS super_admins (
+          id SERIAL PRIMARY KEY,
+          username TEXT NOT NULL UNIQUE,
+          password TEXT NOT NULL,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL UNIQUE,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        );
+      `);
+      
+      // Crear tabla tenants
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS tenants (
+          id SERIAL PRIMARY KEY,
+          name TEXT NOT NULL,
+          slug TEXT NOT NULL UNIQUE,
+          active BOOLEAN DEFAULT true NOT NULL,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        );
+      `);
+      
+      // Crear tabla tenant_branding
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS tenant_branding (
+          id SERIAL PRIMARY KEY,
+          tenant_id INTEGER NOT NULL UNIQUE REFERENCES tenants(id),
+          primary_color TEXT DEFAULT '#000000' NOT NULL,
+          logo_url TEXT,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        );
+      `);
+      
+      // Crear tabla users
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS users (
+          id SERIAL PRIMARY KEY,
+          tenant_id INTEGER REFERENCES tenants(id),
+          username TEXT NOT NULL,
+          password TEXT NOT NULL,
+          name TEXT NOT NULL,
+          role TEXT DEFAULT 'user' NOT NULL,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL,
+          UNIQUE(tenant_id, username)
+        );
+      `);
+      
+      // Crear tabla notifications
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS notifications (
+          id SERIAL PRIMARY KEY,
+          tenant_id INTEGER REFERENCES tenants(id),
+          message TEXT NOT NULL,
+          is_scheduled BOOLEAN DEFAULT false NOT NULL,
+          scheduled_for TIMESTAMP,
+          time_zone TEXT,
+          sent BOOLEAN DEFAULT false NOT NULL,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        );
+      `);
+      
+      console.log("Esquema inicializado correctamente");
+    } catch (error) {
+      console.error("Error al inicializar esquema:", error);
+      throw error;
+    }
+  }
   // Métodos para superadministradores
   async getSuperAdmin(id: number): Promise<SuperAdmin | undefined> {
     const result = await db.select().from(superAdmins).where(eq(superAdmins.id, id));
