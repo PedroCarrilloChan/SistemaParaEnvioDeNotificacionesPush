@@ -1,10 +1,10 @@
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import * as schema from "@shared/schema";
+import { superAdmins, tenants, tenantBranding, users, notifications } from "@shared/schema";
 
 const { Pool } = pg;
 
-// Determinar qué URL de base de datos usar (Supabase o local)
+// Usando específicamente la URL de Supabase
 const databaseUrl = process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL;
 
 if (!databaseUrl) {
@@ -28,5 +28,13 @@ pool.query('SELECT NOW()', (err, res) => {
   }
 });
 
-// Solo pasamos las tablas, no todo el módulo
-export const db = drizzle(pool);
+// Crear un esquema de drizzle con las tablas explícitamente importadas
+export const db = drizzle(pool, {
+  schema: {
+    superAdmins,
+    tenants,
+    tenantBranding,
+    users,
+    notifications
+  }
+});

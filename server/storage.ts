@@ -20,6 +20,9 @@ import { eq, and, desc, asc, lte, isNull, sql } from "drizzle-orm";
 
 // Interfaz para gestionar tenants (clientes) del sistema SaaS
 export interface ISaaSStorage {
+  // Método para inicializar el esquema
+  initializeSchema(): Promise<void>;
+  
   // Métodos para superadministradores
   getSuperAdmin(id: number): Promise<SuperAdmin | undefined>;
   getSuperAdminByUsername(username: string): Promise<SuperAdmin | undefined>;
