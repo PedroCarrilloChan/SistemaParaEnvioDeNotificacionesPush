@@ -74,7 +74,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       try {
         // Fallback con SQL nativo
         const result = await db.execute(
-          `SELECT * FROM public.super_admins WHERE username = $1 LIMIT 1`,
+          `SELECT * FROM super_admins WHERE username = $1 LIMIT 1`,
           [username]
         );
         console.log("Resultado consulta nativa:", result);
