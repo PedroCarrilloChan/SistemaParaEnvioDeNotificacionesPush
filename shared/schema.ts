@@ -2,8 +2,11 @@ import { pgTable, text, serial, timestamp, boolean, integer, primaryKey, foreign
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Definición de esquema explícito para Supabase (public)
+const schema = 'public';
+
 // Tabla de tenants (clientes)
-export const tenants = pgTable("tenants", {
+export const tenants = pgTable(`${schema}.tenants`, {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(), // Identificador único para la URL
@@ -13,7 +16,7 @@ export const tenants = pgTable("tenants", {
 });
 
 // Tabla de configuración de branding
-export const tenantBranding = pgTable("tenant_branding", {
+export const tenantBranding = pgTable(`${schema}.tenant_branding`, {
   id: serial("id").primaryKey(),
   tenantId: integer("tenant_id").notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   primaryColor: text("primary_color").default("#0F172A").notNull(), // Color primario para el tema
@@ -23,7 +26,7 @@ export const tenantBranding = pgTable("tenant_branding", {
 });
 
 // Tabla de superadministradores del sistema SaaS
-export const superAdmins = pgTable("super_admins", {
+export const superAdmins = pgTable(`${schema}.super_admins`, {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
@@ -35,7 +38,7 @@ export const superAdmins = pgTable("super_admins", {
 // Configuración de la tabla de usuarios
 
 // Extendemos la tabla de usuarios con referencia al tenant
-export const users = pgTable("users", {
+export const users = pgTable(`${schema}.users`, {
   id: serial("id").primaryKey(),
   tenantId: integer("tenant_id").notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   username: text("username").notNull(),
@@ -51,7 +54,7 @@ export const users = pgTable("users", {
 });
 
 // Extendemos la tabla de notificaciones con referencia al tenant
-export const notifications = pgTable("notifications", {
+export const notifications = pgTable(`${schema}.notifications`, {
   id: serial("id").primaryKey(),
   tenantId: integer("tenant_id").notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   message: text("message").notNull(),
