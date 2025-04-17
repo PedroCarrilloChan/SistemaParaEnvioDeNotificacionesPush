@@ -28,4 +28,5 @@ pool.query('SELECT NOW()', (err, res) => {
   }
 });
 
-export const db = drizzle(pool, { schema });
+// Solo pasamos las tablas, no todo el módulo
+export const db = drizzle(pool);
