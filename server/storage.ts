@@ -82,6 +82,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
           id SERIAL PRIMARY KEY,
           name TEXT NOT NULL,
           slug TEXT NOT NULL UNIQUE,
+          notification_api_id TEXT,
           active BOOLEAN DEFAULT true NOT NULL,
           created_at TIMESTAMP DEFAULT NOW() NOT NULL
         );
@@ -94,6 +95,8 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
           tenant_id INTEGER NOT NULL UNIQUE REFERENCES tenants(id),
           primary_color TEXT DEFAULT '#000000' NOT NULL,
           logo_url TEXT,
+          company_name TEXT,
+          updated_at TIMESTAMP DEFAULT NOW() NOT NULL,
           created_at TIMESTAMP DEFAULT NOW() NOT NULL
         );
       `);
