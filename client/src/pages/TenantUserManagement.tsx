@@ -12,15 +12,44 @@ import { Button } from '@/components/ui/button';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
-import { User, UsersIcon, Shield, UserPlus } from 'lucide-react';
+import { 
+  User, UsersIcon, Shield, UserPlus, Edit, Trash2, 
+  AlertCircle, MoreVertical
+} from 'lucide-react';
 import { HeaderWithAuth } from '@/components/HeaderWithAuth';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { apiRequest } from '@/lib/queryClient';
 import { useLocation } from 'wouter';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-// Esquema de validación del formulario
+// Esquema de validación del formulario para crear usuarios
 const formSchema = z.object({
   username: z.string().min(3, {
     message: 'El nombre de usuario debe tener al menos 3 caracteres',
@@ -36,7 +65,24 @@ const formSchema = z.object({
   }),
 });
 
+// Esquema de validación para editar usuarios (password opcional)
+const editFormSchema = z.object({
+  username: z.string().min(3, {
+    message: 'El nombre de usuario debe tener al menos 3 caracteres',
+  }),
+  name: z.string().min(2, {
+    message: 'El nombre debe tener al menos 2 caracteres',
+  }),
+  password: z.string().min(6, {
+    message: 'La contraseña debe tener al menos 6 caracteres',
+  }).optional().or(z.string().length(0)),
+  role: z.enum(['admin', 'user'], {
+    required_error: 'Por favor selecciona un rol',
+  }),
+});
+
 type FormValues = z.infer<typeof formSchema>;
+type EditFormValues = z.infer<typeof editFormSchema>;
 
 interface User {
   id: number;
@@ -57,6 +103,22 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  
+  // Estados para edición y eliminación de usuarios
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  
+  // Form para editar usuario
+  const editForm = useForm<EditFormValues>({
+    resolver: zodResolver(editFormSchema),
+    defaultValues: {
+      username: '',
+      name: '',
+      password: '',
+      role: 'user',
+    },
+  });
 
   // Consulta para obtener usuarios
   const { data: users = [], isLoading } = useQuery({
@@ -99,6 +161,44 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     );
   };
   
+  // Función para editar usuario
+  const updateUser = async (userId: number, data: EditFormValues) => {
+    // Si el campo password está vacío, lo eliminamos para no enviarlo
+    const dataToSend = { ...data };
+    if (!dataToSend.password) {
+      delete dataToSend.password;
+    }
+    
+    const tenantIdToUse = tenantId ? tenantId : 
+                          (selectedUser?.tenantId ? selectedUser.tenantId : undefined);
+                          
+    if (!tenantIdToUse) {
+      throw new Error('No se pudo determinar el tenant');
+    }
+    
+    return await apiRequest(
+      'PUT',
+      `/api/tenants/${tenantIdToUse}/users/${userId}`,
+      dataToSend
+    );
+  };
+  
+  // Función para eliminar usuario
+  const deleteUser = async (userId: number) => {
+    const tenantIdToUse = tenantId ? tenantId : 
+                          (selectedUser?.tenantId ? selectedUser.tenantId : undefined);
+                          
+    if (!tenantIdToUse) {
+      throw new Error('No se pudo determinar el tenant');
+    }
+    
+    return await apiRequest(
+      'DELETE',
+      `/api/tenants/${tenantIdToUse}/users/${userId}`,
+      {}
+    );
+  };
+  
   // Mutation para crear usuario
   const createUserMutation = useMutation({
     mutationFn: createUser,
@@ -123,6 +223,90 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
       });
     },
   });
+  
+  // Mutation para editar usuario
+  const updateUserMutation = useMutation({
+    mutationFn: ({ userId, data }: { userId: number, data: EditFormValues }) => 
+      updateUser(userId, data),
+    onSuccess: () => {
+      toast({
+        title: 'Usuario actualizado',
+        description: 'El usuario ha sido actualizado correctamente',
+      });
+      setEditDialogOpen(false);
+      // Invalidar consulta para refrescar la lista
+      if (tenantId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/tenants', tenantId, 'users'] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Error al actualizar el usuario',
+        variant: 'destructive',
+      });
+    },
+  });
+  
+  // Mutation para eliminar usuario
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId: number) => deleteUser(userId),
+    onSuccess: () => {
+      toast({
+        title: 'Usuario eliminado',
+        description: 'El usuario ha sido eliminado correctamente',
+      });
+      setDeleteDialogOpen(false);
+      // Invalidar consulta para refrescar la lista
+      if (tenantId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/tenants', tenantId, 'users'] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Error al eliminar el usuario',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Handler para abrir el diálogo de edición
+  const handleEditUser = (user: User) => {
+    setSelectedUser(user);
+    editForm.reset({
+      username: user.username,
+      name: user.name,
+      password: '', // No incluimos la contraseña por seguridad
+      role: user.role as 'admin' | 'user',
+    });
+    setEditDialogOpen(true);
+  };
+  
+  // Handler para abrir el diálogo de eliminación
+  const handleDeleteUser = (user: User) => {
+    setSelectedUser(user);
+    setDeleteDialogOpen(true);
+  };
+  
+  // Handler para editar usuario
+  const handleEditSubmit = (data: EditFormValues) => {
+    if (!selectedUser) return;
+    updateUserMutation.mutate({ 
+      userId: selectedUser.id, 
+      data
+    });
+  };
+  
+  // Handler para confirmar eliminación
+  const handleDeleteConfirm = () => {
+    if (!selectedUser) return;
+    deleteUserMutation.mutate(selectedUser.id);
+  };
 
   const onSubmit = (data: FormValues) => {
     setLoading(true);
@@ -292,6 +476,9 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                           Creado
                         </th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Acciones
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -327,6 +514,31 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {user.createdAt ? format(new Date(user.createdAt), 'PPP', { locale: es }) : 'N/A'}
                           </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => handleEditUser(user)}
+                                  className="cursor-pointer"
+                                >
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteUser(user)}
+                                  className="cursor-pointer text-red-600"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  Eliminar
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -337,6 +549,139 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
           </div>
         </div>
       </div>
+      
+      {/* Diálogo de edición de usuario */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Editar Usuario</DialogTitle>
+            <DialogDescription>
+              Modifica los datos del usuario {selectedUser?.name}.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(handleEditSubmit)} className="space-y-4 py-4">
+              <FormField
+                control={editForm.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre de Usuario</FormLabel>
+                    <FormControl>
+                      <Input placeholder="usuario123" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre Completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Juan Pérez" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Nueva Contraseña 
+                      <span className="ml-1 text-xs text-gray-500 font-normal">
+                        (Dejar en blanco para mantener la actual)
+                      </span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="password" 
+                        placeholder="Nueva contraseña" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rol</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un rol" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="admin">Administrador</SelectItem>
+                        <SelectItem value="user">Usuario</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <DialogFooter>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setEditDialogOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  type="submit"
+                  disabled={updateUserMutation.isPending}
+                >
+                  {updateUserMutation.isPending ? 'Guardando...' : 'Guardar Cambios'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Diálogo de confirmación para eliminar usuario */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. Se eliminará permanentemente el usuario 
+              <span className="font-semibold">
+                {selectedUser ? ` ${selectedUser.name}` : ''}
+              </span>.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={deleteUserMutation.isPending}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {deleteUserMutation.isPending ? 'Eliminando...' : 'Eliminar Usuario'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
