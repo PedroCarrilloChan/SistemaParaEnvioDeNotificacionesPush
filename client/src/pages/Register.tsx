@@ -149,11 +149,12 @@ export default function Register() {
       {/* Header iMexico */}
       <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10">
         <div className="flex items-center">
-          <div className="bg-white rounded-full p-1 flex items-center justify-center shadow-md">
+          <div className="bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-md overflow-hidden">
             <img 
               src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
               alt="iMexico Real Estate" 
-              className="h-8"
+              className="w-8 h-8 object-contain"
+              style={{ maxWidth: '100%', maxHeight: '100%' }}
             />
           </div>
         </div>
