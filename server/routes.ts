@@ -6,42 +6,13 @@ import { z } from "zod";
 import { registerUser } from "./auth";
 
 // Helper function to check scheduler every minute
-// URL y token para el API de SmartPasses
-const SMARTPASS_API_URL = "https://pass.smartpasses.io/api/v1/loyalty/programs/4886905521176576/customers";
-const SMARTPASS_API_TOKEN = process.env.SMARTPASSES_API_KEY || "";
+// URL y token para el API de iMexico
+const SMARTPASS_API_URL = "https://pass.smartpasses.io/api/v1/loyalty/programs/5141195649187840/broadcast";
+const SMARTPASS_API_TOKEN = "qfoeaDWFgFJIAHhJYNIWSrqBsFefrLSOaOmVfOdXvKFZYTgNBvaYvnaCymVhSmvM";
 
 // Función para enviar una notificación a la API de SmartPass
 async function sendPushNotification(message: string): Promise<any> {
   try {
-    // Procesar el mensaje para extraer información de usuario
-    // Asumimos que el mensaje podría contener tokens en formato {{nombre}}
-    let userData = {
-      firstName: "Usuario",
-      lastName: "Nuevo",
-      email: "usuario@ejemplo.com",
-      phone: "+1234567890"
-    };
-    
-    // Hacemos un intento básico de parsear datos del mensaje si contiene JSON
-    try {
-      if (message.includes('{') && message.includes('}')) {
-        const jsonStartIndex = message.indexOf('{');
-        const jsonEndIndex = message.lastIndexOf('}') + 1;
-        const jsonStr = message.substring(jsonStartIndex, jsonEndIndex);
-        const parsedData = JSON.parse(jsonStr);
-        
-        // Si hay datos, los incorporamos
-        if (parsedData.firstName) userData.firstName = parsedData.firstName;
-        if (parsedData.lastName) userData.lastName = parsedData.lastName;
-        if (parsedData.email) userData.email = parsedData.email;
-        if (parsedData.phone) userData.phone = parsedData.phone;
-      }
-    } catch (parseError) {
-      console.warn("No se pudo parsear JSON del mensaje:", parseError);
-    }
-    
-    console.log("Enviando datos a SmartPasses:", userData);
-    
     const response = await fetch(SMARTPASS_API_URL, {
       method: "POST",
       headers: {
@@ -49,10 +20,7 @@ async function sendPushNotification(message: string): Promise<any> {
         "Authorization": SMARTPASS_API_TOKEN
       },
       body: JSON.stringify({
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        email: userData.email,
-        phone: userData.phone
+        message: message
       })
     });
     
@@ -65,22 +33,22 @@ async function sendPushNotification(message: string): Promise<any> {
       if (text && text.trim() !== '') {
         try {
           const errorData = JSON.parse(text);
-          throw new Error(`Error enviando datos a SmartPasses: ${response.status} ${errorData.message || response.statusText}`);
+          throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
         } catch (jsonError) {
           // Si falla el parseo, usar el texto tal cual
           console.error("Error al parsear respuesta de error:", jsonError);
-          throw new Error(`Error enviando datos a SmartPasses: ${response.status} ${text || response.statusText}`);
+          throw new Error(`Error enviando notificación: ${response.status} ${text || response.statusText}`);
         }
       } else {
         // No hay texto, solo usar el código de estado
-        throw new Error(`Error enviando datos a SmartPasses: ${response.status} ${response.statusText || 'Error desconocido'}`);
+        throw new Error(`Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`);
       }
     }
     
     // Para respuestas exitosas
     if (!text || text.trim() === '') {
       console.warn("API devolvió respuesta vacía pero exitosa");
-      return { success: true, message: "Datos enviados a SmartPasses correctamente" };
+      return { success: true, message: "Notificación enviada" };
     }
     
     // Intentar parsear la respuesta como JSON
@@ -89,10 +57,10 @@ async function sendPushNotification(message: string): Promise<any> {
     } catch (jsonError) {
       console.warn("Respuesta de API no es JSON válido:", text);
       // Si la respuesta es OK pero no es JSON válido, asumir éxito
-      return { success: true, message: "Datos enviados a SmartPasses correctamente" };
+      return { success: true, message: "Notificación enviada" };
     }
   } catch (error) {
-    console.error("Error al enviar datos a SmartPasses:", error);
+    console.error("Error al enviar notificación:", error);
     throw error;
   }
 }

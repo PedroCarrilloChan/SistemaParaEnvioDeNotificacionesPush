@@ -60,11 +60,6 @@ const formSchema = z.object({
   scheduledFor: z.date().optional(),
   scheduledTime: z.string().optional(),
   timeZone: z.string().optional(), // Zona horaria para ajustes
-  // Datos para SmartPasses
-  firstName: z.string().min(1, "El nombre es obligatorio"),
-  lastName: z.string().min(1, "El apellido es obligatorio"),
-  email: z.string().email("Email inválido").min(1, "El email es obligatorio"),
-  phone: z.string().min(1, "El teléfono es obligatorio")
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -112,10 +107,6 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
     defaultValues: {
       message: "",
       isScheduled: false,
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: ""
     },
   });
 
@@ -224,24 +215,9 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
     // Obtener los valores del formulario
     const formValues = form.getValues();
     
-    // Formatear los datos del usuario en el mensaje para la API de SmartPasses
-    const userData = {
-      firstName: formValues.firstName,
-      lastName: formValues.lastName,
-      email: formValues.email,
-      phone: formValues.phone
-    };
-    
-    // Crear el mensaje con formato para SmartPasses
-    const messageWithUserData = JSON.stringify(userData);
-    
-    // Incluir el mensaje original como parte de los metadatos si se necesita
-    console.log(`Enviando datos a SmartPasses: ${formValues.message}`);
-    console.log(`Datos de usuario: ${messageWithUserData}`);
-    
     // Mutar con todos los datos, incluyendo la zona horaria y el tenantId si existe
     mutation.mutate({
-      message: messageWithUserData,
+      message: formValues.message,
       isScheduled: formValues.isScheduled,
       scheduledFor: scheduledFor,
       timeZone: localTimeZone,
@@ -392,87 +368,7 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
               </Card>
             </TabsContent>
 
-            {/* Información de usuario para SmartPasses */}
-            <Card className="p-6 card-glass mb-6">
-              <h3 className="text-base font-medium mb-4">Datos del Usuario para SmartPasses</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre</FormLabel>
-                      <FormControl>
-                        <input
-                          type="text"
-                          className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
-                          placeholder="Nombre"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Apellido</FormLabel>
-                      <FormControl>
-                        <input
-                          type="text"
-                          className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
-                          placeholder="Apellido"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <input
-                          type="email"
-                          className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
-                          placeholder="correo@ejemplo.com"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Teléfono</FormLabel>
-                      <FormControl>
-                        <input
-                          type="tel"
-                          className="flex h-10 w-full rounded-md border border-gray-300 bg-white/90 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
-                          placeholder="+52 123 456 7890"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormDescription className="text-xs text-gray-500 mt-4">
-                Estos datos serán enviados a SmartPasses para registrar al usuario en el sistema de lealtad.
-              </FormDescription>
-            </Card>
+
 
             <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg mb-6 card-glass">
               <div className="flex items-center w-full sm:w-auto mb-3 sm:mb-0">
