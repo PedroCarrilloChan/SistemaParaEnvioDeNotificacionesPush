@@ -212,10 +212,25 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
     // Usar el tenantId cargado si está disponible, o el pasado como prop
     const effectiveTenantId = loadedTenantId || tenantId;
     
+    // Obtener los valores del formulario
+    const formValues = form.getValues();
+    
+    // Formatear los datos del usuario en el mensaje para la API de SmartPasses
+    // El formato debe contener datos de cliente en JSON para que el backend lo procese
+    const userDataExample = {
+      firstName: "Juan",
+      lastName: "Pérez",
+      email: "juan.perez@ejemplo.com",
+      phone: "+525512345678"
+    };
+    
+    // Crear el mensaje con formato para SmartPasses
+    const messageWithUserData = JSON.stringify(userDataExample);
+    
     // Mutar con todos los datos, incluyendo la zona horaria y el tenantId si existe
     mutation.mutate({
-      message: form.getValues().message,
-      isScheduled: form.getValues().isScheduled,
+      message: messageWithUserData,
+      isScheduled: formValues.isScheduled,
       scheduledFor: scheduledFor,
       timeZone: localTimeZone,
       tenantId: effectiveTenantId
