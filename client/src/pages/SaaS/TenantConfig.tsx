@@ -14,7 +14,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 
-interface Tenant {
+interface Proyecto {
   id: number;
   name: string;
   slug: string;
@@ -23,21 +23,21 @@ interface Tenant {
   notificationApiId?: string | null;
 }
 
-interface TenantAdminInfo {
+interface ProyectoAdminInfo {
   tenantId: number;
   hasAdmin: boolean;
   totalUsers: number;
 }
 
-export default function TenantConfig() {
+export default function ProyectoConfig() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
   const tenantId = parseInt(params.id);
   
   const [loading, setLoading] = useState(true);
-  const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [adminInfo, setAdminInfo] = useState<TenantAdminInfo | null>(null);
+  const [tenant, setTenant] = useState<Proyecto | null>(null);
+  const [adminInfo, setAdminInfo] = useState<ProyectoAdminInfo | null>(null);
   const [statusChanging, setStatusChanging] = useState(false);
 
   // Cargar datos del tenant
@@ -53,13 +53,13 @@ export default function TenantConfig() {
         
         if (!tenantResponse.ok) {
           const errorData = await tenantResponse.json();
-          throw new Error(errorData.message || 'Error al cargar los datos del tenant');
+          throw new Error(errorData.message || 'Error al cargar los datos del proyecto');
         }
         
         const tenantData = await tenantResponse.json();
         setTenant(tenantData);
         
-        // Verificar si el tenant tiene admin
+        // Verificar si el proyecto tiene admin
         const adminResponse = await fetch(`/api/saas/tenants/${tenantId}/has-admin`, {
           credentials: 'include'
         });
@@ -73,9 +73,9 @@ export default function TenantConfig() {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: error.message || 'No se pudieron cargar los datos del tenant'
+          description: error.message || 'No se pudieron cargar los datos del proyecto'
         });
-        // Redirigir a la lista de tenants
+        // Redirigir a la lista de proyectos
         setTimeout(() => {
           setLocation('/saas/tenants');
         }, 1500);
@@ -87,7 +87,7 @@ export default function TenantConfig() {
     loadData();
   }, [tenantId]);
 
-  // Función para activar o desactivar el tenant
+  // Función para activar o desactivar el proyecto
   const toggleTenantStatus = async () => {
     if (!tenant) return;
     
@@ -111,24 +111,24 @@ export default function TenantConfig() {
         const updatedTenant = await response.json();
         
         toast({
-          title: activate ? 'Tenant Activado' : 'Tenant Desactivado',
+          title: activate ? 'Proyecto Activado' : 'Proyecto Desactivado',
           description: activate 
-            ? 'El tenant ha sido activado con éxito' 
-            : 'El tenant ha sido desactivado con éxito'
+            ? 'El proyecto ha sido activado con éxito' 
+            : 'El proyecto ha sido desactivado con éxito'
         });
         
         // Actualizar el estado local
-        setTenant(prev => prev ? { ...prev, active: activate } : null);
+        setTenant((prev: Proyecto | null) => prev ? { ...prev, active: activate } : null);
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Error al cambiar el estado del tenant');
+        throw new Error(errorData.message || 'Error al cambiar el estado del proyecto');
       }
     } catch (error: any) {
       console.error('Error al cambiar estado:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: error.message || 'No se pudo cambiar el estado del tenant'
+        description: error.message || 'No se pudo cambiar el estado del proyecto'
       });
     } finally {
       setStatusChanging(false);
@@ -136,19 +136,19 @@ export default function TenantConfig() {
   };
 
   // Funciones de navegación
-  const goToTenantsList = () => {
+  const goToProyectosList = () => {
     setLocation('/saas/tenants');
   };
   
-  const goToEditTenant = () => {
+  const goToEditProyecto = () => {
     setLocation(`/saas/tenants/${tenantId}/edit`);
   };
   
-  const goToTenantBranding = () => {
+  const goToProyectoBranding = () => {
     setLocation(`/saas/tenants/${tenantId}/branding`);
   };
   
-  const goToTenantUsers = () => {
+  const goToProyectoUsers = () => {
     setLocation(`/saas/tenants/${tenantId}/users`);
   };
   
@@ -156,8 +156,8 @@ export default function TenantConfig() {
     setLocation(`/saas/tenants/${tenantId}/admin`);
   };
 
-  // Generar enlace al tenant
-  const tenantUrl = tenant ? `/tenant/${tenant.slug}` : '#';
+  // Generar enlace al proyecto
+  const proyectoUrl = tenant ? `/tenant/${tenant.slug}` : '#';
 
   return (
     <div className="container mx-auto py-6">
