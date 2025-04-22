@@ -31,29 +31,29 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-interface TenantBranding {
+interface ProyectoBranding {
   tenantId: number;
   primaryColor: string;
   logoUrl?: string | null;
   companyName: string;
 }
 
-interface Tenant {
+interface Proyecto {
   id: number;
   name: string;
   slug: string;
   active: boolean;
 }
 
-export default function TenantBranding() {
+export default function ProyectoBranding() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
   const tenantId = parseInt(params.id);
   
   const [loading, setLoading] = useState(true);
-  const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [branding, setBranding] = useState<TenantBranding | null>(null);
+  const [tenant, setTenant] = useState<Proyecto | null>(null);
+  const [branding, setBranding] = useState<ProyectoBranding | null>(null);
   
   // Configurar el formulario
   const form = useForm<FormValues>({
@@ -65,20 +65,20 @@ export default function TenantBranding() {
     },
   });
 
-  // Cargar datos del tenant y su branding
+  // Cargar datos del proyecto y su branding
   useEffect(() => {
     const loadData = async () => {
       try {
         setLoading(true);
         
-        // Cargar información del tenant
+        // Cargar información del proyecto
         const tenantResponse = await fetch(`/api/saas/tenants/${tenantId}`, {
           credentials: 'include'
         });
         
         if (!tenantResponse.ok) {
           const errorData = await tenantResponse.json();
-          throw new Error(errorData.message || 'Error al cargar los datos del tenant');
+          throw new Error(errorData.message || 'Error al cargar los datos del proyecto');
         }
         
         const tenantData = await tenantResponse.json();
@@ -112,9 +112,9 @@ export default function TenantBranding() {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: error.message || 'No se pudieron cargar los datos del tenant'
+          description: error.message || 'No se pudieron cargar los datos del proyecto'
         });
-        // Redirigir a la lista de tenants
+        // Redirigir a la lista de proyectos
         setTimeout(() => {
           setLocation('/saas/tenants');
         }, 1500);
@@ -171,8 +171,8 @@ export default function TenantBranding() {
     }
   };
 
-  // Función para volver a la configuración del tenant
-  const goToTenantConfig = () => {
+  // Función para volver a la configuración del proyecto
+  const goToProyectoConfig = () => {
     setLocation(`/saas/tenants/${tenantId}`);
   };
 
@@ -180,7 +180,7 @@ export default function TenantBranding() {
     <div className="container mx-auto py-6">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToTenantConfig} className="mr-4">
+          <Button variant="ghost" size="icon" onClick={goToProyectoConfig} className="mr-4">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-3xl font-bold">
@@ -195,7 +195,7 @@ export default function TenantBranding() {
           <CardHeader>
             <CardTitle>Personalización de Marca</CardTitle>
             <CardDescription>
-              Configura los elementos visuales para este tenant
+              Configura los elementos visuales para este proyecto
             </CardDescription>
           </CardHeader>
           <CardContent>
