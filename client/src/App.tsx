@@ -106,9 +106,10 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
   return null;
 }
 
-// Componente para manejar rutas específicas de proyecto
+// Componente para manejar rutas específicas de proyecto - MEJORADO
 function ProyectoRoute({ component: Component, ...rest }: any) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [tenantId, setTenantId] = useState<number | null>(null);
   const [, setLocation] = useLocation();
   const params = useParams<{ tenantSlug: string }>();
   const tenantSlug = params.tenantSlug;
@@ -120,9 +121,25 @@ function ProyectoRoute({ component: Component, ...rest }: any) {
         const tenantResponse = await fetch(`/api/tenants/${tenantSlug}/status`);
         
         if (!tenantResponse.ok) {
+          console.error(`Proyecto ${tenantSlug} no encontrado o inactivo`);
           setIsAuthenticated(false);
           setLocation("/login");
           return;
+        }
+        
+        // Obtener la información del tenant, incluyendo el ID
+        try {
+          const tenantData = await tenantResponse.json();
+          console.log("Datos del proyecto obtenidos:", tenantData);
+          
+          if (tenantData && tenantData.id) {
+            console.log(`ID del proyecto ${tenantSlug} obtenido:`, tenantData.id);
+            setTenantId(Number(tenantData.id));
+          } else {
+            console.error("No se pudo obtener el ID del proyecto");
+          }
+        } catch (err) {
+          console.error("Error al procesar datos del proyecto:", err);
         }
         
         // Verificar si el usuario está autenticado
@@ -149,7 +166,8 @@ function ProyectoRoute({ component: Component, ...rest }: any) {
   }
 
   if (isAuthenticated) {
-    return <Component tenantSlug={tenantSlug} {...rest} />;
+    console.log(`Renderizando componente con tenantSlug=${tenantSlug}, tenantId=${tenantId}`);
+    return <Component tenantSlug={tenantSlug} tenantId={tenantId} {...rest} />;
   }
 
   return null;

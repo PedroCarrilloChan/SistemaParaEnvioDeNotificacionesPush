@@ -239,9 +239,54 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     );
   };
   
-  // Mutation para crear usuario
+  // Mutation para crear usuario - SOLUCIÓN DIRECTA
   const createUserMutation = useMutation({
-    mutationFn: createUser,
+    // Usando una función directamente en lugar de una referencia
+    mutationFn: async (data: FormValues) => {
+      try {
+        // Forzar el uso de la ruta correcta independientemente de otras lógicas
+        if (!tenantId) {
+          throw new Error("No se pudo determinar el ID del proyecto. Esta página solo debe usarse dentro del contexto de un proyecto.");
+        }
+        
+        // Utilizar directamente fetch en lugar de apiRequest para máximo control
+        console.log('LLAMANDO DIRECTAMENTE AL ENDPOINT CORRECTO');
+        
+        const numericTenantId = Number(tenantId);
+        const url = `/api/tenants/${numericTenantId}/users`;
+        
+        // No incluimos tenantId en el cuerpo
+        const cleanData = {
+          username: data.username,
+          name: data.name,
+          password: data.password,
+          role: data.role
+        };
+        
+        console.log('URL exacta:', url);
+        console.log('Datos enviados:', { ...cleanData, password: '****' });
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(cleanData),
+          credentials: 'include'
+        });
+        
+        const responseData = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(responseData.message || 'Error al crear usuario');
+        }
+        
+        return responseData;
+      } catch (error: any) {
+        console.error("Error detallado:", error);
+        throw error;
+      }
+    },
     onSuccess: () => {
       toast({
         title: 'Usuario creado',
