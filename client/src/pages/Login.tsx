@@ -186,29 +186,39 @@ export default function Login() {
       <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
         <div className="flex flex-col items-center mb-8">
           {isTenantLoading ? (
-            <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center overflow-hidden shadow-lg animate-pulse"
+            <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center shadow-xl animate-pulse"
               style={{
-                background: "rgba(237, 245, 255, 0.7)",
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255, 255, 255, 0.3)",
-                boxShadow: "0 8px 32px rgba(0, 141, 210, 0.15)"
+                background: "rgba(255, 255, 255, 0.15)",
+                backdropFilter: "blur(15px)",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
+                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.4)"
               }}>
-              <div className="bg-gray-200 w-20 h-20 rounded"></div>
+              <div className="w-16 h-16 rounded-full bg-gray-200/50 flex items-center justify-center">
+                <div className="w-3/4 h-3/4 bg-gray-300/70 rounded-sm animate-pulse"></div>
+              </div>
             </div>
           ) : (
-            <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center overflow-hidden shadow-lg" 
+            <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center shadow-xl" 
               style={{
-                background: "rgba(237, 245, 255, 0.7)",
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255, 255, 255, 0.3)",
-                boxShadow: "0 8px 32px rgba(0, 141, 210, 0.15)"
+                background: "rgba(255, 255, 255, 0.15)",
+                backdropFilter: "blur(15px)",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
+                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.4)"
               }}>
               {tenantInfo && tenantInfo.branding?.logoUrl ? (
-                <img 
-                  src={tenantInfo.branding.logoUrl} 
-                  alt={`Logo de ${tenantInfo.name}`}
-                  className="w-20 h-20 object-contain" 
-                />
+                <div className="flex items-center justify-center w-full h-full">
+                  <img 
+                    src={tenantInfo.branding.logoUrl} 
+                    alt={`Logo de ${tenantInfo.name}`}
+                    style={{ 
+                      filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
+                      maxWidth: "70%",
+                      maxHeight: "70%",
+                      objectFit: "contain",
+                      background: "transparent"
+                    }}
+                  />
+                </div>
               ) : tenantInfo ? (
                 <Building className="h-12 w-12 text-smartpasses-blue" />
               ) : (
