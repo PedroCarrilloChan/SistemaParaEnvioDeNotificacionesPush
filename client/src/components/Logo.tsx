@@ -1,37 +1,28 @@
 import React from "react";
 
-export function Logo() {
-  const logoUrl = "https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png";
+export function Logo({ size = "medium" }: { size?: "small" | "medium" | "large" }) {
+  const logoUrl = "https://walletclub.s3.us-east-1.amazonaws.com/logoSmartPasses.jpg";
+  
+  // Determinar el tamaño del logo basado en el parámetro size
+  const sizeClasses = {
+    small: "h-8 md:h-10",
+    medium: "h-12 md:h-16",
+    large: "h-20 md:h-24"
+  };
+  
+  const sizeClass = sizeClasses[size];
 
   return (
-    <div className="text-center">
-      <div className="relative mx-auto mb-6">
-        <div 
-          className="w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center mx-auto overflow-hidden"
-          style={{
-            boxShadow: "0 10px 25px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1)",
-            transform: "translateY(-5px)",
-            background: "#ffffff",
-            border: "2px solid rgba(255, 255, 255, 0.8)"
-          }}
-        >
-          <div className="w-3/4 h-3/4 flex items-center justify-center relative">
-            <div 
-              className="absolute inset-0 rounded-full"
-              style={{ 
-                background: "radial-gradient(circle at center, rgba(227, 62, 77, 0.05) 0%, transparent 70%)",
-                filter: "blur(5px)"
-              }} 
-            />
-            <img 
-              className="w-full h-full object-contain relative z-10"
-              src={logoUrl}
-              alt="iMexico Real Estate"
-            />
-          </div>
+    <div className="flex items-center">
+      <div className="relative">
+        <div className={`${sizeClass} flex items-center justify-center overflow-hidden`}>
+          <img
+            className="h-full object-contain relative z-10"
+            src={logoUrl}
+            alt="SmartPasses"
+          />
         </div>
       </div>
-
     </div>
   );
 }

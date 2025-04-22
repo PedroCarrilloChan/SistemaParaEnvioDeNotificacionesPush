@@ -152,14 +152,10 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
             <img 
               src={tenant.branding.logoUrl} 
               alt={tenant.name} 
-              className="w-12 h-12 object-cover rounded-full"
+              className="h-10 object-contain"
             />
           ) : (
-            <img 
-              src="https://imexicorealestate.s3.us-east-2.amazonaws.com/Untitled+design+(5).png" 
-              alt="Logo" 
-              className="w-12 h-12 object-cover rounded-full"
-            />
+            <Logo size="small" />
           )}
         {tenant && (
           <span className="ml-3 text-white font-medium">{tenant.name}</span>
@@ -172,7 +168,7 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
             {!isHistoryPath() && (
               <Link 
                 href={getUrl("/historial")}
-                className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
+                className="flex items-center text-white hover:text-blue-200 transition-colors px-3 py-1.5 rounded-md bg-blue-500/20 backdrop-blur-sm"
               >
                 <ClockIcon className="h-4 w-4 mr-2" />
                 <span className="hidden sm:inline">Historial de Envíos</span>
@@ -183,7 +179,7 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
             {!isHomePath() && (
               <Link 
                 href={getUrl("/")}
-                className="flex items-center text-white hover:text-red-200 transition-colors px-3 py-1.5 rounded-md bg-red-500/20 backdrop-blur-sm"
+                className="flex items-center text-white hover:text-green-200 transition-colors px-3 py-1.5 rounded-md bg-green-500/20 backdrop-blur-sm"
               >
                 <span>Inicio</span>
               </Link>
