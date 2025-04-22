@@ -186,19 +186,33 @@ export default function Login() {
       <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
         <div className="flex flex-col items-center mb-8">
           {isTenantLoading ? (
-            <div className="bg-gray-200 animate-pulse rounded-full p-4 mb-4 h-[76px] w-[76px]"></div>
+            <div className="relative rounded-full p-0 mb-6 w-24 h-24 flex items-center justify-center overflow-hidden shadow-lg animate-pulse"
+              style={{
+                background: "rgba(237, 245, 255, 0.7)",
+                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(255, 255, 255, 0.3)",
+                boxShadow: "0 8px 32px rgba(0, 141, 210, 0.15)"
+              }}>
+              <div className="bg-gray-200 w-16 h-16 rounded"></div>
+            </div>
           ) : (
-            <div className="bg-smartpasses-blue/20 rounded-full p-4 mb-4">
+            <div className="relative rounded-full p-0 mb-6 w-24 h-24 flex items-center justify-center overflow-hidden shadow-lg" 
+              style={{
+                background: "rgba(237, 245, 255, 0.7)",
+                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(255, 255, 255, 0.3)",
+                boxShadow: "0 8px 32px rgba(0, 141, 210, 0.15)"
+              }}>
               {tenantInfo && tenantInfo.branding?.logoUrl ? (
                 <img 
                   src={tenantInfo.branding.logoUrl} 
                   alt={`Logo de ${tenantInfo.name}`}
-                  className="h-10 w-10 object-contain" 
+                  className="w-16 h-16 object-contain" 
                 />
               ) : tenantInfo ? (
-                <Building className="h-10 w-10 text-smartpasses-blue" />
+                <Building className="h-12 w-12 text-smartpasses-blue" />
               ) : (
-                <BellRing className="h-10 w-10 text-smartpasses-blue" />
+                <BellRing className="h-12 w-12 text-smartpasses-blue" />
               )}
             </div>
           )}
