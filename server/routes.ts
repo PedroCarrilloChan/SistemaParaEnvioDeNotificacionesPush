@@ -6,18 +6,50 @@ import { z } from "zod";
 import { registerUser } from "./auth";
 
 // Helper function to check scheduler every minute
-// URL y token para el API de iMexico
-const SMARTPASS_API_URL = "https://pass.smartpasses.io/api/v1/loyalty/programs/5141195649187840/broadcast";
-const SMARTPASS_API_TOKEN = "qfoeaDWFgFJIAHhJYNIWSrqBsFefrLSOaOmVfOdXvKFZYTgNBvaYvnaCymVhSmvM";
+// URL base para la API de SmartPasses
+const SMARTPASS_API_BASE_URL = "https://pass.smartpasses.io/api/v1/loyalty/programs/";
+
+// Valores por defecto para compatibilidad (serán reemplazados por los del tenant)
+const DEFAULT_PROGRAM_ID = "5141195649187840";
+const DEFAULT_API_TOKEN = process.env.SMARTPASSES_API_KEY || "qfoeaDWFgFJIAHhJYNIWSrqBsFefrLSOaOmVfOdXvKFZYTgNBvaYvnaCymVhSmvM";
 
 // Función para enviar una notificación a la API de SmartPass
-async function sendPushNotification(message: string): Promise<any> {
+async function sendPushNotification(message: string, tenantId?: number): Promise<any> {
   try {
-    const response = await fetch(SMARTPASS_API_URL, {
+    // Si se proporciona un tenantId, buscar la configuración de la API en el tenant
+    let apiToken = DEFAULT_API_TOKEN;
+    let programId = DEFAULT_PROGRAM_ID;
+    let apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
+    
+    if (tenantId) {
+      try {
+        const tenant = await storage.getTenant(tenantId);
+        if (tenant) {
+          // Usar la configuración del tenant si está disponible
+          if (tenant.smartPassesApiKey) {
+            apiToken = tenant.smartPassesApiKey;
+          }
+          
+          if (tenant.smartPassesProgramId) {
+            programId = tenant.smartPassesProgramId;
+            apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
+          }
+          
+          console.log(`Usando configuración de SmartPasses para tenant ${tenant.name} (ID: ${tenant.id})`);
+        }
+      } catch (error) {
+        console.error(`Error al obtener configuración de SmartPasses para tenant ${tenantId}:`, error);
+        // Continuar con los valores por defecto
+      }
+    }
+    
+    console.log(`Enviando notificación a SmartPasses: ${apiUrl}`);
+    
+    const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": SMARTPASS_API_TOKEN
+        "Authorization": apiToken
       },
       body: JSON.stringify({
         message: message
@@ -74,7 +106,7 @@ function setupScheduler() {
       // Procesar notificaciones antiguas sin tenant
       for (const notification of legacyPendingNotifications) {
         try {
-          // Enviar la notificación usando la API de SmartPass
+          // Enviar la notificación usando la API de SmartPass con valores por defecto
           await sendPushNotification(notification.message);
           
           // Marcar la notificación como enviada (método compatible)
@@ -97,7 +129,7 @@ function setupScheduler() {
           for (const notification of tenantPendingNotifications) {
             try {
               // Enviar la notificación usando la API de SmartPass
-              await sendPushNotification(notification.message);
+              await sendPushNotification(notification.message, tenant.id);
               
               // Marcar la notificación como enviada
               await storage.markNotificationAsSent(tenant.id, notification.id);
@@ -172,7 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Si no es programada, enviar inmediatamente a través de la API de SmartPass
       if (!result.data.isScheduled) {
         try {
-          await sendPushNotification(result.data.message);
+          await sendPushNotification(result.data.message, result.data.tenantId);
           // Marcar como enviada - usar método compatible con tenant o sin tenant
           if (result.data.tenantId) {
             await storage.markNotificationAsSent(result.data.tenantId, notification.id);

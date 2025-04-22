@@ -8,6 +8,8 @@ export const tenants = pgTable("tenants", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(), // Identificador único para la URL
   notificationApiId: text("notification_api_id"), // ID opcional para la API de notificaciones externas
+  smartPassesApiKey: text("smartpasses_api_key"), // API Key para SmartPasses
+  smartPassesProgramId: text("smartpasses_program_id"), // ID del programa en SmartPasses
   active: boolean("active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -70,6 +72,8 @@ export const insertTenantSchema = createInsertSchema(tenants)
     name: true,
     slug: true,
     notificationApiId: true,
+    smartPassesApiKey: true,
+    smartPassesProgramId: true,
     active: true,
   })
   .extend({
@@ -80,6 +84,8 @@ export const insertTenantSchema = createInsertSchema(tenants)
       .max(30, "El identificador no puede exceder los 30 caracteres")
       .regex(/^[a-z0-9-]+$/, "El identificador solo puede contener letras minúsculas, números y guiones"),
     notificationApiId: z.string().optional(),
+    smartPassesApiKey: z.string().optional(),
+    smartPassesProgramId: z.string().optional(),
   });
 
 export const insertTenantBrandingSchema = createInsertSchema(tenantBranding)
