@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocation, Link } from "wouter";
+import { useLocation, Link, useParams } from "wouter";
 import {
   Form,
   FormControl,
@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Logo } from "@/components/Logo";
-import { BellRing, Lock } from "lucide-react";
+import { BellRing, Lock, Building, ArrowLeft } from "lucide-react";
 
 // Esquema de validación del formulario
 const formSchema = z.object({
@@ -35,6 +35,10 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const params = useParams<{ tenantSlug?: string }>();
+  const tenantSlug = params.tenantSlug;
+  const [tenantInfo, setTenantInfo] = useState<{name: string, slug: string} | null>(null);
+  const [isTenantLoading, setIsTenantLoading] = useState(!!tenantSlug);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -44,8 +48,52 @@ export default function Login() {
     },
   });
 
+  // Obtener información del tenant si estamos en una ruta de proyecto
+  useEffect(() => {
+    if (tenantSlug) {
+      const fetchTenantInfo = async () => {
+        try {
+          const response = await fetch(`/api/tenants/${tenantSlug}/status`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.tenant) {
+              setTenantInfo({
+                name: data.tenant.name,
+                slug: data.tenant.slug,
+              });
+            } else {
+              toast({
+                title: "Error",
+                description: "No se pudo obtener información del proyecto",
+                variant: "destructive",
+              });
+            }
+          } else {
+            toast({
+              title: "Error",
+              description: "Proyecto no encontrado",
+              variant: "destructive",
+            });
+          }
+          setIsTenantLoading(false);
+        } catch (error) {
+          console.error("Error al obtener información del tenant:", error);
+          setIsTenantLoading(false);
+        }
+      };
+      
+      fetchTenantInfo();
+    }
+  }, [tenantSlug, toast]);
+
   const login = async (data: FormValues) => {
-    const response = await apiRequest('POST', '/api/auth/login', data);
+    // Si estamos en una ruta de proyecto, agregamos el tenantId a la solicitud
+    const loginEndpoint = '/api/auth/login';
+    const loginData = tenantSlug 
+      ? { ...data, tenantSlug } 
+      : data;
+    
+    const response = await apiRequest('POST', loginEndpoint, loginData);
     return response.json();
   };
 
@@ -58,10 +106,13 @@ export default function Login() {
           description: `Bienvenido, ${data.user.name}`,
           variant: "default",
         });
-        // Redirigir al usuario a la página principal con un pequeño retraso
-        // para asegurar que los estados se actualizan correctamente
-        console.log("Login exitoso, redirigiendo a la página principal...");
-        setLocation("/");
+        
+        // Redirigir según si estamos en login general o de proyecto
+        if (tenantSlug) {
+          setLocation(`/proyecto/${tenantSlug}`);
+        } else {
+          setLocation("/");
+        }
       } else {
         toast({
           title: "Error de inicio de sesión",
@@ -93,9 +144,13 @@ export default function Login() {
       try {
         const response = await fetch('/api/auth/user');
         if (response.ok) {
-          // Si ya hay sesión activa, redirigir al home
+          // Si ya hay sesión activa, redirigir al home o al proyecto
           console.log("Usuario ya autenticado, redirigiendo a la página principal...");
-          setLocation("/");
+          if (tenantSlug) {
+            setLocation(`/proyecto/${tenantSlug}`);
+          } else {
+            setLocation("/");
+          }
         }
       } catch (error) {
         // Si hay error, significa que no hay sesión, así que no hacemos nada
@@ -103,7 +158,7 @@ export default function Login() {
     };
     
     checkAuth();
-  }, [setLocation]);
+  }, [setLocation, tenantSlug]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
@@ -115,20 +170,40 @@ export default function Login() {
           <span className="ml-3 font-bold text-xl text-white">Smart Passes</span>
         </div>
         <div className="text-sm text-white">
-          Plataforma de Notificaciones
+          {tenantInfo ? `Proyecto: ${tenantInfo.name}` : "Plataforma de Notificaciones"}
         </div>
       </div>
 
       <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
-        <div className="flex flex-col items-center mb-8">
-          <div className="bg-smartpasses-blue/20 rounded-full p-4 mb-4">
-            <BellRing className="h-10 w-10 text-smartpasses-blue" />
+        {tenantSlug && (
+          <div className="mb-4">
+            <Link href="/" className="inline-flex items-center text-smartpasses-blue hover:underline">
+              <ArrowLeft className="h-4 w-4 mr-1" />
+              Volver a la plataforma principal
+            </Link>
           </div>
+        )}
+        
+        <div className="flex flex-col items-center mb-8">
+          {isTenantLoading ? (
+            <div className="bg-gray-200 animate-pulse rounded-full p-4 mb-4 h-[76px] w-[76px]"></div>
+          ) : (
+            <div className="bg-smartpasses-blue/20 rounded-full p-4 mb-4">
+              {tenantInfo ? (
+                <Building className="h-10 w-10 text-smartpasses-blue" />
+              ) : (
+                <BellRing className="h-10 w-10 text-smartpasses-blue" />
+              )}
+            </div>
+          )}
+          
           <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center text-smartpasses-dark">
-            Iniciar Sesión
+            {tenantInfo ? `Acceso a ${tenantInfo.name}` : "Iniciar Sesión"}
           </h1>
           <p className="text-muted-foreground text-center">
-            Ingresa tus credenciales para acceder al sistema
+            {tenantInfo 
+              ? "Ingresa tus credenciales para acceder al portal de este proyecto" 
+              : "Ingresa tus credenciales para acceder al sistema"}
           </p>
         </div>
         
@@ -145,7 +220,7 @@ export default function Login() {
                       <Input 
                         placeholder="usuario" 
                         {...field} 
-                        disabled={isLoading}
+                        disabled={isLoading || isTenantLoading}
                         className="border-smartpasses-blue/20 focus:border-smartpasses-blue"
                       />
                     </FormControl>
@@ -165,7 +240,7 @@ export default function Login() {
                         type="password" 
                         placeholder="••••••" 
                         {...field} 
-                        disabled={isLoading}
+                        disabled={isLoading || isTenantLoading}
                         className="border-smartpasses-blue/20 focus:border-smartpasses-blue"
                       />
                     </FormControl>
@@ -177,7 +252,7 @@ export default function Login() {
               <Button 
                 type="submit" 
                 className="w-full bg-smartpasses-blue hover:bg-smartpasses-blue/90 text-white"
-                disabled={isLoading}
+                disabled={isLoading || isTenantLoading}
               >
                 {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
               </Button>
@@ -185,14 +260,16 @@ export default function Login() {
           </Form>
         </Card>
         
-        <div className="mt-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            ¿Necesitas configurar tu tenant? {" "}
-            <Link href="/saas/setup" className="text-smartpasses-blue hover:underline font-medium">
-              Ir a configuración
-            </Link>
-          </p>
-        </div>
+        {!tenantSlug && (
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              ¿Necesitas configurar tu tenant? {" "}
+              <Link href="/saas/setup" className="text-smartpasses-blue hover:underline font-medium">
+                Ir a configuración
+              </Link>
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mt-8 text-sm text-muted-foreground flex items-center">

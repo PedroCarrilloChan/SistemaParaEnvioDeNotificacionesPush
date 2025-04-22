@@ -182,11 +182,13 @@ function Router() {
       <Route path="/saas/tenants/:id/users" component={(props: any) => <ProtectedSaaSRoute component={TenantUsers} {...props} />} />
       
       {/* Rutas específicas para cada proyecto */}
+      <Route path="/proyecto/:tenantSlug/login" component={Login} />
       <Route path="/proyecto/:tenantSlug" component={(props: any) => <ProyectoRoute component={Home} {...props} />} />
       <Route path="/proyecto/:tenantSlug/historial" component={(props: any) => <ProyectoRoute component={History} {...props} />} />
       <Route path="/proyecto/:tenantSlug/usuarios" component={(props: any) => <ProyectoRoute component={TenantUserManagement} {...props} />} />
       
       {/* Mantener rutas antiguas para compatibilidad */}
+      <Route path="/tenant/:tenantSlug/login" component={Login} />
       <Route path="/tenant/:tenantSlug" component={(props: any) => <ProyectoRoute component={Home} {...props} />} />
       <Route path="/tenant/:tenantSlug/historial" component={(props: any) => <ProyectoRoute component={History} {...props} />} />
       <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <ProyectoRoute component={TenantUserManagement} {...props} />} />
