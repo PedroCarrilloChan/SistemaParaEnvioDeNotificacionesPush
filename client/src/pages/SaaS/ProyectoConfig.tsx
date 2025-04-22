@@ -150,23 +150,23 @@ export default function ProyectoConfig() {
 
   // Funciones de navegación
   const goToProyectosList = () => {
-    setLocation('/saas/tenants');
+    setLocation('/saas/proyectos');
   };
   
   const goToEditProyecto = () => {
-    setLocation(`/saas/tenants/${tenantId}/edit`);
+    setLocation(`/saas/proyectos/${tenantId}/edit`);
   };
   
   const goToProyectoBranding = () => {
-    setLocation(`/saas/tenants/${tenantId}/branding`);
+    setLocation(`/saas/proyectos/${tenantId}/branding`);
   };
   
   const goToProyectoUsers = () => {
-    setLocation(`/saas/tenants/${tenantId}/users`);
+    setLocation(`/saas/proyectos/${tenantId}/users`);
   };
   
   const goToCreateAdmin = () => {
-    setLocation(`/saas/tenants/${tenantId}/admin`);
+    setLocation(`/saas/proyectos/${tenantId}/admin`);
   };
 
   // Función para eliminar el proyecto
@@ -452,14 +452,14 @@ export default function ProyectoConfig() {
               </CardFooter>
             </Card>
 
-            <Card className="card-glass saas-card border-red-200">
-              <CardHeader className="proyecto-card-header">
-                <CardTitle className="text-smartpasses-dark font-bold">Acciones Avanzadas</CardTitle>
-                <CardDescription>
-                  Opciones de administración avanzada
+            <Card className="card-glass saas-card border-red-300">
+              <CardHeader className="proyecto-card-header bg-red-50">
+                <CardTitle className="text-red-800 font-bold">Acciones Peligrosas</CardTitle>
+                <CardDescription className="text-red-600">
+                  Opciones de administración con riesgo de pérdida de datos
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-sm font-medium text-red-600 mb-2">Zona Peligrosa</h3>

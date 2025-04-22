@@ -164,6 +164,15 @@ function Router() {
       <Route path="/saas/login" component={SuperAdminLogin} />
       
       {/* Rutas SaaS para administración de proyectos */}
+      <Route path="/saas/proyectos" component={(props: any) => <ProtectedSaaSRoute component={ProyectosList} {...props} />} />
+      <Route path="/saas/proyectos/new" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
+      <Route path="/saas/proyectos/:id" component={(props: any) => <ProtectedSaaSRoute component={ProyectoConfig} {...props} />} />
+      <Route path="/saas/proyectos/:id/edit" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
+      <Route path="/saas/proyectos/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={ProyectoBranding} {...props} />} />
+      <Route path="/saas/proyectos/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={ProyectoAdminSetup} {...props} />} />
+      <Route path="/saas/proyectos/:id/users" component={(props: any) => <ProtectedSaaSRoute component={TenantUsers} {...props} />} />
+      
+      {/* Mantener rutas antiguas para compatibilidad */}
       <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={ProyectosList} {...props} />} />
       <Route path="/saas/tenants/new" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
       <Route path="/saas/tenants/:id" component={(props: any) => <ProtectedSaaSRoute component={ProyectoConfig} {...props} />} />
