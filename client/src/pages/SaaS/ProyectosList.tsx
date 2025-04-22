@@ -133,25 +133,29 @@ export default function ProyectosList() {
     <>
       <SaaSHeader />
       <div className="container mx-auto py-6 bg-pattern saas-container">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-smartpasses-dark">Gestión de Proyectos</h1>
-          <Button onClick={goToCreateProyecto} className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl saas-section-title">Gestión de Proyectos</h1>
+          <Button onClick={goToCreateProyecto} className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-1">
             <Plus className="mr-2 h-4 w-4" />
             Nuevo Proyecto
           </Button>
         </div>
         
         {loading ? (
-          <div className="flex justify-center my-8">
-            <div className="flex flex-col items-center">
-              <div className="border-t-4 border-smartpasses-blue rounded-full w-12 h-12 animate-spin"></div>
-              <p className="mt-4 text-smartpasses-dark">Cargando proyectos...</p>
-            </div>
-          </div>
+          <Card className="card-glass saas-card mx-auto max-w-md">
+            <CardContent className="flex flex-col items-center justify-center py-10">
+              <div className="relative w-16 h-16 mb-4">
+                <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+                <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
+              </div>
+              <p className="text-lg text-smartpasses-dark font-medium">Cargando proyectos...</p>
+              <p className="text-sm text-muted-foreground mt-2">Obteniendo la lista de proyectos de SmartPasses</p>
+            </CardContent>
+          </Card>
         ) : proyectos.length === 0 ? (
           <Card className="card-glass saas-card">
-            <CardHeader className="tenant-card-header">
-              <CardTitle className="text-smartpasses-dark">No hay proyectos disponibles</CardTitle>
+            <CardHeader className="proyecto-card-header">
+              <CardTitle className="text-smartpasses-dark font-bold">No hay proyectos disponibles</CardTitle>
               <CardDescription>
                 No se han encontrado proyectos en el sistema.
               </CardDescription>
@@ -160,7 +164,7 @@ export default function ProyectosList() {
               <div className="flex justify-center py-8">
                 <Button 
                   onClick={goToCreateProyecto} 
-                  className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white"
+                  className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-1"
                 >
                   <Plus className="mr-2 h-4 w-4" />
                   Crear Primer Proyecto
