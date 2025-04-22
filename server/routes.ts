@@ -25,21 +25,22 @@ async function sendPushNotification(message: string, tenantId?: number): Promise
       try {
         const tenant = await storage.getTenant(tenantId);
         if (tenant) {
-          // Usar la configuración del tenant si está disponible
-          if (tenant.smartPassesApiKey) {
-            apiToken = tenant.smartPassesApiKey;
+          // Verificar si el tenant tiene la configuración necesaria de SmartPasses
+          if (!tenant.smartPassesApiKey || !tenant.smartPassesProgramId) {
+            throw new Error("Este proyecto no tiene configurada la API de SmartPasses. Por favor, configure la API Key y el ID de Programa en la configuración del proyecto.");
           }
           
-          if (tenant.smartPassesProgramId) {
-            programId = tenant.smartPassesProgramId;
-            apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
-          }
+          // Usar la configuración del tenant
+          apiToken = tenant.smartPassesApiKey;
+          programId = tenant.smartPassesProgramId;
+          apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
           
           console.log(`Usando configuración de SmartPasses para tenant ${tenant.name} (ID: ${tenant.id})`);
         }
       } catch (error) {
         console.error(`Error al obtener configuración de SmartPasses para tenant ${tenantId}:`, error);
-        // Continuar con los valores por defecto
+        // Propagar el error para mejor manejo en el cliente
+        throw error;
       }
     }
     

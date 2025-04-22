@@ -418,18 +418,20 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
 
       {/* Diálogo de confirmación */}
       <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md bg-white text-black border border-smartpasses-blue/20 shadow-lg">
           <DialogHeader>
-            <DialogTitle>Confirmar envío</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-xl font-bold text-smartpasses-blue">
+              Confirmar envío
+            </DialogTitle>
+            <DialogDescription className="text-gray-700 mt-2">
               ¿Estás seguro de que deseas enviar esta notificación ahora?
               No podrá ser cancelada una vez enviada.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="text-sm rounded-lg bg-gray-50 p-4 my-4 border border-gray-200">
-            <p className="font-medium mb-1">Vista previa del mensaje:</p>
-            <p className="text-gray-700">{form.getValues().message}</p>
+          <div className="text-sm rounded-lg bg-blue-50 p-4 my-4 border border-blue-200">
+            <p className="font-medium mb-1 text-smartpasses-blue">Vista previa del mensaje:</p>
+            <p className="text-gray-700 font-medium">{form.getValues().message}</p>
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 justify-end mt-6">
@@ -437,7 +439,7 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
               type="button" 
               variant="outline" 
               onClick={() => setConfirmDialogOpen(false)}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto border-gray-300 hover:bg-gray-100 hover:text-gray-900 text-gray-700"
             >
               Cancelar
             </Button>
@@ -449,8 +451,7 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
                 const { scheduledFor } = validateFormData(form.getValues());
                 sendNotificationData(scheduledFor);
               }}
-              variant="destructive"
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto bg-smartpasses-blue hover:bg-smartpasses-blue/90 text-white"
             >
               {form.getValues().isScheduled 
                 ? "Programar" 
@@ -462,14 +463,14 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
 
       {/* Diálogo de estado */}
       <Dialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md bg-white text-black border border-smartpasses-blue/20 shadow-lg">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-xl font-bold text-smartpasses-blue">
               {notificationStatus === 'pending' && "Enviando notificación..."}
               {notificationStatus === 'success' && "Notificación enviada"}
               {notificationStatus === 'error' && "Error al enviar"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-gray-700 mt-2">
               {notificationStatus === 'pending' && "Por favor espera mientras procesamos tu solicitud"}
               {notificationStatus === 'success' && "Tu notificación ha sido procesada correctamente"}
               {notificationStatus === 'error' && "Ha ocurrido un error al procesar tu solicitud"}
@@ -479,8 +480,11 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
           <div className="flex flex-col items-center justify-center py-6">
             {notificationStatus === 'pending' && (
               <div className="text-center">
-                <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-                <p className="text-gray-600 mt-2">
+                <div className="relative w-16 h-16 mb-4">
+                  <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+                  <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
+                </div>
+                <p className="text-gray-700 font-medium mt-2">
                   {form.getValues().isScheduled 
                     ? "Programando tu notificación..." 
                     : "Enviando tu notificación..."}
@@ -490,10 +494,10 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
             
             {notificationStatus === 'success' && (
               <div className="text-center">
-                <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="h-8 w-8 text-green-600" />
+                <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4 border-2 border-green-300">
+                  <CheckCircle className="h-10 w-10 text-green-600" />
                 </div>
-                <p className="text-gray-600 mt-2">
+                <p className="text-gray-700 font-medium mt-2">
                   {form.getValues().isScheduled 
                     ? "¡Notificación programada con éxito!" 
                     : "¡Notificación enviada con éxito!"}
@@ -503,10 +507,13 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
             
             {notificationStatus === 'error' && (
               <div className="text-center">
-                <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="h-8 w-8 text-red-600" />
+                <div className="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4 border-2 border-red-300">
+                  <AlertCircle className="h-10 w-10 text-red-600" />
                 </div>
-                <p className="text-gray-600 mt-2">{errorMessage}</p>
+                <p className="text-gray-700 font-medium mt-2">{errorMessage}</p>
+                <p className="text-sm text-gray-500 mt-2">
+                  Si este error persiste, por favor verifica la configuración de API en las opciones del proyecto.
+                </p>
               </div>
             )}
           </div>
@@ -523,14 +530,14 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
                       form.reset();
                     }
                   }}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto border-gray-300 hover:bg-gray-100 hover:text-gray-900 text-gray-700"
                 >
                   {notificationStatus === 'success' ? "Enviar otra" : "Intentar de nuevo"}
                 </Button>
                 
                 <Link 
-                  href={tenantSlug ? `/tenant/${tenantSlug}` : '/'}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 rounded-md w-full sm:w-auto"
+                  href={tenantSlug ? `/proyecto/${tenantSlug}` : '/'}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smartpasses-blue focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-smartpasses-blue/20 bg-smartpasses-blue/5 hover:bg-smartpasses-blue hover:text-white text-smartpasses-blue h-10 px-4 py-2 rounded-md w-full sm:w-auto"
                 >
                   <Home className="mr-2 h-4 w-4" />
                   Volver al inicio
