@@ -307,7 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // API endpoint para verificar el estado de un tenant por slug
+  // API endpoint para verificar el estado de un proyecto por slug
   app.get("/api/tenants/:slug/status", async (req, res) => {
     try {
       const slug = req.params.slug;
@@ -316,14 +316,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!tenant) {
         return res.status(404).json({
           success: false,
-          message: "Tenant no encontrado"
+          message: "Proyecto no encontrado"
         });
       }
       
       if (!tenant.active) {
         return res.status(403).json({
           success: false,
-          message: "Tenant inactivo"
+          message: "Proyecto inactivo"
         });
       }
       
@@ -338,10 +338,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
-      console.error(`Error al verificar estado del tenant ${req.params.slug}:`, error);
+      console.error(`Error al verificar estado del proyecto ${req.params.slug}:`, error);
       return res.status(500).json({
         success: false,
-        message: "Error al verificar estado del tenant"
+        message: "Error al verificar estado del proyecto"
       });
     }
   });

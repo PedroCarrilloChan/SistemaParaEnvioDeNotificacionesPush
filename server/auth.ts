@@ -155,39 +155,121 @@ export function configureAuthRoutes(app: any) {
     }
   });
   
-  // Ruta de login
-  app.post('/api/auth/login', (req: Request, res: Response, next: NextFunction) => {
-    passport.authenticate('local', (err: Error, user: User, info: any) => {
-      if (err) {
-        return next(err);
-      }
-      
-      if (!user) {
-        return res.status(401).json({ 
-          success: false, 
-          message: info?.message || 'Error de autenticación' 
+  // Ruta de login (con soporte para tenant específico)
+  app.post('/api/auth/login', async (req: Request, res: Response, next: NextFunction) => {
+    // Extraer tenantSlug si está presente
+    const { tenantSlug, ...credentials } = req.body;
+    
+    // Si hay tenantSlug, buscamos primero el tenant
+    if (tenantSlug) {
+      try {
+        const tenant = await storage.getTenantBySlug(tenantSlug);
+        
+        if (!tenant) {
+          return res.status(404).json({
+            success: false,
+            message: 'Proyecto no encontrado'
+          });
+        }
+        
+        if (!tenant.active) {
+          return res.status(403).json({
+            success: false,
+            message: 'El acceso a este proyecto está desactivado'
+          });
+        }
+        
+        // Modificar la estrategia de autenticación para este tenant específico
+        passport.authenticate('local', async (err: Error, user: User, info: any) => {
+          if (err) {
+            return next(err);
+          }
+          
+          if (!user) {
+            return res.status(401).json({ 
+              success: false, 
+              message: info?.message || 'Error de autenticación' 
+            });
+          }
+          
+          // Verificar que el usuario pertenece a este tenant
+          const tenantUser = await storage.getUserByTenantIdAndUsername(tenant.id, user.username);
+          
+          if (!tenantUser) {
+            return res.status(403).json({ 
+              success: false, 
+              message: 'No tienes acceso a este proyecto' 
+            });
+          }
+          
+          req.logIn(tenantUser, (err) => {
+            if (err) {
+              return next(err);
+            }
+            
+            // No devolvemos la contraseña
+            const userResponse = {
+              id: tenantUser.id,
+              username: tenantUser.username,
+              name: tenantUser.name,
+              role: tenantUser.role,
+              tenantId: tenant.id,
+              tenantSlug: tenant.slug,
+              tenantName: tenant.name
+            };
+            
+            return res.status(200).json({ 
+              success: true, 
+              user: userResponse,
+              tenant: {
+                id: tenant.id,
+                name: tenant.name,
+                slug: tenant.slug
+              }
+            });
+          });
+        })(req, res, next);
+      } catch (error) {
+        console.error("Error en login con tenant:", error);
+        return res.status(500).json({
+          success: false,
+          message: 'Error al procesar la solicitud'
         });
       }
-      
-      req.logIn(user, (err) => {
+    } else {
+      // Login normal sin tenant (backward compatible)
+      passport.authenticate('local', (err: Error, user: User, info: any) => {
         if (err) {
           return next(err);
         }
         
-        // No devolvemos la contraseña
-        const userResponse = {
-          id: user.id,
-          username: user.username,
-          name: user.name,
-          role: user.role
-        };
+        if (!user) {
+          return res.status(401).json({ 
+            success: false, 
+            message: info?.message || 'Error de autenticación' 
+          });
+        }
         
-        return res.status(200).json({ 
-          success: true, 
-          user: userResponse 
+        req.logIn(user, (err) => {
+          if (err) {
+            return next(err);
+          }
+          
+          // No devolvemos la contraseña
+          const userResponse = {
+            id: user.id,
+            username: user.username,
+            name: user.name,
+            role: user.role
+          };
+          
+          return res.status(200).json({ 
+            success: true, 
+            user: userResponse 
+          });
         });
-      });
-    })(req, res, next);
+      })(req, res, next);
+    }
   });
   
   // Ruta de registro (solo accesible por administradores)
