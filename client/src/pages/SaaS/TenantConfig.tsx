@@ -163,11 +163,11 @@ export default function ProyectoConfig() {
     <div className="container mx-auto py-6">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToTenantsList} className="mr-4">
+          <Button variant="ghost" size="icon" onClick={goToProyectosList} className="mr-4">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-3xl font-bold">
-            Configuración de Tenant
+            Configuración de Proyecto
             {tenant && ` - ${tenant.name}`}
           </h1>
         </div>
@@ -191,7 +191,7 @@ export default function ProyectoConfig() {
             <CardHeader>
               <CardTitle>Información General</CardTitle>
               <CardDescription>
-                Detalles básicos del tenant
+                Detalles básicos del proyecto
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -254,8 +254,8 @@ export default function ProyectoConfig() {
                   <h3 className="text-sm font-medium text-muted-foreground">Enlace de Acceso</h3>
                   <div className="flex mt-1">
                     <Button variant="outline" size="sm" asChild>
-                      <a href={tenantUrl} target="_blank" rel="noopener noreferrer" className="flex items-center">
-                        Visitar Tenant
+                      <a href={proyectoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center">
+                        Visitar Proyecto
                         <ExternalLink className="ml-1 h-3 w-3" />
                       </a>
                     </Button>
@@ -264,7 +264,7 @@ export default function ProyectoConfig() {
               )}
             </CardContent>
             <CardFooter className="justify-end">
-              <Button variant="outline" onClick={goToEditTenant} className="w-full">
+              <Button variant="outline" onClick={goToEditProyecto} className="w-full">
                 <Settings className="mr-2 h-4 w-4" />
                 Editar Configuración
               </Button>
@@ -276,7 +276,7 @@ export default function ProyectoConfig() {
               <CardHeader>
                 <CardTitle>Administración de Usuarios</CardTitle>
                 <CardDescription>
-                  Gestión de usuarios para este tenant
+                  Gestión de usuarios para este proyecto
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -311,7 +311,7 @@ export default function ProyectoConfig() {
                 <Button 
                   variant="outline" 
                   className="w-full"
-                  onClick={goToTenantUsers}
+                  onClick={goToProyectoUsers}
                   disabled={!adminInfo?.hasAdmin}
                 >
                   <Users className="mr-2 h-4 w-4" />
@@ -324,19 +324,19 @@ export default function ProyectoConfig() {
               <CardHeader>
                 <CardTitle>Personalización</CardTitle>
                 <CardDescription>
-                  Configura la apariencia visual del tenant
+                  Configura la apariencia visual del proyecto
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-4">
                   <p className="mb-4">
                     Personaliza los colores, logo y otros elementos visuales
-                    para este tenant.
+                    para este proyecto.
                   </p>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button variant="outline" className="w-full" onClick={goToTenantBranding}>
+                <Button variant="outline" className="w-full" onClick={goToProyectoBranding}>
                   <PaintBucket className="mr-2 h-4 w-4" />
                   Configurar Branding
                 </Button>
@@ -346,9 +346,9 @@ export default function ProyectoConfig() {
         </div>
       ) : (
         <div className="text-center py-8">
-          <p className="text-muted-foreground">No se pudo cargar la información del tenant</p>
-          <Button variant="outline" onClick={goToTenantsList} className="mt-4">
-            Volver a la lista de tenants
+          <p className="text-muted-foreground">No se pudo cargar la información del proyecto</p>
+          <Button variant="outline" onClick={goToProyectosList} className="mt-4">
+            Volver a la lista de proyectos
           </Button>
         </div>
       )}
