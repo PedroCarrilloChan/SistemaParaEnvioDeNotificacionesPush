@@ -42,21 +42,21 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-interface Tenant {
+interface Proyecto {
   id: number;
   name: string;
   slug: string;
   active: boolean;
 }
 
-export default function TenantAdminSetup() {
+export default function ProyectoAdminSetup() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
   const tenantId = parseInt(params.id);
   
   const [loading, setLoading] = useState(true);
-  const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [tenant, setTenant] = useState<Proyecto | null>(null);
   const [hasAdmin, setHasAdmin] = useState(false);
   
   // Configurar el formulario
@@ -71,26 +71,26 @@ export default function TenantAdminSetup() {
     },
   });
 
-  // Cargar datos del tenant y verificar si ya tiene admin
+  // Cargar datos del proyecto y verificar si ya tiene admin
   useEffect(() => {
     const loadData = async () => {
       try {
         setLoading(true);
         
-        // Cargar información del tenant
+        // Cargar información del proyecto
         const tenantResponse = await fetch(`/api/saas/tenants/${tenantId}`, {
           credentials: 'include'
         });
         
         if (!tenantResponse.ok) {
           const errorData = await tenantResponse.json();
-          throw new Error(errorData.message || 'Error al cargar los datos del tenant');
+          throw new Error(errorData.message || 'Error al cargar los datos del proyecto');
         }
         
         const tenantData = await tenantResponse.json();
         setTenant(tenantData);
         
-        // Verificar si el tenant ya tiene admin
+        // Verificar si el proyecto ya tiene admin
         const adminResponse = await fetch(`/api/saas/tenants/${tenantId}/has-admin`, {
           credentials: 'include'
         });
@@ -99,12 +99,12 @@ export default function TenantAdminSetup() {
           const adminData = await adminResponse.json();
           setHasAdmin(adminData.hasAdmin);
           
-          // Si ya tiene admin, redirigir a la página de configuración del tenant
+          // Si ya tiene admin, redirigir a la página de configuración del proyecto
           if (adminData.hasAdmin) {
             toast({
               variant: 'default',
               title: 'Información',
-              description: 'Este tenant ya tiene un administrador configurado',
+              description: 'Este proyecto ya tiene un administrador configurado',
             });
             
             setTimeout(() => {
@@ -117,9 +117,9 @@ export default function TenantAdminSetup() {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: error.message || 'No se pudieron cargar los datos del tenant'
+          description: error.message || 'No se pudieron cargar los datos del proyecto'
         });
-        // Redirigir a la lista de tenants
+        // Redirigir a la lista de proyectos
         setTimeout(() => {
           setLocation('/saas/tenants');
         }, 1500);
@@ -153,10 +153,10 @@ export default function TenantAdminSetup() {
         
         toast({
           title: 'Administrador Creado',
-          description: 'El administrador del tenant ha sido creado con éxito'
+          description: 'El administrador del proyecto ha sido creado con éxito'
         });
         
-        // Redirigir a la página de configuración del tenant
+        // Redirigir a la página de configuración del proyecto
         setTimeout(() => {
           setLocation(`/saas/tenants/${tenantId}`);
         }, 1500);
@@ -176,8 +176,8 @@ export default function TenantAdminSetup() {
     }
   };
 
-  // Función para volver a la página de configuración del tenant
-  const goToTenantConfig = () => {
+  // Función para volver a la página de configuración del proyecto
+  const goToProyectoConfig = () => {
     setLocation(`/saas/tenants/${tenantId}`);
   };
 
@@ -185,7 +185,7 @@ export default function TenantAdminSetup() {
     <div className="container mx-auto py-6">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToTenantConfig} className="mr-4">
+          <Button variant="ghost" size="icon" onClick={goToProyectoConfig} className="mr-4">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-3xl font-bold">
@@ -204,9 +204,9 @@ export default function TenantAdminSetup() {
         </div>
       ) : hasAdmin ? (
         <div className="text-center py-8">
-          <p className="text-muted-foreground">Este tenant ya tiene un administrador configurado</p>
-          <Button variant="outline" onClick={goToTenantConfig} className="mt-4">
-            Volver a la configuración del tenant
+          <p className="text-muted-foreground">Este proyecto ya tiene un administrador configurado</p>
+          <Button variant="outline" onClick={goToProyectoConfig} className="mt-4">
+            Volver a la configuración del proyecto
           </Button>
         </div>
       ) : (
