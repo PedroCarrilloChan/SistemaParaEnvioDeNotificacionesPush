@@ -10,11 +10,11 @@ import Register from "@/pages/Register";
 import Setup from "@/pages/Setup";
 import UserManagement from "@/pages/UserManagement";
 import TenantUserManagement from "@/pages/TenantUserManagement";
-import TenantsList from "@/pages/SaaS/TenantsList";
-import TenantConfig from "@/pages/SaaS/TenantConfig";
+import ProyectosList from "@/pages/SaaS/ProyectosList";
+import ProyectoConfig from "@/pages/SaaS/TenantConfig";
 import TenantForm from "@/pages/SaaS/TenantForm";
-import TenantBranding from "@/pages/SaaS/TenantBranding";
-import TenantAdminSetup from "@/pages/SaaS/TenantAdminSetup";
+import ProyectoBranding from "@/pages/SaaS/TenantBranding";
+import ProyectoAdminSetup from "@/pages/SaaS/TenantAdminSetup";
 import TenantUsers from "@/pages/SaaS/TenantUsers";
 import SuperAdminSetup from "@/pages/SaaS/SuperAdminSetup";
 import SuperAdminLogin from "@/pages/SaaS/SuperAdminLogin";
@@ -163,13 +163,13 @@ function Router() {
       <Route path="/saas/setup" component={SuperAdminSetup} />
       <Route path="/saas/login" component={SuperAdminLogin} />
       
-      {/* Rutas SaaS para administración de tenants */}
-      <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={TenantsList} {...props} />} />
+      {/* Rutas SaaS para administración de proyectos */}
+      <Route path="/saas/tenants" component={(props: any) => <ProtectedSaaSRoute component={ProyectosList} {...props} />} />
       <Route path="/saas/tenants/new" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
-      <Route path="/saas/tenants/:id" component={(props: any) => <ProtectedSaaSRoute component={TenantConfig} {...props} />} />
+      <Route path="/saas/tenants/:id" component={(props: any) => <ProtectedSaaSRoute component={ProyectoConfig} {...props} />} />
       <Route path="/saas/tenants/:id/edit" component={(props: any) => <ProtectedSaaSRoute component={TenantForm} {...props} />} />
-      <Route path="/saas/tenants/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={TenantBranding} {...props} />} />
-      <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={TenantAdminSetup} {...props} />} />
+      <Route path="/saas/tenants/:id/branding" component={(props: any) => <ProtectedSaaSRoute component={ProyectoBranding} {...props} />} />
+      <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={ProyectoAdminSetup} {...props} />} />
       <Route path="/saas/tenants/:id/users" component={(props: any) => <ProtectedSaaSRoute component={TenantUsers} {...props} />} />
       
       {/* Rutas específicas para cada tenant */}
