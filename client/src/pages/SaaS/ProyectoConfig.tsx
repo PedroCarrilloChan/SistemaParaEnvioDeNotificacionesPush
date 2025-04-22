@@ -160,36 +160,46 @@ export default function ProyectoConfig() {
   const proyectoUrl = tenant ? `/proyecto/${tenant.slug}` : '#';
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto py-6 bg-pattern saas-container">
+      <div className="flex justify-between items-center mb-8">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToProyectosList} className="mr-4">
+          <Button variant="ghost" size="icon" onClick={goToProyectosList} className="mr-4 hover:bg-smartpasses-blue/10 hover:text-smartpasses-blue">
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl saas-section-title">
             Configuración de Proyecto
             {tenant && ` - ${tenant.name}`}
           </h1>
         </div>
         {tenant && (
-          <Badge variant={tenant.active ? "default" : "secondary"} className="text-base py-1 px-3">
+          <Badge 
+            variant={tenant.active ? "default" : "secondary"} 
+            className={tenant.active 
+              ? "text-base py-1 px-3 bg-smartpasses-green text-white font-medium" 
+              : "text-base py-1 px-3 bg-gray-200 text-gray-700"
+            }
+          >
             {tenant.active ? 'Activo' : 'Inactivo'}
           </Badge>
         )}
       </div>
       
       {loading ? (
-        <div className="flex justify-center my-8">
-          <div className="flex flex-col items-center">
-            <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
-            <p className="mt-4 text-gray-600">Cargando datos...</p>
-          </div>
-        </div>
+        <Card className="card-glass saas-card mx-auto max-w-md">
+          <CardContent className="flex flex-col items-center justify-center py-10">
+            <div className="relative w-16 h-16 mb-4">
+              <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+              <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
+            </div>
+            <p className="text-lg text-smartpasses-dark font-medium">Cargando configuración...</p>
+            <p className="text-sm text-muted-foreground mt-2">Obteniendo datos del proyecto</p>
+          </CardContent>
+        </Card>
       ) : tenant ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Información General</CardTitle>
+          <Card className="card-glass saas-card">
+            <CardHeader className="proyecto-card-header">
+              <CardTitle className="text-smartpasses-dark font-bold">Información General</CardTitle>
               <CardDescription>
                 Detalles básicos del proyecto
               </CardDescription>
@@ -197,22 +207,22 @@ export default function ProyectoConfig() {
             <CardContent className="space-y-6">
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground">Nombre</h3>
-                <p className="text-lg font-semibold">{tenant.name}</p>
+                <p className="text-lg font-semibold text-smartpasses-dark">{tenant.name}</p>
               </div>
               
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground">Identificador (slug)</h3>
-                <p className="text-lg font-semibold">{tenant.slug}</p>
+                <p className="text-lg font-semibold text-smartpasses-dark">{tenant.slug}</p>
               </div>
               
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground">ID de API de Notificaciones</h3>
-                <p className="text-lg font-semibold">{tenant.notificationApiId || '-'}</p>
+                <p className="text-lg font-semibold text-smartpasses-dark">{tenant.notificationApiId || '-'}</p>
               </div>
               
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground">Fecha de Creación</h3>
-                <p className="text-lg font-semibold">
+                <p className="text-lg font-semibold text-smartpasses-dark">
                   {new Date(tenant.createdAt).toLocaleDateString()}
                 </p>
               </div>
@@ -220,7 +230,13 @@ export default function ProyectoConfig() {
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground">Estado</h3>
                 <div className="flex items-center mt-1">
-                  <Badge variant={tenant.active ? "default" : "secondary"} className="mr-2">
+                  <Badge 
+                    variant={tenant.active ? "default" : "secondary"} 
+                    className={tenant.active 
+                      ? "mr-2 bg-smartpasses-green text-white" 
+                      : "mr-2 bg-gray-200 text-gray-700"
+                    }
+                  >
                     {tenant.active ? 'Activo' : 'Inactivo'}
                   </Badge>
                   <Button 
@@ -228,6 +244,10 @@ export default function ProyectoConfig() {
                     size="sm" 
                     onClick={toggleProyectoStatus}
                     disabled={statusChanging}
+                    className={tenant.active 
+                      ? "hover:bg-red-100 hover:border-red-500 hover:text-red-500 transition-colors" 
+                      : "hover:bg-smartpasses-green/10 hover:border-smartpasses-green hover:text-smartpasses-green transition-colors"
+                    }
                   >
                     {statusChanging ? (
                       <span className="flex items-center">
@@ -253,7 +273,12 @@ export default function ProyectoConfig() {
                 <div>
                   <h3 className="text-sm font-medium text-muted-foreground">Enlace de Acceso</h3>
                   <div className="flex mt-1">
-                    <Button variant="outline" size="sm" asChild>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      asChild
+                      className="hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
+                    >
                       <a href={proyectoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center">
                         Visitar Proyecto
                         <ExternalLink className="ml-1 h-3 w-3" />
@@ -264,7 +289,11 @@ export default function ProyectoConfig() {
               )}
             </CardContent>
             <CardFooter className="justify-end">
-              <Button variant="outline" onClick={goToEditProyecto} className="w-full">
+              <Button 
+                variant="outline" 
+                onClick={goToEditProyecto} 
+                className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
+              >
                 <Settings className="mr-2 h-4 w-4" />
                 Editar Configuración
               </Button>
@@ -272,9 +301,9 @@ export default function ProyectoConfig() {
           </Card>
           
           <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Administración de Usuarios</CardTitle>
+            <Card className="card-glass saas-card">
+              <CardHeader className="proyecto-card-header">
+                <CardTitle className="text-smartpasses-dark font-bold">Administración de Usuarios</CardTitle>
                 <CardDescription>
                   Gestión de usuarios para este proyecto
                 </CardDescription>
@@ -285,11 +314,22 @@ export default function ProyectoConfig() {
                     <div>
                       <h3 className="text-sm font-medium text-muted-foreground">Estado de Administrador</h3>
                       <div className="flex items-center mt-1">
-                        <Badge variant={adminInfo.hasAdmin ? "default" : "destructive"} className="mr-2">
+                        <Badge 
+                          variant={adminInfo.hasAdmin ? "default" : "destructive"} 
+                          className={adminInfo.hasAdmin 
+                            ? "mr-2 bg-smartpasses-green text-white" 
+                            : "mr-2 bg-red-500 text-white"
+                          }
+                        >
                           {adminInfo.hasAdmin ? 'Configurado' : 'No Configurado'}
                         </Badge>
                         {!adminInfo.hasAdmin && (
-                          <Button variant="outline" size="sm" onClick={goToCreateAdmin}>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={goToCreateAdmin}
+                            className="hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue"
+                          >
                             Crear Admin
                           </Button>
                         )}
@@ -298,11 +338,15 @@ export default function ProyectoConfig() {
                     
                     <div>
                       <h3 className="text-sm font-medium text-muted-foreground">Total de Usuarios</h3>
-                      <p className="text-lg font-semibold">{adminInfo.totalUsers}</p>
+                      <p className="text-lg font-semibold text-smartpasses-dark">{adminInfo.totalUsers}</p>
                     </div>
                   </div>
                 ) : (
                   <div className="text-center py-4 text-muted-foreground">
+                    <div className="relative w-12 h-12 mx-auto mb-3">
+                      <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+                      <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
+                    </div>
                     Cargando información de usuarios...
                   </div>
                 )}
@@ -310,7 +354,7 @@ export default function ProyectoConfig() {
               <CardFooter>
                 <Button 
                   variant="outline" 
-                  className="w-full"
+                  className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
                   onClick={goToProyectoUsers}
                   disabled={!adminInfo?.hasAdmin}
                 >
@@ -320,23 +364,32 @@ export default function ProyectoConfig() {
               </CardFooter>
             </Card>
             
-            <Card>
-              <CardHeader>
-                <CardTitle>Personalización</CardTitle>
+            <Card className="card-glass saas-card">
+              <CardHeader className="proyecto-card-header">
+                <CardTitle className="text-smartpasses-dark font-bold">Personalización</CardTitle>
                 <CardDescription>
                   Configura la apariencia visual del proyecto
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-4">
-                  <p className="mb-4">
+                  <div className="mb-5 flex justify-center">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-smartpasses-blue to-smartpasses-green flex items-center justify-center shadow-lg">
+                      <PaintBucket className="h-6 w-6 text-white" />
+                    </div>
+                  </div>
+                  <p className="mb-4 text-smartpasses-dark">
                     Personaliza los colores, logo y otros elementos visuales
                     para este proyecto.
                   </p>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button variant="outline" className="w-full" onClick={goToProyectoBranding}>
+                <Button 
+                  variant="outline" 
+                  className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors" 
+                  onClick={goToProyectoBranding}
+                >
                   <PaintBucket className="mr-2 h-4 w-4" />
                   Configurar Branding
                 </Button>
@@ -345,12 +398,32 @@ export default function ProyectoConfig() {
           </div>
         </div>
       ) : (
-        <div className="text-center py-8">
-          <p className="text-muted-foreground">No se pudo cargar la información del proyecto</p>
-          <Button variant="outline" onClick={goToProyectosList} className="mt-4">
-            Volver a la lista de proyectos
-          </Button>
-        </div>
+        <Card className="card-glass saas-card mx-auto max-w-md">
+          <CardHeader className="proyecto-card-header">
+            <CardTitle className="text-smartpasses-dark font-bold">Error de carga</CardTitle>
+            <CardDescription>No se pudo cargar la información del proyecto</CardDescription>
+          </CardHeader>
+          <CardContent className="text-center py-8">
+            <div className="mb-6 flex justify-center">
+              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+            <p className="text-muted-foreground">No se pudo cargar la información del proyecto solicitado</p>
+          </CardContent>
+          <CardFooter>
+            <Button 
+              variant="outline" 
+              onClick={goToProyectosList} 
+              className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Volver a la lista de proyectos
+            </Button>
+          </CardFooter>
+        </Card>
       )}
     </div>
   );
