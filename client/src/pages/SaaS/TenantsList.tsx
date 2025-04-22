@@ -14,7 +14,7 @@ import {
   Power
 } from 'lucide-react';
 
-interface Tenant {
+interface Proyecto {
   id: number;
   name: string;
   slug: string;
@@ -27,7 +27,7 @@ export default function TenantsList() {
   const [, setLocation] = useLocation();
   
   const [loading, setLoading] = useState(true);
-  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [tenants, setTenants] = useState<Proyecto[]>([]);
   const [statusChanging, setStatusChanging] = useState<number | null>(null);
 
   // Cargar lista de tenants
@@ -45,14 +45,14 @@ export default function TenantsList() {
           setTenants(data);
         } else {
           const errorData = await response.json();
-          throw new Error(errorData.message || 'Error al cargar la lista de tenants');
+          throw new Error(errorData.message || 'Error al cargar la lista de proyectos');
         }
       } catch (error: any) {
-        console.error('Error cargando tenants:', error);
+        console.error('Error cargando proyectos:', error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: error.message || 'No se pudo cargar la lista de tenants'
+          description: error.message || 'No se pudo cargar la lista de proyectos'
         });
       } finally {
         setLoading(false);
@@ -91,21 +91,21 @@ export default function TenantsList() {
         );
         
         toast({
-          title: activate ? 'Tenant Activado' : 'Tenant Desactivado',
+          title: activate ? 'Proyecto Activado' : 'Proyecto Desactivado',
           description: activate 
-            ? 'El tenant ha sido activado con éxito' 
-            : 'El tenant ha sido desactivado con éxito'
+            ? 'El proyecto ha sido activado con éxito' 
+            : 'El proyecto ha sido desactivado con éxito'
         });
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Error al cambiar el estado del tenant');
+        throw new Error(errorData.message || 'Error al cambiar el estado del proyecto');
       }
     } catch (error: any) {
       console.error('Error al cambiar estado:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: error.message || 'No se pudo cambiar el estado del tenant'
+        description: error.message || 'No se pudo cambiar el estado del proyecto'
       });
     } finally {
       setStatusChanging(null);
@@ -134,10 +134,10 @@ export default function TenantsList() {
       <SaaSHeader />
       <div className="container mx-auto py-6 bg-pattern saas-container">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-smartpasses-dark">Gestión de Tenants</h1>
+          <h1 className="text-3xl font-bold text-smartpasses-dark">Gestión de Proyectos</h1>
           <Button onClick={goToCreateTenant} className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white">
             <Plus className="mr-2 h-4 w-4" />
-            Nuevo Tenant
+            Nuevo Proyecto
           </Button>
         </div>
         
@@ -145,15 +145,15 @@ export default function TenantsList() {
           <div className="flex justify-center my-8">
             <div className="flex flex-col items-center">
               <div className="border-t-4 border-smartpasses-blue rounded-full w-12 h-12 animate-spin"></div>
-              <p className="mt-4 text-smartpasses-dark">Cargando tenants...</p>
+              <p className="mt-4 text-smartpasses-dark">Cargando proyectos...</p>
             </div>
           </div>
         ) : tenants.length === 0 ? (
           <Card className="card-glass saas-card">
             <CardHeader className="tenant-card-header">
-              <CardTitle className="text-smartpasses-dark">No hay tenants disponibles</CardTitle>
+              <CardTitle className="text-smartpasses-dark">No hay proyectos disponibles</CardTitle>
               <CardDescription>
-                No se han encontrado tenants en el sistema.
+                No se han encontrado proyectos en el sistema.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -163,7 +163,7 @@ export default function TenantsList() {
                   className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white"
                 >
                   <Plus className="mr-2 h-4 w-4" />
-                  Crear Primer Tenant
+                  Crear Primer Proyecto
                 </Button>
               </div>
             </CardContent>
