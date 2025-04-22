@@ -153,68 +153,76 @@ export default function TenantForm() {
         const result = await response.json();
         
         toast({
-          title: isEditing ? 'Tenant Actualizado' : 'Tenant Creado',
+          title: isEditing ? 'Proyecto Actualizado' : 'Proyecto Creado',
           description: isEditing 
-            ? 'El tenant ha sido actualizado con éxito' 
-            : 'El tenant ha sido creado con éxito'
+            ? 'El proyecto ha sido actualizado con éxito' 
+            : 'El proyecto ha sido creado con éxito',
+          className: 'bg-smartpasses-green/20 border-smartpasses-green text-smartpasses-dark'
         });
         
-        // Redirigir a la lista de tenants
+        // Redirigir a la lista de proyectos
         setTimeout(() => {
           setLocation('/saas/tenants');
         }, 1500);
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.message || `Error al ${isEditing ? 'actualizar' : 'crear'} el tenant`);
+        throw new Error(errorData.message || `Error al ${isEditing ? 'actualizar' : 'crear'} el proyecto`);
       }
     } catch (error: any) {
-      console.error(`Error ${isEditing ? 'actualizando' : 'creando'} tenant:`, error);
+      console.error(`Error ${isEditing ? 'actualizando' : 'creando'} proyecto:`, error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: error.message || `No se pudo ${isEditing ? 'actualizar' : 'crear'} el tenant`
+        description: error.message || `No se pudo ${isEditing ? 'actualizar' : 'crear'} el proyecto`
       });
     } finally {
       setLoading(false);
     }
   };
 
-  // Función para volver a la lista de tenants
+  // Función para volver a la lista de proyectos
   const goToTenantsList = () => {
     setLocation('/saas/tenants');
   };
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto py-6 bg-pattern saas-container">
+      <div className="flex justify-between items-center mb-8">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToTenantsList} className="mr-4">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={goToTenantsList} 
+            className="mr-4 hover:bg-smartpasses-blue/10 hover:text-smartpasses-blue"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold">
-            {isEditing ? 'Editar Tenant' : 'Crear Nuevo Tenant'}
+          <h1 className="text-3xl saas-section-title">
+            {isEditing ? 'Editar Proyecto' : 'Crear Nuevo Proyecto'}
           </h1>
         </div>
       </div>
       
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {isEditing ? `Configuración del Tenant: ${tenant?.name}` : 'Datos del Nuevo Tenant'}
+      <Card className="card-glass saas-card">
+        <CardHeader className="proyecto-card-header">
+          <CardTitle className="text-smartpasses-dark font-bold">
+            {isEditing ? `Configuración del Proyecto: ${tenant?.name}` : 'Datos del Nuevo Proyecto'}
           </CardTitle>
           <CardDescription>
             {isEditing 
-              ? 'Actualiza la información del tenant seleccionado'
-              : 'Completa el formulario para crear un nuevo tenant en la plataforma'}
+              ? 'Actualiza la información del proyecto seleccionado'
+              : 'Completa el formulario para crear un nuevo proyecto en la plataforma'}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {loading && !form.formState.isSubmitting ? (
-            <div className="flex justify-center my-8">
-              <div className="flex flex-col items-center">
-                <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
-                <p className="mt-4 text-gray-600">Cargando datos...</p>
+            <div className="flex flex-col items-center justify-center py-10">
+              <div className="relative w-16 h-16 mb-4">
+                <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+                <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
               </div>
+              <p className="text-lg text-smartpasses-dark font-medium">Cargando configuración...</p>
+              <p className="text-sm text-muted-foreground mt-2">Obteniendo datos del proyecto</p>
             </div>
           ) : (
             <Form {...form}>
@@ -224,12 +232,17 @@ export default function TenantForm() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nombre del Tenant</FormLabel>
+                      <FormLabel className="text-smartpasses-dark">Nombre del Proyecto</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ej. Mi Empresa" {...field} disabled={loading} />
+                        <Input 
+                          placeholder="Ej. Mi Empresa" 
+                          {...field} 
+                          disabled={loading}
+                          className="border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue" 
+                        />
                       </FormControl>
                       <FormDescription>
-                        Nombre que identifica al tenant en la plataforma
+                        Nombre que identifica al proyecto en la plataforma
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -241,16 +254,17 @@ export default function TenantForm() {
                   name="slug"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Identificador (slug)</FormLabel>
+                      <FormLabel className="text-smartpasses-dark">Identificador (slug)</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="mi-empresa" 
                           {...field} 
-                          disabled={loading || isEditing} 
+                          disabled={loading || isEditing}
+                          className="border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue" 
                         />
                       </FormControl>
                       <FormDescription>
-                        Identificador único para este tenant (solo letras minúsculas, números y guiones)
+                        Identificador único para este proyecto (solo letras minúsculas, números y guiones)
                         {isEditing && ' - Este valor no puede ser modificado'}
                       </FormDescription>
                       <FormMessage />
@@ -263,13 +277,14 @@ export default function TenantForm() {
                   name="notificationApiId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ID de API de Notificaciones (opcional)</FormLabel>
+                      <FormLabel className="text-smartpasses-dark">ID de API de Notificaciones (opcional)</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="api-123456" 
                           {...field} 
                           value={field.value || ''}
-                          disabled={loading} 
+                          disabled={loading}
+                          className="border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue" 
                         />
                       </FormControl>
                       <FormDescription>
@@ -280,15 +295,20 @@ export default function TenantForm() {
                   )}
                 />
                 
-                <div className="border p-4 rounded-md">
-                  <h3 className="text-lg font-medium mb-3">Configuración de SmartPasses</h3>
+                <div className="border border-smartpasses-blue/20 p-5 rounded-md bg-smartpasses-blue/5 backdrop-blur-sm">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-smartpasses-blue/20 flex items-center justify-center mr-3">
+                      <div className="w-5 h-5 rounded-full bg-smartpasses-blue"></div>
+                    </div>
+                    <h3 className="text-lg font-semibold text-smartpasses-blue">Configuración de SmartPasses</h3>
+                  </div>
                   <div className="space-y-4">
                     <FormField
                       control={form.control}
                       name="smartPassesApiKey"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>API Key de SmartPasses</FormLabel>
+                          <FormLabel className="text-smartpasses-dark">API Key de SmartPasses</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
@@ -296,6 +316,7 @@ export default function TenantForm() {
                               value={field.value || ''}
                               disabled={loading} 
                               type="password"
+                              className="border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue bg-white/80" 
                             />
                           </FormControl>
                           <FormDescription>
@@ -311,13 +332,14 @@ export default function TenantForm() {
                       name="smartPassesProgramId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>ID de Programa SmartPasses</FormLabel>
+                          <FormLabel className="text-smartpasses-dark">ID de Programa SmartPasses</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="0000000000000000" 
                               {...field} 
                               value={field.value || ''}
-                              disabled={loading} 
+                              disabled={loading}
+                              className="border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue bg-white/80" 
                             />
                           </FormControl>
                           <FormDescription>
@@ -334,35 +356,40 @@ export default function TenantForm() {
                   control={form.control}
                   name="active"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-smartpasses-blue/20 p-4 bg-white/60 backdrop-blur-sm">
                       <FormControl>
                         <Checkbox
                           checked={field.value}
                           onCheckedChange={field.onChange}
                           disabled={loading}
+                          className="border-smartpasses-blue/40 text-smartpasses-blue data-[state=checked]:bg-smartpasses-blue data-[state=checked]:text-white"
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel>Tenant Activo</FormLabel>
+                        <FormLabel className="text-smartpasses-dark">Proyecto Activo</FormLabel>
                         <FormDescription>
-                          Los tenants inactivos no pueden ser accedidos por los usuarios
+                          Los proyectos inactivos no pueden ser accedidos por los usuarios
                         </FormDescription>
                       </div>
                     </FormItem>
                   )}
                 />
                 
-                <div className="flex justify-end">
+                <div className="flex justify-end pt-4">
                   <Button 
                     type="button" 
                     variant="outline" 
                     onClick={goToTenantsList} 
-                    className="mr-2"
+                    className="mr-3 border-smartpasses-blue/30 text-smartpasses-blue hover:bg-smartpasses-blue/10 hover:text-smartpasses-blue hover:border-smartpasses-blue transition-all"
                     disabled={loading}
                   >
                     Cancelar
                   </Button>
-                  <Button type="submit" disabled={loading}>
+                  <Button 
+                    type="submit" 
+                    disabled={loading}
+                    className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-1"
+                  >
                     {loading ? (
                       <span className="flex items-center">
                         <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-t-transparent"></div>
@@ -371,7 +398,7 @@ export default function TenantForm() {
                     ) : (
                       <span className="flex items-center">
                         <Save className="mr-2 h-4 w-4" />
-                        {isEditing ? 'Actualizar Tenant' : 'Crear Tenant'}
+                        {isEditing ? 'Actualizar Proyecto' : 'Crear Proyecto'}
                       </span>
                     )}
                   </Button>
