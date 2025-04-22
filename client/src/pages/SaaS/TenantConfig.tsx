@@ -40,13 +40,13 @@ export default function ProyectoConfig() {
   const [adminInfo, setAdminInfo] = useState<ProyectoAdminInfo | null>(null);
   const [statusChanging, setStatusChanging] = useState(false);
 
-  // Cargar datos del tenant
+  // Cargar datos del proyecto
   useEffect(() => {
     const loadData = async () => {
       try {
         setLoading(true);
         
-        // Cargar información del tenant
+        // Cargar información del proyecto
         const tenantResponse = await fetch(`/api/saas/tenants/${tenantId}`, {
           credentials: 'include'
         });
@@ -88,7 +88,7 @@ export default function ProyectoConfig() {
   }, [tenantId]);
 
   // Función para activar o desactivar el proyecto
-  const toggleTenantStatus = async () => {
+  const toggleProyectoStatus = async () => {
     if (!tenant) return;
     
     try {
@@ -157,7 +157,7 @@ export default function ProyectoConfig() {
   };
 
   // Generar enlace al proyecto
-  const proyectoUrl = tenant ? `/tenant/${tenant.slug}` : '#';
+  const proyectoUrl = tenant ? `/proyecto/${tenant.slug}` : '#';
 
   return (
     <div className="container mx-auto py-6">
@@ -226,7 +226,7 @@ export default function ProyectoConfig() {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={toggleTenantStatus}
+                    onClick={toggleProyectoStatus}
                     disabled={statusChanging}
                   >
                     {statusChanging ? (
