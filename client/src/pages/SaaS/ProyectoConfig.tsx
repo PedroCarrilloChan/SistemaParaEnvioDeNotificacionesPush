@@ -1,9 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation, useParams } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   ArrowLeft, 
   PaintBucket, 
@@ -11,7 +21,8 @@ import {
   Power, 
   PowerOff, 
   Settings,
-  ExternalLink
+  ExternalLink,
+  Trash2
 } from 'lucide-react';
 
 interface Proyecto {
@@ -39,6 +50,8 @@ export default function ProyectoConfig() {
   const [tenant, setTenant] = useState<Proyecto | null>(null);
   const [adminInfo, setAdminInfo] = useState<ProyectoAdminInfo | null>(null);
   const [statusChanging, setStatusChanging] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Cargar datos del proyecto
   useEffect(() => {
@@ -156,6 +169,49 @@ export default function ProyectoConfig() {
     setLocation(`/saas/tenants/${tenantId}/admin`);
   };
 
+  // Función para eliminar el proyecto
+  const deleteProyecto = async () => {
+    if (!tenant) return;
+    
+    try {
+      setDeleting(true);
+      
+      const response = await fetch(`/api/saas/tenants/${tenantId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        toast({
+          title: 'Proyecto Eliminado',
+          description: 'El proyecto ha sido eliminado permanentemente',
+          className: 'bg-smartpasses-blue/20 border-smartpasses-blue text-smartpasses-dark'
+        });
+        
+        // Redirigir a la lista de proyectos
+        setTimeout(() => {
+          setLocation('/saas/tenants');
+        }, 1500);
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al eliminar el proyecto');
+      }
+    } catch (error: any) {
+      console.error('Error al eliminar proyecto:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'No se pudo eliminar el proyecto'
+      });
+    } finally {
+      setDeleting(false);
+      setDeleteDialogOpen(false);
+    }
+  };
+  
   // Generar enlace al proyecto
   const proyectoUrl = tenant ? `/proyecto/${tenant.slug}` : '#';
 
@@ -395,7 +451,74 @@ export default function ProyectoConfig() {
                 </Button>
               </CardFooter>
             </Card>
+
+            <Card className="card-glass saas-card border-red-200">
+              <CardHeader className="proyecto-card-header">
+                <CardTitle className="text-smartpasses-dark font-bold">Acciones Avanzadas</CardTitle>
+                <CardDescription>
+                  Opciones de administración avanzada
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-sm font-medium text-red-600 mb-2">Zona Peligrosa</h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Las siguientes acciones son irreversibles y pueden causar pérdida de datos.
+                      Asegúrate de entender las consecuencias antes de continuar.
+                    </p>
+                    
+                    <Button 
+                      variant="outline" 
+                      className="w-full bg-white border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-500 transition-colors"
+                      onClick={() => setDeleteDialogOpen(true)}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Eliminar Proyecto
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
+
+          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <AlertDialogContent className="card-glass">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-smartpasses-dark">¿Eliminar proyecto?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Esta acción no se puede deshacer. Se eliminará permanentemente el proyecto 
+                  <span className="font-medium text-red-600"> {tenant.name} </span> 
+                  y todos sus datos asociados, incluyendo usuarios, notificaciones y configuraciones.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel
+                  className="border-gray-300 hover:bg-gray-100 hover:text-gray-800"
+                  disabled={deleting}
+                >
+                  Cancelar
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-red-600 text-white hover:bg-red-700"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    deleteProyecto();
+                  }}
+                  disabled={deleting}
+                >
+                  {deleting ? (
+                    <span className="flex items-center">
+                      <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-t-transparent"></div>
+                      Eliminando...
+                    </span>
+                  ) : (
+                    "Eliminar Proyecto"
+                  )}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       ) : (
         <Card className="card-glass saas-card mx-auto max-w-md">
