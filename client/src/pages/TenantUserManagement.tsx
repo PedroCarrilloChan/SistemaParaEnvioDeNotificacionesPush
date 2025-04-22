@@ -345,7 +345,8 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
                 variant="outline" 
                 className="mr-2"
               >
-                Reiniciar
+                <UserPlus className="mr-2 h-4 w-4" />
+                Nuevo Usuario
               </Button>
               
               <Button 
