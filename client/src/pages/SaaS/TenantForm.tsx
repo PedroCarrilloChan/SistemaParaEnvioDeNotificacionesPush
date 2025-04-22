@@ -30,6 +30,8 @@ const formSchema = z.object({
     message: "El identificador solo puede contener letras minúsculas, números y guiones."
   }),
   notificationApiId: z.string().optional(),
+  smartPassesApiKey: z.string().optional(),
+  smartPassesProgramId: z.string().optional(),
   active: z.boolean().default(true),
 });
 
@@ -42,6 +44,8 @@ interface Tenant {
   active: boolean;
   createdAt: string;
   notificationApiId?: string | null;
+  smartPassesApiKey?: string | null;
+  smartPassesProgramId?: string | null;
 }
 
 export default function TenantForm() {
@@ -59,6 +63,8 @@ export default function TenantForm() {
       name: '',
       slug: '',
       notificationApiId: '',
+      smartPassesApiKey: '',
+      smartPassesProgramId: '',
       active: true
     },
   });
@@ -82,6 +88,8 @@ export default function TenantForm() {
               name: data.name,
               slug: data.slug,
               notificationApiId: data.notificationApiId || '',
+              smartPassesApiKey: data.smartPassesApiKey || '',
+              smartPassesProgramId: data.smartPassesProgramId || '',
               active: data.active
             });
           } else {
@@ -262,6 +270,56 @@ export default function TenantForm() {
                     </FormItem>
                   )}
                 />
+                
+                <div className="border p-4 rounded-md">
+                  <h3 className="text-lg font-medium mb-3">Configuración de SmartPasses</h3>
+                  <div className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="smartPassesApiKey"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>API Key de SmartPasses</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
+                              {...field} 
+                              value={field.value || ''}
+                              disabled={loading} 
+                              type="password"
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Clave API para autenticación con SmartPasses
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="smartPassesProgramId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>ID de Programa SmartPasses</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="0000000000000000" 
+                              {...field} 
+                              value={field.value || ''}
+                              disabled={loading} 
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Identificador único del programa en SmartPasses
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 
                 <FormField
                   control={form.control}
