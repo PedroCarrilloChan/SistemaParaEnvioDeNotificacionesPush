@@ -188,10 +188,10 @@ export default function Login() {
           {isTenantLoading ? (
             <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center shadow-xl animate-pulse"
               style={{
-                background: "rgba(255, 255, 255, 0.15)",
-                backdropFilter: "blur(15px)",
-                border: "1px solid rgba(255, 255, 255, 0.2)",
-                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.4)"
+                background: "rgba(255, 255, 255, 0.08)",
+                backdropFilter: "blur(12px)",
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.15), inset 0 0 30px rgba(255, 255, 255, 0.25)"
               }}>
               <div className="w-16 h-16 rounded-full bg-gray-200/50 flex items-center justify-center">
                 <div className="w-3/4 h-3/4 bg-gray-300/70 rounded-sm animate-pulse"></div>
@@ -200,10 +200,10 @@ export default function Login() {
           ) : (
             <div className="relative rounded-full p-0 mb-6 w-28 h-28 flex items-center justify-center shadow-xl" 
               style={{
-                background: "rgba(255, 255, 255, 0.15)",
-                backdropFilter: "blur(15px)",
-                border: "1px solid rgba(255, 255, 255, 0.2)",
-                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.4)"
+                background: "rgba(255, 255, 255, 0.08)",
+                backdropFilter: "blur(12px)",
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                boxShadow: "0 10px 30px rgba(0, 141, 210, 0.15), inset 0 0 30px rgba(255, 255, 255, 0.25)"
               }}>
               {tenantInfo && tenantInfo.branding?.logoUrl ? (
                 <div className="flex items-center justify-center w-full h-full overflow-hidden">
@@ -218,11 +218,11 @@ export default function Login() {
                       src={tenantInfo.branding.logoUrl} 
                       alt={`Logo de ${tenantInfo.name}`}
                       style={{ 
-                        filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.05))",
-                        transform: "scale(1.8)",
+                        filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
+                        transform: "scale(1.2)",
                         objectFit: "contain",
-                        maxWidth: "100%",
-                        maxHeight: "100%",
+                        maxWidth: "80%",
+                        maxHeight: "80%",
                         background: "transparent"
                       }}
                     />
