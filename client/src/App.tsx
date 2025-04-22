@@ -132,11 +132,14 @@ function ProyectoRoute({ component: Component, ...rest }: any) {
           const tenantData = await tenantResponse.json();
           console.log("Datos del proyecto obtenidos:", tenantData);
           
-          if (tenantData && tenantData.id) {
-            console.log(`ID del proyecto ${tenantSlug} obtenido:`, tenantData.id);
+          if (tenantData?.success && tenantData?.tenant) {
+            console.log(`ID del proyecto ${tenantSlug} obtenido:`, tenantData.tenant.id);
+            setTenantId(Number(tenantData.tenant.id));
+          } else if (tenantData && tenantData.id) {
+            console.log(`ID del proyecto ${tenantSlug} obtenido (formato anterior):`, tenantData.id);
             setTenantId(Number(tenantData.id));
           } else {
-            console.error("No se pudo obtener el ID del proyecto");
+            console.error("No se pudo obtener el ID del proyecto", tenantData);
           }
         } catch (err) {
           console.error("Error al procesar datos del proyecto:", err);

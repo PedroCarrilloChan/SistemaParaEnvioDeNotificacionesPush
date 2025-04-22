@@ -147,13 +147,37 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
   const numericTenantId = tenantId ? Number(tenantId) : undefined;
   
   // Comprobar y mostrar el tenantId para depuración
+  // Validación mejorada de tenantId
   useEffect(() => {
-    if (numericTenantId) {
-      console.log('TenantId numérico detectado:', numericTenantId, typeof numericTenantId);
+    // Mostrar información sobre el tenant al iniciar o cuando cambie el tenantId
+    if (tenantId) {
+      const numericId = Number(tenantId);
+      console.log('COMPONENTE USUARIO - TenantId recibido:', tenantId, typeof tenantId);
+      console.log('COMPONENTE USUARIO - TenantId como número:', numericId, typeof numericId);
+      console.log('COMPONENTE USUARIO - TenantSlug asociado:', tenantSlug);
+      
+      // Si hay un problema con el ID, mostrar una alerta
+      if (isNaN(numericId) || numericId <= 0) {
+        console.error('ID del proyecto inválido. Esto causará problemas al crear usuarios');
+        toast({
+          title: 'Error de configuración',
+          description: 'El ID del proyecto no es válido. Contacte al soporte técnico.',
+          variant: 'destructive',
+        });
+      }
     } else {
-      console.log('No se detectó tenantId');
+      console.warn('COMPONENTE USUARIO - No se recibió tenantId como prop. Esto causará errores en la creación de usuarios');
+      
+      // Si estamos en contexto de proyecto pero sin ID, mostrar advertencia
+      if (tenantSlug) {
+        toast({
+          title: 'Error de configuración',
+          description: 'No se pudo determinar el ID del proyecto. Contacte al soporte técnico.',
+          variant: 'destructive',
+        });
+      }
     }
-  }, [numericTenantId]);
+  }, [tenantId, tenantSlug, toast]);
   
   // Form setup
   const form = useForm<FormValues>({
