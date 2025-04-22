@@ -44,6 +44,12 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        // Colores específicos de SmartPasses
+        "smartpasses-blue": "#008DD2",
+        "smartpasses-green": "#00A651",
+        "smartpasses-yellow": "#FFD100",
+        "smartpasses-dark": "#323232",
+        "smartpasses-bg": "#F8F8F8",
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
