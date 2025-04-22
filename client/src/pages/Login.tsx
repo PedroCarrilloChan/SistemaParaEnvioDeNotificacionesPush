@@ -37,7 +37,15 @@ export default function Login() {
   const { toast } = useToast();
   const params = useParams<{ tenantSlug?: string }>();
   const tenantSlug = params.tenantSlug;
-  const [tenantInfo, setTenantInfo] = useState<{name: string, slug: string} | null>(null);
+  const [tenantInfo, setTenantInfo] = useState<{
+    name: string, 
+    slug: string, 
+    branding?: {
+      logoUrl: string;
+      primaryColor: string;
+      companyName?: string;
+    }
+  } | null>(null);
   const [isTenantLoading, setIsTenantLoading] = useState(!!tenantSlug);
 
   const form = useForm<FormValues>({
@@ -60,6 +68,7 @@ export default function Login() {
               setTenantInfo({
                 name: data.tenant.name,
                 slug: data.tenant.slug,
+                branding: data.tenant.branding
               });
             } else {
               toast({
@@ -175,21 +184,18 @@ export default function Login() {
       </div>
 
       <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
-        {tenantSlug && (
-          <div className="mb-4">
-            <Link href="/" className="inline-flex items-center text-smartpasses-blue hover:underline">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Volver a la plataforma principal
-            </Link>
-          </div>
-        )}
-        
         <div className="flex flex-col items-center mb-8">
           {isTenantLoading ? (
             <div className="bg-gray-200 animate-pulse rounded-full p-4 mb-4 h-[76px] w-[76px]"></div>
           ) : (
             <div className="bg-smartpasses-blue/20 rounded-full p-4 mb-4">
-              {tenantInfo ? (
+              {tenantInfo && tenantInfo.branding?.logoUrl ? (
+                <img 
+                  src={tenantInfo.branding.logoUrl} 
+                  alt={`Logo de ${tenantInfo.name}`}
+                  className="h-10 w-10 object-contain" 
+                />
+              ) : tenantInfo ? (
                 <Building className="h-10 w-10 text-smartpasses-blue" />
               ) : (
                 <BellRing className="h-10 w-10 text-smartpasses-blue" />
@@ -251,7 +257,12 @@ export default function Login() {
               
               <Button 
                 type="submit" 
-                className="w-full bg-smartpasses-blue hover:bg-smartpasses-blue/90 text-white"
+                className="w-full text-white"
+                style={
+                  tenantInfo && tenantInfo.branding?.primaryColor 
+                    ? { backgroundColor: tenantInfo.branding.primaryColor } 
+                    : { backgroundColor: "#008DD2" }
+                }
                 disabled={isLoading || isTenantLoading}
               >
                 {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
