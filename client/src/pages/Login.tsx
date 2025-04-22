@@ -206,18 +206,27 @@ export default function Login() {
                 boxShadow: "0 10px 30px rgba(0, 141, 210, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.4)"
               }}>
               {tenantInfo && tenantInfo.branding?.logoUrl ? (
-                <div className="flex items-center justify-center w-full h-full">
-                  <img 
-                    src={tenantInfo.branding.logoUrl} 
-                    alt={`Logo de ${tenantInfo.name}`}
-                    style={{ 
-                      filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
-                      maxWidth: "70%",
-                      maxHeight: "70%",
-                      objectFit: "contain",
-                      background: "transparent"
+                <div className="flex items-center justify-center w-full h-full overflow-hidden">
+                  <div 
+                    className="w-full h-full flex items-center justify-center"
+                    style={{
+                      background: "rgba(255, 255, 255, 0)", 
+                      padding: "0"
                     }}
-                  />
+                  >
+                    <img 
+                      src={tenantInfo.branding.logoUrl} 
+                      alt={`Logo de ${tenantInfo.name}`}
+                      style={{ 
+                        filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.05))",
+                        transform: "scale(1.8)",
+                        objectFit: "contain",
+                        maxWidth: "100%",
+                        maxHeight: "100%",
+                        background: "transparent"
+                      }}
+                    />
+                  </div>
                 </div>
               ) : tenantInfo ? (
                 <Building className="h-12 w-12 text-smartpasses-blue" />
