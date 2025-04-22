@@ -143,6 +143,18 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     refetchOnWindowFocus: false
   });
 
+  // Asegurar que el tenantId siempre es un número si existe
+  const numericTenantId = tenantId ? Number(tenantId) : undefined;
+  
+  // Comprobar y mostrar el tenantId para depuración
+  useEffect(() => {
+    if (numericTenantId) {
+      console.log('TenantId numérico detectado:', numericTenantId, typeof numericTenantId);
+    } else {
+      console.log('No se detectó tenantId');
+    }
+  }, [numericTenantId]);
+  
   // Form setup
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -151,7 +163,7 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
       name: '',
       password: '',
       role: 'user',
-      tenantId: tenantId || undefined,
+      tenantId: numericTenantId,
     },
   });
 
@@ -160,18 +172,24 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     // Asegurarnos de que se incluye el tenantId en el caso de proyectos
     const dataToSend = { ...data };
     
-    if (tenantId) {
-      // Agregamos explícitamente el tenantId a los datos
-      dataToSend.tenantId = tenantId;
+    // Convertir tenantId a número si existe
+    const numericTenantId = tenantId ? Number(tenantId) : null;
+    
+    if (numericTenantId) {
+      // Agregamos explícitamente el tenantId a los datos como número
+      dataToSend.tenantId = numericTenantId;
       
       console.log('Enviando datos de usuario con tenantId:', dataToSend);
+      console.log('URL de destino:', `/api/tenants/${numericTenantId}/users`);
       
+      // Enviar a la endpoint de tenants
       return await apiRequest(
         'POST',
-        `/api/tenants/${tenantId}/users`,
+        `/api/tenants/${numericTenantId}/users`,
         dataToSend
       );
     } else {
+      console.log('Enviando datos de usuario SIN tenantId:', dataToSend);
       // Registro regular (sin tenant)
       return await apiRequest(
         'POST',
