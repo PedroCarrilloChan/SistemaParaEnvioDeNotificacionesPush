@@ -106,25 +106,25 @@ export default function Login() {
   }, [setLocation]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-gradient-to-b from-indigo-50 via-white to-white">
-      <div className="w-full fixed top-0 left-0 py-3 px-6 bg-white/80 backdrop-blur-md border-b flex items-center justify-between z-10">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 bg-pattern">
+      <div className="w-full fixed top-0 left-0 py-3 px-6 saas-header flex items-center justify-between z-10">
         <div className="flex items-center">
-          <div className="bg-primary/10 rounded-full p-2 flex items-center justify-center">
-            <BellRing className="h-6 w-6 text-primary" />
+          <div className="bg-white/20 rounded-full p-2 flex items-center justify-center">
+            <BellRing className="h-6 w-6 text-white" />
           </div>
-          <span className="ml-3 font-semibold text-xl">NotifyMe SaaS</span>
+          <span className="ml-3 font-bold text-xl text-white">Smart Passes</span>
         </div>
-        <div className="text-sm text-muted-foreground">
+        <div className="text-sm text-white">
           Plataforma de Notificaciones
         </div>
       </div>
 
       <div className="max-w-md w-full rounded-lg p-6 md:p-8 mx-auto">
         <div className="flex flex-col items-center mb-8">
-          <div className="bg-primary/10 rounded-full p-4 mb-4">
-            <BellRing className="h-10 w-10 text-primary" />
+          <div className="bg-smartpasses-blue/20 rounded-full p-4 mb-4">
+            <BellRing className="h-10 w-10 text-smartpasses-blue" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center">
+          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-center text-smartpasses-dark">
             Iniciar Sesión
           </h1>
           <p className="text-muted-foreground text-center">
@@ -132,7 +132,7 @@ export default function Login() {
           </p>
         </div>
         
-        <Card className="p-6 shadow-md border">
+        <Card className="p-6 shadow-md border card-glass saas-card">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
@@ -146,6 +146,7 @@ export default function Login() {
                         placeholder="usuario" 
                         {...field} 
                         disabled={isLoading}
+                        className="border-smartpasses-blue/20 focus:border-smartpasses-blue"
                       />
                     </FormControl>
                     <FormMessage />
@@ -165,6 +166,7 @@ export default function Login() {
                         placeholder="••••••" 
                         {...field} 
                         disabled={isLoading}
+                        className="border-smartpasses-blue/20 focus:border-smartpasses-blue"
                       />
                     </FormControl>
                     <FormMessage />
@@ -174,7 +176,7 @@ export default function Login() {
               
               <Button 
                 type="submit" 
-                className="w-full"
+                className="w-full bg-smartpasses-blue hover:bg-smartpasses-blue/90 text-white"
                 disabled={isLoading}
               >
                 {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
@@ -186,7 +188,7 @@ export default function Login() {
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
             ¿Necesitas configurar tu tenant? {" "}
-            <Link href="/saas/setup" className="text-primary hover:underline font-medium">
+            <Link href="/saas/setup" className="text-smartpasses-blue hover:underline font-medium">
               Ir a configuración
             </Link>
           </p>
@@ -194,8 +196,8 @@ export default function Login() {
       </div>
 
       <div className="mt-8 text-sm text-muted-foreground flex items-center">
-        <Lock className="h-4 w-4 mr-2" />
-        <span>© {new Date().getFullYear()} NotifyMe SaaS Platform</span>
+        <Lock className="h-4 w-4 mr-2 text-smartpasses-blue" />
+        <span>© {new Date().getFullYear()} Smart Passes Platform</span>
       </div>
     </div>
   );
