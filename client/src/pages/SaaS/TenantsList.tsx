@@ -129,10 +129,10 @@ export default function TenantsList() {
   };
 
   return (
-    <div className="container mx-auto py-6">
+    <div className="container mx-auto py-6 bg-pattern">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Gestión de Tenants</h1>
-        <Button onClick={goToCreateTenant}>
+        <h1 className="text-3xl font-bold text-smartpasses-dark">Gestión de Tenants</h1>
+        <Button onClick={goToCreateTenant} className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white">
           <Plus className="mr-2 h-4 w-4" />
           Nuevo Tenant
         </Button>
@@ -141,21 +141,24 @@ export default function TenantsList() {
       {loading ? (
         <div className="flex justify-center my-8">
           <div className="flex flex-col items-center">
-            <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
-            <p className="mt-4 text-gray-600">Cargando tenants...</p>
+            <div className="border-t-4 border-smartpasses-blue rounded-full w-12 h-12 animate-spin"></div>
+            <p className="mt-4 text-smartpasses-dark">Cargando tenants...</p>
           </div>
         </div>
       ) : tenants.length === 0 ? (
-        <Card>
+        <Card className="card-glass">
           <CardHeader>
-            <CardTitle>No hay tenants disponibles</CardTitle>
+            <CardTitle className="text-smartpasses-dark">No hay tenants disponibles</CardTitle>
             <CardDescription>
               No se han encontrado tenants en el sistema.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex justify-center py-8">
-              <Button onClick={goToCreateTenant}>
+              <Button 
+                onClick={goToCreateTenant} 
+                className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white"
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 Crear Primer Tenant
               </Button>
@@ -165,16 +168,19 @@ export default function TenantsList() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {tenants.map(tenant => (
-            <Card key={tenant.id} className="overflow-hidden">
-              <CardHeader className="border-b bg-muted/50">
+            <Card key={tenant.id} className="overflow-hidden card-glass">
+              <CardHeader className={`border-b ${tenant.active ? 'bg-smartpasses-blue/10' : 'bg-gray-100'}`}>
                 <div className="flex justify-between items-start">
                   <div>
-                    <CardTitle className="truncate">{tenant.name}</CardTitle>
+                    <CardTitle className="truncate text-smartpasses-dark">{tenant.name}</CardTitle>
                     <CardDescription className="truncate">
                       {tenant.slug}
                     </CardDescription>
                   </div>
-                  <Badge variant={tenant.active ? "default" : "secondary"}>
+                  <Badge 
+                    variant={tenant.active ? "default" : "secondary"}
+                    className={tenant.active ? 'bg-smartpasses-green text-white' : 'bg-gray-200 text-gray-700'}
+                  >
                     {tenant.active ? 'Activo' : 'Inactivo'}
                   </Badge>
                 </div>
@@ -191,7 +197,7 @@ export default function TenantsList() {
                     variant="outline" 
                     size="sm"
                     onClick={() => goToTenantConfig(tenant.id)}
-                    className="w-full"
+                    className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
                   >
                     <Settings className="mr-1 h-3 w-3" />
                     Configuración
@@ -201,7 +207,7 @@ export default function TenantsList() {
                     variant="outline" 
                     size="sm"
                     onClick={() => goToTenantBranding(tenant.id)}
-                    className="w-full"
+                    className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
                   >
                     <PaintBucket className="mr-1 h-3 w-3" />
                     Branding
@@ -211,7 +217,7 @@ export default function TenantsList() {
                     variant="outline" 
                     size="sm"
                     onClick={() => goToTenantAdminSetup(tenant.id)}
-                    className="w-full"
+                    className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
                   >
                     <Users className="mr-1 h-3 w-3" />
                     Admin
@@ -222,7 +228,9 @@ export default function TenantsList() {
                     size="sm"
                     onClick={() => toggleTenantStatus(tenant.id, tenant.active)}
                     disabled={statusChanging === tenant.id}
-                    className="w-full"
+                    className={`w-full ${tenant.active 
+                      ? 'hover:border-red-500 hover:text-red-500' 
+                      : 'hover:border-smartpasses-green hover:text-smartpasses-green'}`}
                   >
                     {statusChanging === tenant.id ? (
                       <span className="flex items-center">
