@@ -106,8 +106,8 @@ function ProtectedSaaSRoute({ component: Component, ...rest }: any) {
   return null;
 }
 
-// Componente para manejar rutas específicas de tenant
-function TenantRoute({ component: Component, ...rest }: any) {
+// Componente para manejar rutas específicas de proyecto
+function ProyectoRoute({ component: Component, ...rest }: any) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [, setLocation] = useLocation();
   const params = useParams<{ tenantSlug: string }>();
@@ -116,7 +116,7 @@ function TenantRoute({ component: Component, ...rest }: any) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // Verificar si el tenant existe y está activo
+        // Verificar si el proyecto existe y está activo
         const tenantResponse = await fetch(`/api/tenants/${tenantSlug}/status`);
         
         if (!tenantResponse.ok) {
@@ -172,10 +172,15 @@ function Router() {
       <Route path="/saas/tenants/:id/admin" component={(props: any) => <ProtectedSaaSRoute component={ProyectoAdminSetup} {...props} />} />
       <Route path="/saas/tenants/:id/users" component={(props: any) => <ProtectedSaaSRoute component={TenantUsers} {...props} />} />
       
-      {/* Rutas específicas para cada tenant */}
-      <Route path="/tenant/:tenantSlug" component={(props: any) => <TenantRoute component={Home} {...props} />} />
-      <Route path="/tenant/:tenantSlug/historial" component={(props: any) => <TenantRoute component={History} {...props} />} />
-      <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <TenantRoute component={TenantUserManagement} {...props} />} />
+      {/* Rutas específicas para cada proyecto */}
+      <Route path="/proyecto/:tenantSlug" component={(props: any) => <ProyectoRoute component={Home} {...props} />} />
+      <Route path="/proyecto/:tenantSlug/historial" component={(props: any) => <ProyectoRoute component={History} {...props} />} />
+      <Route path="/proyecto/:tenantSlug/usuarios" component={(props: any) => <ProyectoRoute component={TenantUserManagement} {...props} />} />
+      
+      {/* Mantener rutas antiguas para compatibilidad */}
+      <Route path="/tenant/:tenantSlug" component={(props: any) => <ProyectoRoute component={Home} {...props} />} />
+      <Route path="/tenant/:tenantSlug/historial" component={(props: any) => <ProyectoRoute component={History} {...props} />} />
+      <Route path="/tenant/:tenantSlug/usuarios" component={(props: any) => <ProyectoRoute component={TenantUserManagement} {...props} />} />
       
       {/* Rutas de la aplicación original (se mantienen para compatibilidad) */}
       <Route path="/" component={(props: any) => <ProtectedRoute component={Home} {...props} />} />
