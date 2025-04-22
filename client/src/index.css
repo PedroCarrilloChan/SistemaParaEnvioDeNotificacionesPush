@@ -3,12 +3,38 @@
 @tailwind utilities;
 
 :root {
+  --background: rgba(255, 255, 255, 0.8);
+  --foreground: #1A1E33;
+  --card: rgba(255, 255, 255, 0.95);
+  --card-foreground: #1A1E33;
+  --popover: #ffffff;
+  --popover-foreground: #1A1E33;
   --primary: #008DD2;
+  --primary-foreground: #ffffff;
+  --secondary: #F8F8F8;
+  --secondary-foreground: #1A1E33;
+  --accent: #00A651;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --muted: #f5f5f5;
+  --muted-foreground: #6c7281;
+  --border: rgba(26, 30, 51, 0.1);
+  --input: rgba(26, 30, 51, 0.1);
+  --ring: #008DD2;
+  
+  --radius: 0.5rem;
+  
+  /* SmartPasses colors */
   --smartpasses-blue: #008DD2;
   --smartpasses-green: #00A651;
   --smartpasses-yellow: #FFD100;
   --smartpasses-dark: #323232;
   --smartpasses-light: #F8F8F8;
+  
+  /* Original brand colors */
+  --brand: #1A1E33;
+  --accent-alt: #E33E4D;
 }
 
 @layer base {
