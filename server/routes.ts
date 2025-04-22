@@ -401,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // API endpoint para crear un usuario en un tenant específico
+  // API endpoint para crear un usuario en un tenant específico - IMPLEMENTACIÓN ROBUSTA
   app.post("/api/tenants/:id/users", async (req, res) => {
     try {
       // Extraer y validar el ID del tenant desde los parámetros de la URL
@@ -414,19 +414,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      console.log("URL del endpoint:", req.originalUrl);
+      console.log("Params de la URL:", req.params);
       console.log("Datos recibidos para crear usuario:", { 
         ...req.body, 
         password: req.body.password ? '[REDACTED]' : undefined 
       });
       
+      // Extraer datos del cuerpo de la petición
       const { username, name, password, role } = req.body;
       
       // Validar datos de entrada
       if (!username || !name || !password || !role) {
-        console.error("Faltan datos requeridos:", { username, name, password: !!password, role });
+        console.error("Faltan datos requeridos:", { 
+          username: !!username, 
+          name: !!name, 
+          password: !!password, 
+          role: !!role 
+        });
         return res.status(400).json({
           success: false,
-          message: "Faltan datos requeridos"
+          message: "Faltan datos requeridos para crear el usuario"
+        });
+      }
+      
+      // Verificar si el tenant existe
+      const tenant = await storage.getTenant(tenantId);
+      if (!tenant) {
+        console.error("Tenant no encontrado:", tenantId);
+        return res.status(404).json({
+          success: false,
+          message: `No se encontró el proyecto con ID ${tenantId}`
         });
       }
       
@@ -435,9 +453,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (existingUser) {
         return res.status(409).json({
           success: false,
-          message: "Ya existe un usuario con ese nombre de usuario en este tenant"
+          message: "Ya existe un usuario con ese nombre de usuario en este proyecto"
         });
       }
+      
+      console.log(`Creando usuario ${username} en proyecto ${tenantId} (${tenant.name})`);
       
       // Crear el usuario con el tenantId de la URL (ignoramos el del body si existe)
       const user = await registerUser({

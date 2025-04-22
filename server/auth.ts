@@ -87,45 +87,55 @@ export function isAdmin(req: Request, res: Response, next: NextFunction) {
   res.status(403).json({ message: 'Acceso prohibido' });
 }
 
-// Función para registrar un nuevo usuario
+// Función para registrar un nuevo usuario - SOLUCIÓN ROBUSTA
 export async function registerUser(userData: Omit<InsertUser, 'password'> & { password: string }): Promise<User> {
   try {
-    // Si estamos en un tenant, verificar que tenantId sea un número válido
+    // Copia limpia de los datos para trabajar
+    const processedUserData = { ...userData };
+    
+    // Si estamos en un tenant, validar el ID
     if ('tenantId' in userData) {
-      if (typeof userData.tenantId !== 'number' || isNaN(userData.tenantId) || userData.tenantId <= 0) {
-        console.error("tenantId inválido:", userData.tenantId, typeof userData.tenantId);
+      // Convertir a número si no lo es ya (por si viene como string)
+      if (typeof userData.tenantId === 'string') {
+        processedUserData.tenantId = parseInt(userData.tenantId, 10);
+        console.log(`Convertido tenantId de string a número: ${userData.tenantId} -> ${processedUserData.tenantId}`);
+      }
+      
+      // Verificar que sea un número válido
+      if (typeof processedUserData.tenantId !== 'number' || isNaN(processedUserData.tenantId) || processedUserData.tenantId <= 0) {
+        console.error("tenantId inválido después de procesamiento:", processedUserData.tenantId, typeof processedUserData.tenantId);
         throw new Error('El ID del proyecto es requerido y debe ser un número válido');
       }
       
       // Verificar que el tenant existe
-      const tenant = await storage.getTenant(userData.tenantId);
+      const tenant = await storage.getTenant(processedUserData.tenantId);
       if (!tenant) {
-        console.error("Tenant no encontrado:", userData.tenantId);
-        throw new Error(`No se encontró el proyecto con ID ${userData.tenantId}`);
+        console.error("Tenant no encontrado:", processedUserData.tenantId);
+        throw new Error(`No se encontró el proyecto con ID ${processedUserData.tenantId}`);
       }
       
-      console.log(`Validado tenantId ${userData.tenantId} para usuario ${userData.username}`);
+      console.log(`Validado tenantId ${processedUserData.tenantId} para usuario ${processedUserData.username}`);
     }
     
-    // Validar los datos con el esquema
-    const result = insertUserSchema.safeParse(userData);
+    // Ahora que tenemos datos limpios, validar con el esquema
+    const result = insertUserSchema.safeParse(processedUserData);
     
     if (!result.success) {
       console.error("Error en validación de esquema:", result.error.message);
       throw new Error(`Datos de usuario inválidos: ${result.error.message}`);
     }
     
-    // Comprobar si el usuario ya existe, dependiendo de si es para un tenant o no
+    // Comprobar si el usuario ya existe
     let existingUser;
-    if (userData.tenantId) {
+    if (processedUserData.tenantId) {
       // Buscar por tenant y username
-      existingUser = await storage.getUserByTenantIdAndUsername(userData.tenantId, userData.username);
+      existingUser = await storage.getUserByTenantIdAndUsername(processedUserData.tenantId, processedUserData.username);
       if (existingUser) {
         throw new Error('El nombre de usuario ya está en uso en este proyecto');
       }
     } else {
       // Buscar por username global (compatibilidad con sistema legacy)
-      existingUser = await storage.getUserByUsername(userData.username);
+      existingUser = await storage.getUserByUsername(processedUserData.username);
       if (existingUser) {
         throw new Error('El nombre de usuario ya está en uso');
       }
@@ -133,13 +143,13 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
     
     // Encriptar la contraseña
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(userData.password, salt);
+    const hashedPassword = await bcrypt.hash(processedUserData.password, salt);
     
-    console.log(`Creando usuario ${userData.username} ${userData.tenantId ? `para el proyecto ${userData.tenantId}` : 'global'}`);
+    console.log(`Creando usuario ${processedUserData.username} ${processedUserData.tenantId ? `para el proyecto ${processedUserData.tenantId}` : 'global'}`);
     
-    // Crear un nuevo usuario con la contraseña encriptada
+    // Crear un nuevo usuario con la contraseña encriptada y datos validados
     const newUser = await storage.createUser({
-      ...userData,
+      ...processedUserData,
       password: hashedPassword
     });
     

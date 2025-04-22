@@ -167,34 +167,36 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     },
   });
 
-  // Función para crear usuario
+  // Función para crear usuario (simplificada para garantizar el uso de la ruta correcta)
   const createUser = async (data: FormValues) => {
-    // Asegurarnos de que se incluye el tenantId en el caso de proyectos
-    const dataToSend = { ...data };
-    
-    // Convertir tenantId a número si existe
-    const numericTenantId = tenantId ? Number(tenantId) : null;
-    
-    if (numericTenantId) {
-      // Agregamos explícitamente el tenantId a los datos como número
-      dataToSend.tenantId = numericTenantId;
+    // SOLUCIÓN DIRECTA: Si estamos en un proyecto, usamos SIEMPRE la ruta específica para ese proyecto
+    if (tenantId) {
+      // Convertir a número explícitamente
+      const numericTenantId = Number(tenantId);
       
-      console.log('Enviando datos de usuario con tenantId:', dataToSend);
-      console.log('URL de destino:', `/api/tenants/${numericTenantId}/users`);
+      // Crear una copia limpia de los datos para enviar
+      const dataToSend = {
+        username: data.username,
+        name: data.name,
+        password: data.password,
+        role: data.role,
+        // El tenantId lo extraerá el servidor directamente de la URL
+      };
       
-      // Enviar a la endpoint de tenants
+      console.log('INTENTANDO RUTA CORRECTA con tenantId en URL:', numericTenantId);
+      
+      // Usamos la ruta de proyecto específica, NO enviamos tenantId en el body
       return await apiRequest(
         'POST',
         `/api/tenants/${numericTenantId}/users`,
         dataToSend
       );
     } else {
-      console.log('Enviando datos de usuario SIN tenantId:', dataToSend);
-      // Registro regular (sin tenant)
+      // Caso para administradores globales (poco común)
       return await apiRequest(
         'POST',
         '/api/auth/register',
-        dataToSend
+        data
       );
     }
   };
@@ -346,19 +348,15 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     deleteUserMutation.mutate(selectedUser.id);
   };
 
+  // Simplificado para maximizar compatibilidad
   const onSubmit = (data: FormValues) => {
     setLoading(true);
     
-    // Aseguramos que tenantId es un número válido antes de enviarlo
-    const dataToSubmit = { ...data };
+    // Usamos directamente los datos del formulario sin modificaciones
+    // La lógica de tenantId está ahora en la función createUser
+    console.log('Enviando datos directamente a createUser');
+    createUserMutation.mutate(data);
     
-    // Si tenemos tenantId en el componente, asignar explícitamente
-    if (tenantId) {
-      dataToSubmit.tenantId = Number(tenantId);
-      console.log('Enviando formulario con tenantId:', dataToSubmit);
-    }
-    
-    createUserMutation.mutate(dataToSubmit);
     setLoading(false);
   };
 
