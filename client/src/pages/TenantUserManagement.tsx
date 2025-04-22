@@ -63,6 +63,8 @@ const formSchema = z.object({
   role: z.enum(['admin', 'user'], {
     required_error: 'Por favor selecciona un rol',
   }),
+  // Campo oculto para el tenantId que se agregará programáticamente
+  tenantId: z.number().optional(),
 });
 
 // Esquema de validación para editar usuarios (password opcional)
@@ -149,16 +151,34 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
       name: '',
       password: '',
       role: 'user',
+      tenantId: tenantId || undefined,
     },
   });
 
   // Función para crear usuario
   const createUser = async (data: FormValues) => {
-    return await apiRequest(
-      'POST',
-      tenantId ? `/api/tenants/${tenantId}/users` : '/api/auth/register',
-      data
-    );
+    // Asegurarnos de que se incluye el tenantId en el caso de proyectos
+    const dataToSend = { ...data };
+    
+    if (tenantId) {
+      // Agregamos explícitamente el tenantId a los datos
+      dataToSend.tenantId = tenantId;
+      
+      console.log('Enviando datos de usuario con tenantId:', dataToSend);
+      
+      return await apiRequest(
+        'POST',
+        `/api/tenants/${tenantId}/users`,
+        dataToSend
+      );
+    } else {
+      // Registro regular (sin tenant)
+      return await apiRequest(
+        'POST',
+        '/api/auth/register',
+        dataToSend
+      );
+    }
   };
   
   // Función para editar usuario

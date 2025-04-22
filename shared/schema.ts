@@ -132,6 +132,11 @@ export const insertUserSchema = createInsertSchema(users)
     role: true,
   })
   .extend({
+    // Asegurarnos que tenantId es un número requerido
+    tenantId: z.number({
+      required_error: "El ID del proyecto es requerido",
+      invalid_type_error: "El ID del proyecto debe ser un número",
+    }),
     username: z.string()
       .min(3, "El nombre de usuario debe tener al menos 3 caracteres")
       .max(30, "El nombre de usuario no puede exceder los 30 caracteres")
