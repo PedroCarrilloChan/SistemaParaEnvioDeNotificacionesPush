@@ -404,18 +404,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint para crear un usuario en un tenant específico
   app.post("/api/tenants/:id/users", async (req, res) => {
     try {
+      // Extraer y validar el ID del tenant desde los parámetros de la URL
       const tenantId = parseInt(req.params.id);
       if (isNaN(tenantId)) {
+        console.error("ID de tenant inválido en la URL:", req.params.id);
         return res.status(400).json({
           success: false,
-          message: "ID de tenant inválido"
+          message: "ID de tenant inválido en la URL"
         });
       }
+      
+      console.log("Datos recibidos para crear usuario:", { 
+        ...req.body, 
+        password: req.body.password ? '[REDACTED]' : undefined 
+      });
       
       const { username, name, password, role } = req.body;
       
       // Validar datos de entrada
       if (!username || !name || !password || !role) {
+        console.error("Faltan datos requeridos:", { username, name, password: !!password, role });
         return res.status(400).json({
           success: false,
           message: "Faltan datos requeridos"
@@ -431,12 +439,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Crear el usuario
+      // Crear el usuario con el tenantId de la URL (ignoramos el del body si existe)
       const user = await registerUser({
         username,
         name,
         role,
-        tenantId,
+        tenantId, // Usamos el tenantId de la URL siempre
         password
       });
       

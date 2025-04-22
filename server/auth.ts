@@ -90,10 +90,28 @@ export function isAdmin(req: Request, res: Response, next: NextFunction) {
 // Función para registrar un nuevo usuario
 export async function registerUser(userData: Omit<InsertUser, 'password'> & { password: string }): Promise<User> {
   try {
+    // Si estamos en un tenant, verificar que tenantId sea un número válido
+    if ('tenantId' in userData) {
+      if (typeof userData.tenantId !== 'number' || isNaN(userData.tenantId) || userData.tenantId <= 0) {
+        console.error("tenantId inválido:", userData.tenantId, typeof userData.tenantId);
+        throw new Error('El ID del proyecto es requerido y debe ser un número válido');
+      }
+      
+      // Verificar que el tenant existe
+      const tenant = await storage.getTenant(userData.tenantId);
+      if (!tenant) {
+        console.error("Tenant no encontrado:", userData.tenantId);
+        throw new Error(`No se encontró el proyecto con ID ${userData.tenantId}`);
+      }
+      
+      console.log(`Validado tenantId ${userData.tenantId} para usuario ${userData.username}`);
+    }
+    
     // Validar los datos con el esquema
     const result = insertUserSchema.safeParse(userData);
     
     if (!result.success) {
+      console.error("Error en validación de esquema:", result.error.message);
       throw new Error(`Datos de usuario inválidos: ${result.error.message}`);
     }
     
@@ -103,7 +121,7 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
       // Buscar por tenant y username
       existingUser = await storage.getUserByTenantIdAndUsername(userData.tenantId, userData.username);
       if (existingUser) {
-        throw new Error('El nombre de usuario ya está en uso en este tenant');
+        throw new Error('El nombre de usuario ya está en uso en este proyecto');
       }
     } else {
       // Buscar por username global (compatibilidad con sistema legacy)
@@ -117,6 +135,8 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(userData.password, salt);
     
+    console.log(`Creando usuario ${userData.username} ${userData.tenantId ? `para el proyecto ${userData.tenantId}` : 'global'}`);
+    
     // Crear un nuevo usuario con la contraseña encriptada
     const newUser = await storage.createUser({
       ...userData,
@@ -125,6 +145,7 @@ export async function registerUser(userData: Omit<InsertUser, 'password'> & { pa
     
     return newUser;
   } catch (error) {
+    console.error("Error en registerUser:", error);
     throw error;
   }
 }
@@ -275,6 +296,20 @@ export function configureAuthRoutes(app: any) {
   // Ruta de registro (solo accesible por administradores)
   app.post('/api/auth/register', isAdmin, async (req: Request, res: Response) => {
     try {
+      console.log("Recibido intento de registro con datos:", {
+        ...req.body,
+        password: req.body.password ? '[REDACTED]' : undefined,
+      });
+      
+      // Verificar si se está intentando crear un usuario para un tenant
+      if (req.body.tenantId) {
+        console.warn("Intento de crear usuario con tenantId usando la ruta incorrecta.");
+        return res.status(400).json({
+          success: false,
+          message: "Para crear usuarios en un tenant específico, usa la ruta /api/tenants/:id/users"
+        });
+      }
+      
       const userData = req.body;
       const newUser = await registerUser(userData);
       
@@ -291,6 +326,7 @@ export function configureAuthRoutes(app: any) {
         user: userResponse 
       });
     } catch (error: any) {
+      console.error("Error al registrar usuario:", error);
       res.status(400).json({ 
         success: false, 
         message: error.message || 'Error al registrar usuario' 

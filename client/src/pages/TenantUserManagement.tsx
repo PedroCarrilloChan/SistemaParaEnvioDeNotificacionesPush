@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -348,7 +348,17 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
 
   const onSubmit = (data: FormValues) => {
     setLoading(true);
-    createUserMutation.mutate(data);
+    
+    // Aseguramos que tenantId es un número válido antes de enviarlo
+    const dataToSubmit = { ...data };
+    
+    // Si tenemos tenantId en el componente, asignar explícitamente
+    if (tenantId) {
+      dataToSubmit.tenantId = Number(tenantId);
+      console.log('Enviando formulario con tenantId:', dataToSubmit);
+    }
+    
+    createUserMutation.mutate(dataToSubmit);
     setLoading(false);
   };
 
