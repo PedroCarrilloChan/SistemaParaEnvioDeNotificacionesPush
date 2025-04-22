@@ -214,7 +214,7 @@ export default function ProyectoAdminSetup() {
           <CardHeader>
             <CardTitle>Crear Cuenta de Administrador</CardTitle>
             <CardDescription>
-              {tenant && `Configure el primer usuario administrador para el tenant "${tenant.name}"`}
+              {tenant && `Configure el primer usuario administrador para el proyecto "${tenant.name}"`}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -324,7 +324,7 @@ export default function ProyectoAdminSetup() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    onClick={goToTenantConfig} 
+                    onClick={goToProyectoConfig} 
                     className="mr-2"
                     disabled={loading}
                   >

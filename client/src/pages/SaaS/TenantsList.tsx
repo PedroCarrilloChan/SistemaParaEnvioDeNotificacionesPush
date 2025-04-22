@@ -22,17 +22,17 @@ interface Proyecto {
   createdAt: string;
 }
 
-export default function TenantsList() {
+export default function ProyectosList() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   
   const [loading, setLoading] = useState(true);
-  const [tenants, setTenants] = useState<Proyecto[]>([]);
+  const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [statusChanging, setStatusChanging] = useState<number | null>(null);
 
-  // Cargar lista de tenants
+  // Cargar lista de proyectos
   useEffect(() => {
-    const loadTenants = async () => {
+    const loadProyectos = async () => {
       try {
         setLoading(true);
         
@@ -42,7 +42,7 @@ export default function TenantsList() {
         
         if (response.ok) {
           const data = await response.json();
-          setTenants(data);
+          setProyectos(data);
         } else {
           const errorData = await response.json();
           throw new Error(errorData.message || 'Error al cargar la lista de proyectos');
