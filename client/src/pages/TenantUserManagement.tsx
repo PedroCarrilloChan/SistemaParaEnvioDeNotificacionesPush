@@ -322,10 +322,28 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
     return path;
   };
 
+  // Función para desplazarse hacia el formulario
+  const scrollToForm = () => {
+    // Busca el elemento y hace scroll
+    const formElement = document.querySelector('.user-creation-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col p-4 md:p-6 bg-pattern">
       {/* Header */}
       <HeaderWithAuth tenantSlug={tenantSlug} />
+      
+      {/* Botón flotante para agregar usuario */}
+      <button 
+        onClick={scrollToForm}
+        className="floating-add-button"
+        aria-label="Agregar nuevo usuario"
+      >
+        <UserPlus />
+      </button>
       
       <div className="max-w-5xl w-full mx-auto mt-24">
         <div className="main-container-glass p-6 md:p-8 rounded-lg">
@@ -362,7 +380,7 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Formulario de creación */}
-            <div className="bg-white p-6 rounded-lg shadow-sm">
+            <div className="bg-white p-6 rounded-lg shadow-sm user-creation-form">
               <div className="flex items-center text-lg font-semibold mb-4">
                 <UserPlus className="mr-2 h-5 w-5 text-brand" />
                 Crear Nuevo Usuario
