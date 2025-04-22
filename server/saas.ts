@@ -373,6 +373,43 @@ export function configureSaaSRoutes(app: any) {
       });
     }
   }));
+  
+  // Eliminar tenant
+  app.delete('/api/saas/tenants/:id', saasRouter(async (req: Request, res: Response) => {
+    try {
+      const tenantId = parseInt(req.params.id);
+      
+      // Verificar si existe el tenant
+      const existingTenant = await storage.getTenant(tenantId);
+      if (!existingTenant) {
+        return res.status(404).json({
+          success: false,
+          message: 'Proyecto no encontrado'
+        });
+      }
+      
+      // Eliminar el tenant y sus datos relacionados
+      const success = await storage.deleteTenant(tenantId);
+      
+      if (success) {
+        res.status(200).json({
+          success: true,
+          message: 'Proyecto eliminado correctamente'
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: 'No se pudo eliminar el proyecto'
+        });
+      }
+    } catch (error: any) {
+      console.error('Error al eliminar proyecto:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: error.message || 'Error al eliminar el proyecto' 
+      });
+    }
+  }));
 
   // Obtener branding de un tenant
   app.get('/api/saas/tenants/:id/branding', saasRouter(async (req: Request, res: Response) => {

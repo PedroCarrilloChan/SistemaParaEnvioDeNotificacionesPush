@@ -38,6 +38,7 @@ export interface ISaaSStorage {
   getActiveTenants(): Promise<Tenant[]>;
   deactivateTenant(id: number): Promise<Tenant | undefined>;
   activateTenant(id: number): Promise<Tenant | undefined>;
+  deleteTenant(id: number): Promise<boolean>;
   
   // Métodos para branding
   createTenantBranding(branding: InsertTenantBranding): Promise<TenantBranding>;
@@ -257,6 +258,28 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       .where(eq(tenants.id, id))
       .returning();
     return updatedTenant;
+  }
+  
+  async deleteTenant(id: number): Promise<boolean> {
+    try {
+      // Primero eliminamos las entidades relacionadas
+      // Notificaciones
+      await db.delete(notifications).where(eq(notifications.tenantId, id));
+      
+      // Usuarios
+      await db.delete(users).where(eq(users.tenantId, id));
+      
+      // Branding
+      await db.delete(tenantBranding).where(eq(tenantBranding.tenantId, id));
+      
+      // Finalmente eliminamos el tenant
+      await db.delete(tenants).where(eq(tenants.id, id));
+      
+      return true;
+    } catch (error) {
+      console.error('Error al eliminar tenant:', error);
+      return false;
+    }
   }
   
   // Métodos para branding
