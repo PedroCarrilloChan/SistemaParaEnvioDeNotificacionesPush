@@ -102,7 +102,13 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
           description: "Has cerrado sesión correctamente",
         });
         setUser(null);
-        setLocation("/login");
+        
+        // Redireccionar a la página de login del proyecto específico si estamos en un proyecto
+        if (tenantSlug) {
+          setLocation(`/proyecto/${tenantSlug}/login`);
+        } else {
+          setLocation("/login");
+        }
       } else {
         toast({
           title: "Error",
