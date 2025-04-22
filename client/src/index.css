@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --primary: #008DD2;
   --smartpasses-blue: #008DD2;
   --smartpasses-green: #00A651;
   --smartpasses-yellow: #FFD100;
@@ -30,13 +31,13 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    color: #1A1E33;
+    color: var(--smartpasses-dark);
     font-weight: 600;
   }
 
   label {
     font-weight: 500;
-    color: #1A1E33;
+    color: var(--smartpasses-dark);
   }
 
   input, textarea, select {
@@ -49,9 +50,9 @@
   }
   
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(227, 62, 77, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(227, 62, 77, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(227, 62, 77, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(0, 141, 210, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 141, 210, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 141, 210, 0); }
   }
   
   @keyframes shimmer {
@@ -60,15 +61,15 @@
   }
 }
 
-/* iMexico Real Estate color scheme */
+/* SmartPasses header con efecto glassmorphism */
 .nav-header {
-  background-color: rgba(26, 30, 51, 0.7);
+  background-color: rgba(0, 141, 210, 0.85);
   color: white;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 141, 210, 0.25);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* Efectos para dispositivos táctiles */
@@ -132,14 +133,6 @@
 .btn-primary:hover::after {
   opacity: 1;
   transform: rotate(30deg) translate(0, 150%);
-}
-
-:root {
-  --smartpasses-blue: #008DD2;
-  --smartpasses-green: #00A651;
-  --smartpasses-yellow: #FFD100;
-  --smartpasses-dark: #323232;
-  --smartpasses-light: #F8F8F8;
 }
 
 .bg-brand {

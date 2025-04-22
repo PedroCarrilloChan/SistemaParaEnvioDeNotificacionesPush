@@ -146,7 +146,7 @@ export function HeaderWithAuth({ tenantSlug }: HeaderWithAuthProps) {
 
   return (
     <div className="w-full fixed top-0 left-0 nav-header py-3 px-6 shadow-md flex items-center justify-between z-10" 
-         style={{ backgroundColor: tenant?.branding?.primaryColor || 'var(--primary)' }}>
+         style={{ backgroundColor: tenant?.branding?.primaryColor || 'var(--smartpasses-blue)' }}>
       <div className="flex items-center">
           {tenant?.branding?.logoUrl ? (
             <img 
