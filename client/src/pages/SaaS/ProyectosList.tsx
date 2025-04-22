@@ -172,17 +172,17 @@ export default function ProyectosList() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {proyectos.map(proyecto => (
               <Card key={proyecto.id} className="overflow-hidden card-glass saas-card">
-                <CardHeader className={`border-b tenant-card-header ${proyecto.active ? 'bg-smartpasses-blue/10' : 'bg-gray-100'}`}>
+                <CardHeader className={`border-b proyecto-card-header ${proyecto.active ? 'bg-smartpasses-blue/20' : 'bg-gray-100'}`}>
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="truncate text-smartpasses-dark">{proyecto.name}</CardTitle>
+                      <CardTitle className="truncate text-smartpasses-dark font-bold">{proyecto.name}</CardTitle>
                       <CardDescription className="truncate">
                         {proyecto.slug}
                       </CardDescription>
                     </div>
                     <Badge 
                       variant={proyecto.active ? "default" : "secondary"}
-                      className={proyecto.active ? 'bg-smartpasses-green text-white' : 'bg-gray-200 text-gray-700'}
+                      className={proyecto.active ? 'bg-smartpasses-green text-white font-medium' : 'bg-gray-200 text-gray-700'}
                     >
                       {proyecto.active ? 'Activo' : 'Inactivo'}
                     </Badge>
@@ -200,7 +200,7 @@ export default function ProyectosList() {
                       variant="outline" 
                       size="sm"
                       onClick={() => goToProyectoConfig(proyecto.id)}
-                      className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
+                      className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
                     >
                       <Settings className="mr-1 h-3 w-3" />
                       Configuración
@@ -210,7 +210,7 @@ export default function ProyectosList() {
                       variant="outline" 
                       size="sm"
                       onClick={() => goToProyectoBranding(proyecto.id)}
-                      className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
+                      className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
                     >
                       <PaintBucket className="mr-1 h-3 w-3" />
                       Branding
@@ -220,7 +220,7 @@ export default function ProyectosList() {
                       variant="outline" 
                       size="sm"
                       onClick={() => goToProyectoAdminSetup(proyecto.id)}
-                      className="w-full hover:border-smartpasses-blue hover:text-smartpasses-blue"
+                      className="w-full hover:bg-smartpasses-blue/10 hover:border-smartpasses-blue hover:text-smartpasses-blue transition-colors"
                     >
                       <Users className="mr-1 h-3 w-3" />
                       Admin
@@ -231,9 +231,9 @@ export default function ProyectosList() {
                       size="sm"
                       onClick={() => toggleProyectoStatus(proyecto.id, proyecto.active)}
                       disabled={statusChanging === proyecto.id}
-                      className={`w-full ${proyecto.active 
-                        ? 'hover:border-red-500 hover:text-red-500' 
-                        : 'hover:border-smartpasses-green hover:text-smartpasses-green'}`}
+                      className={`w-full transition-colors ${proyecto.active 
+                        ? 'hover:bg-red-100 hover:border-red-500 hover:text-red-500' 
+                        : 'hover:bg-smartpasses-green/10 hover:border-smartpasses-green hover:text-smartpasses-green'}`}
                     >
                       {statusChanging === proyecto.id ? (
                         <span className="flex items-center">
