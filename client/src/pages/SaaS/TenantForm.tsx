@@ -121,8 +121,17 @@ export default function TenantForm() {
     try {
       setLoading(true);
       
+      // Limpiar campos vacíos
       if (data.notificationApiId === '') {
         data.notificationApiId = undefined;
+      }
+      
+      if (data.smartPassesApiKey === '') {
+        data.smartPassesApiKey = undefined;
+      }
+      
+      if (data.smartPassesProgramId === '') {
+        data.smartPassesProgramId = undefined;
       }
       
       const url = isEditing 
