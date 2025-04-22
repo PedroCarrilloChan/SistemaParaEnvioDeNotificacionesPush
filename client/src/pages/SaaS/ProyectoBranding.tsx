@@ -177,13 +177,18 @@ export default function ProyectoBranding() {
   };
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto py-6 bg-pattern saas-container">
+      <div className="flex justify-between items-center mb-8">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" onClick={goToProyectoConfig} className="mr-4">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={goToProyectoConfig} 
+            className="mr-4 hover:bg-smartpasses-blue/10 hover:text-smartpasses-blue"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl saas-section-title">
             Configuración de Branding
             {tenant && ` - ${tenant.name}`}
           </h1>
@@ -191,20 +196,22 @@ export default function ProyectoBranding() {
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Personalización de Marca</CardTitle>
+        <Card className="card-glass saas-card">
+          <CardHeader className="proyecto-card-header">
+            <CardTitle className="text-smartpasses-dark font-bold">Personalización de Marca</CardTitle>
             <CardDescription>
               Configura los elementos visuales para este proyecto
             </CardDescription>
           </CardHeader>
           <CardContent>
             {loading && !form.formState.isSubmitting ? (
-              <div className="flex justify-center my-8">
-                <div className="flex flex-col items-center">
-                  <div className="border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
-                  <p className="mt-4 text-gray-600">Cargando datos...</p>
+              <div className="flex flex-col items-center justify-center py-10">
+                <div className="relative w-16 h-16 mb-4">
+                  <div className="absolute top-0 left-0 w-full h-full border-4 border-smartpasses-blue/20 rounded-full"></div>
+                  <div className="absolute top-0 left-0 w-full h-full border-t-4 border-smartpasses-blue rounded-full animate-spin"></div>
                 </div>
+                <p className="text-lg text-smartpasses-dark font-medium">Cargando configuración...</p>
+                <p className="text-sm text-muted-foreground mt-2">Obteniendo datos de branding</p>
               </div>
             ) : (
               <Form {...form}>
@@ -270,7 +277,11 @@ export default function ProyectoBranding() {
                   />
                   
                   <div className="flex justify-end">
-                    <Button type="submit" disabled={loading}>
+                    <Button 
+                      type="submit" 
+                      disabled={loading}
+                      className="bg-smartpasses-green hover:bg-smartpasses-green/90 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-1"
+                    >
                       {loading ? (
                         <span className="flex items-center">
                           <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-t-transparent"></div>
@@ -290,9 +301,9 @@ export default function ProyectoBranding() {
           </CardContent>
         </Card>
         
-        <Card>
-          <CardHeader>
-            <CardTitle>Vista Previa</CardTitle>
+        <Card className="card-glass saas-card">
+          <CardHeader className="proyecto-card-header">
+            <CardTitle className="text-smartpasses-dark font-bold">Vista Previa</CardTitle>
             <CardDescription>
               Visualización de la configuración actual
             </CardDescription>
@@ -300,42 +311,44 @@ export default function ProyectoBranding() {
           <CardContent>
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-medium mb-2">Nombre de la Empresa</h3>
-                <p className="text-xl font-bold">
+                <h3 className="text-lg font-medium mb-2 text-smartpasses-dark">Nombre de la Empresa</h3>
+                <p className="text-xl font-bold text-smartpasses-dark">
                   {form.watch('companyName') || (tenant ? tenant.name : 'Nombre de la Empresa')}
                 </p>
               </div>
               
               <div>
-                <h3 className="text-lg font-medium mb-2">Color Primario</h3>
+                <h3 className="text-lg font-medium mb-2 text-smartpasses-dark">Color Primario</h3>
                 <div className="flex items-center gap-3">
                   <div 
                     className="w-16 h-16 rounded-md shadow-md border"
-                    style={{ backgroundColor: form.watch('primaryColor') || '#0F172A' }}
+                    style={{ backgroundColor: form.watch('primaryColor') || '#008DD2' }}
                   ></div>
-                  <span className="font-mono">
-                    {form.watch('primaryColor') || '#0F172A'}
+                  <span className="font-mono text-smartpasses-dark">
+                    {form.watch('primaryColor') || '#008DD2'}
                   </span>
                 </div>
               </div>
               
               <div>
-                <h3 className="text-lg font-medium mb-2">Logo</h3>
+                <h3 className="text-lg font-medium mb-2 text-smartpasses-dark">Logo</h3>
                 {form.watch('logoUrl') ? (
-                  <div>
+                  <div className="bg-white bg-opacity-70 backdrop-blur-sm rounded-md p-4 shadow-sm">
                     <img 
                       src={form.watch('logoUrl')} 
                       alt="Logo Preview" 
-                      className="max-w-full max-h-32 object-contain border rounded p-2"
+                      className="max-w-full max-h-32 object-contain mx-auto"
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
                       Vista previa del logo desde URL
                     </p>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center border rounded-md p-8 bg-gray-50">
-                    <div className="text-center text-gray-400">
-                      <Image className="mx-auto h-12 w-12 mb-2" />
+                  <div className="bg-white bg-opacity-50 backdrop-blur-sm flex items-center justify-center border rounded-md p-8">
+                    <div className="text-center text-smartpasses-blue">
+                      <div className="w-16 h-16 mx-auto rounded-full bg-smartpasses-blue/10 flex items-center justify-center mb-3">
+                        <Image className="h-8 w-8" />
+                      </div>
                       <p>No hay logo configurado</p>
                     </div>
                   </div>
@@ -343,13 +356,35 @@ export default function ProyectoBranding() {
               </div>
               
               <div>
-                <h3 className="text-lg font-medium mb-2">Ejemplo de Botón</h3>
-                <button 
-                  className="px-4 py-2 rounded-md text-white font-medium"
-                  style={{ backgroundColor: form.watch('primaryColor') || '#0F172A' }}
-                >
-                  Botón de Ejemplo
-                </button>
+                <h3 className="text-lg font-medium mb-3 text-smartpasses-dark">Ejemplos de elementos UI</h3>
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-3">
+                    <button 
+                      className="px-4 py-2 rounded-md text-white font-medium shadow-sm transition-transform hover:-translate-y-1"
+                      style={{ backgroundColor: form.watch('primaryColor') || '#008DD2' }}
+                    >
+                      Botón Primario
+                    </button>
+                    <button 
+                      className="px-4 py-2 rounded-md font-medium border shadow-sm transition-colors bg-white bg-opacity-50 backdrop-blur-sm"
+                      style={{ borderColor: form.watch('primaryColor') || '#008DD2', color: form.watch('primaryColor') || '#008DD2' }}
+                    >
+                      Botón Secundario
+                    </button>
+                  </div>
+                  
+                  <div 
+                    className="p-4 rounded-md shadow-sm"
+                    style={{ backgroundColor: `${form.watch('primaryColor') || '#008DD2'}15` }} // 15% de opacidad
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 rounded-full" style={{ backgroundColor: form.watch('primaryColor') || '#008DD2' }}></div>
+                      <p className="text-sm font-medium" style={{ color: form.watch('primaryColor') || '#008DD2' }}>
+                        Tarjeta destacada con su color corporativo
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </CardContent>
