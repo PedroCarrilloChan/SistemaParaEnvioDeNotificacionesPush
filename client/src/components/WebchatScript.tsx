@@ -6,22 +6,67 @@ interface WebchatScriptProps {
 
 export function WebchatScript({ scriptContent }: WebchatScriptProps) {
   const scriptsRef = useRef<HTMLScriptElement[]>([]);
+  const elementsRef = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
     if (!scriptContent) return;
     
-    // Limpiar cualquier script previo
-    scriptsRef.current.forEach(script => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    });
-    scriptsRef.current = [];
+    // Limpiar elementos previos
+    const cleanup = () => {
+      // Limpiar scripts
+      scriptsRef.current.forEach(script => {
+        if (document.body.contains(script)) {
+          document.body.removeChild(script);
+        }
+      });
+      scriptsRef.current = [];
+      
+      // Limpiar elementos HTML
+      elementsRef.current.forEach(element => {
+        if (document.body.contains(element)) {
+          document.body.removeChild(element);
+        }
+      });
+      elementsRef.current = [];
+    };
+    
+    // Limpiar primero
+    cleanup();
 
     try {
-      // Crear un parser de HTML para extraer los scripts
+      // Usamos un div contenedor para todo el HTML no-script
+      const container = document.createElement('div');
+      container.style.display = 'contents'; // Para que no afecte el layout
+      elementsRef.current.push(container);
+      document.body.appendChild(container);
+      
+      // Crear un parser de HTML para extraer el contenido
       const parser = new DOMParser();
       const dom = parser.parseFromString(`<div>${scriptContent}</div>`, 'text/html');
+      
+      // Primero añadimos todos los elementos no-script
+      const styleElements = Array.from(dom.querySelectorAll('style'));
+      const divElements = Array.from(dom.querySelectorAll('div'));
+      
+      // Añadir estilos
+      styleElements.forEach(style => {
+        const newStyle = document.createElement('style');
+        newStyle.textContent = style.textContent;
+        container.appendChild(newStyle);
+      });
+      
+      // Añadir divs
+      divElements.forEach(div => {
+        const newDiv = document.createElement('div');
+        newDiv.innerHTML = div.innerHTML;
+        // Copiar atributos
+        Array.from(div.attributes).forEach(attr => {
+          newDiv.setAttribute(attr.name, attr.value);
+        });
+        container.appendChild(newDiv);
+      });
+      
+      // Ahora procesamos los scripts
       const scriptTags = Array.from(dom.querySelectorAll('script'));
       
       // Separar scripts con src (externos) y scripts inline
@@ -48,14 +93,14 @@ export function WebchatScript({ scriptContent }: WebchatScriptProps) {
           
           // Configurar el evento de carga para scripts externos
           if (isExternal) {
-            script.onload = () => resolve();
+            script.onload = () => {
+              console.log('Script externo cargado:', script.src);
+              resolve();
+            };
             script.onerror = () => {
               console.error('Error al cargar script externo:', script.src);
               resolve(); // Resolvemos aunque haya error para continuar
             };
-          } else {
-            // No hay evento load para scripts inline
-            resolve();
           }
           
           // Añadir a la página
@@ -63,39 +108,41 @@ export function WebchatScript({ scriptContent }: WebchatScriptProps) {
           
           // Para scripts inline, no necesitamos esperar evento
           if (!isExternal) {
-            resolve();
+            console.log('Script inline ejecutado');
+            setTimeout(resolve, 100); // Damos un pequeño tiempo para que se ejecute
           }
         });
       };
       
       // Cargar scripts en secuencia, primero los externos y luego los inline
       const loadScriptsSequentially = async () => {
+        console.log('Cargando scripts externos...');
         // Primero cargar todos los scripts externos
         for (const script of externalScripts) {
           await loadScript(script, true);
         }
         
+        console.log('Cargando scripts inline...');
         // Luego cargar los scripts inline que dependen de los externos
         for (const script of inlineScripts) {
           await loadScript(script, false);
         }
+        
+        console.log('Todos los scripts cargados');
       };
       
-      loadScriptsSequentially().catch(error => {
-        console.error('Error al cargar secuencialmente los scripts:', error);
-      });
+      // Pequeño retraso para asegurarnos de que el DOM esté listo
+      setTimeout(() => {
+        loadScriptsSequentially().catch(error => {
+          console.error('Error al cargar secuencialmente los scripts:', error);
+        });
+      }, 500);
     } catch (error) {
       console.error('Error al cargar el script de webchat:', error);
     }
     
     // Limpiar cuando el componente se desmonte
-    return () => {
-      scriptsRef.current.forEach(script => {
-        if (document.body.contains(script)) {
-          document.body.removeChild(script);
-        }
-      });
-    };
+    return cleanup;
   }, [scriptContent]);
   
   // Este componente no renderiza nada visible
