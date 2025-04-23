@@ -10,6 +10,7 @@ export const tenants = pgTable("tenants", {
   notificationApiId: text("notification_api_id"), // ID opcional para la API de notificaciones externas
   smartPassesApiKey: text("smartpasses_api_key"), // API Key para SmartPasses
   smartPassesProgramId: text("smartpasses_program_id"), // ID del programa en SmartPasses
+  webchatScript: text("webchat_script"), // Script de webchat para la página de login
   active: boolean("active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -74,6 +75,7 @@ export const insertTenantSchema = createInsertSchema(tenants)
     notificationApiId: true,
     smartPassesApiKey: true,
     smartPassesProgramId: true,
+    webchatScript: true,
     active: true,
   })
   .extend({
@@ -86,6 +88,7 @@ export const insertTenantSchema = createInsertSchema(tenants)
     notificationApiId: z.string().optional(),
     smartPassesApiKey: z.string().optional(),
     smartPassesProgramId: z.string().optional(),
+    webchatScript: z.string().optional(),
   });
 
 export const insertTenantBrandingSchema = createInsertSchema(tenantBranding)
