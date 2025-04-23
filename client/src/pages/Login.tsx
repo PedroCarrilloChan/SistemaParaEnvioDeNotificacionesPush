@@ -20,46 +20,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Logo } from "@/components/Logo";
 import { BellRing, Lock, Building, ArrowLeft } from "lucide-react";
 
-// Componente para renderizar scripts de forma segura
-function WebchatScript({ script }: { script?: string }) {
-  const scriptContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!script || !scriptContainerRef.current) return;
-
-    // Limpiar el contenedor antes de añadir el nuevo script
-    scriptContainerRef.current.innerHTML = '';
-
-    // Crear un div temporal para parsear el HTML
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = script;
-
-    // Buscar scripts en el HTML y ejecutarlos adecuadamente
-    const scriptElements = tempDiv.querySelectorAll('script');
-    scriptElements.forEach(oldScript => {
-      const newScript = document.createElement('script');
-      
-      // Copiar atributos
-      Array.from(oldScript.attributes).forEach(attr => {
-        newScript.setAttribute(attr.name, attr.value);
-      });
-      
-      // Copiar contenido inline
-      newScript.innerHTML = oldScript.innerHTML;
-
-      // Eliminar el script original
-      oldScript.parentNode?.removeChild(oldScript);
-
-      // Añadir el nuevo script al DOM
-      document.body.appendChild(newScript);
-    });
-
-    // Añadir el resto del contenido HTML al contenedor
-    scriptContainerRef.current.innerHTML = tempDiv.innerHTML;
-  }, [script]);
-
-  return <div ref={scriptContainerRef} className="webchat-container" />;
-}
+// El componente WebchatScript se ha movido a un archivo separado
 
 // Esquema de validación del formulario
 const formSchema = z.object({
