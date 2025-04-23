@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,6 +19,47 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Logo } from "@/components/Logo";
 import { BellRing, Lock, Building, ArrowLeft } from "lucide-react";
+
+// Componente para renderizar scripts de forma segura
+function WebchatScript({ script }: { script?: string }) {
+  const scriptContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!script || !scriptContainerRef.current) return;
+
+    // Limpiar el contenedor antes de añadir el nuevo script
+    scriptContainerRef.current.innerHTML = '';
+
+    // Crear un div temporal para parsear el HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = script;
+
+    // Buscar scripts en el HTML y ejecutarlos adecuadamente
+    const scriptElements = tempDiv.querySelectorAll('script');
+    scriptElements.forEach(oldScript => {
+      const newScript = document.createElement('script');
+      
+      // Copiar atributos
+      Array.from(oldScript.attributes).forEach(attr => {
+        newScript.setAttribute(attr.name, attr.value);
+      });
+      
+      // Copiar contenido inline
+      newScript.innerHTML = oldScript.innerHTML;
+
+      // Eliminar el script original
+      oldScript.parentNode?.removeChild(oldScript);
+
+      // Añadir el nuevo script al DOM
+      document.body.appendChild(newScript);
+    });
+
+    // Añadir el resto del contenido HTML al contenedor
+    scriptContainerRef.current.innerHTML = tempDiv.innerHTML;
+  }, [script]);
+
+  return <div ref={scriptContainerRef} className="webchat-container" />;
+}
 
 // Esquema de validación del formulario
 const formSchema = z.object({
@@ -322,6 +363,11 @@ export default function Login() {
         <Lock className="h-4 w-4 mr-2 text-smartpasses-blue" />
         <span>© {new Date().getFullYear()} Smart Passes Platform</span>
       </div>
+
+      {/* Renderizar el script de webchat si existe */}
+      {tenantInfo && tenantInfo.webchatScript && (
+        <WebchatScript script={tenantInfo.webchatScript} />
+      )}
     </div>
   );
 }
