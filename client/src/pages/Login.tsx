@@ -40,6 +40,7 @@ export default function Login() {
   const [tenantInfo, setTenantInfo] = useState<{
     name: string, 
     slug: string, 
+    webchatScript?: string,
     branding?: {
       logoUrl: string;
       primaryColor: string;
@@ -68,6 +69,7 @@ export default function Login() {
               setTenantInfo({
                 name: data.tenant.name,
                 slug: data.tenant.slug,
+                webchatScript: data.tenant.webchatScript,
                 branding: data.tenant.branding
               });
             } else {

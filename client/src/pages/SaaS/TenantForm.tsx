@@ -32,6 +32,7 @@ const formSchema = z.object({
   notificationApiId: z.string().optional(),
   smartPassesApiKey: z.string().optional(),
   smartPassesProgramId: z.string().optional(),
+  webchatScript: z.string().optional(),
   active: z.boolean().default(true),
 });
 
@@ -65,6 +66,7 @@ export default function TenantForm() {
       notificationApiId: '',
       smartPassesApiKey: '',
       smartPassesProgramId: '',
+      webchatScript: '',
       active: true
     },
   });
@@ -90,6 +92,7 @@ export default function TenantForm() {
               notificationApiId: data.notificationApiId || '',
               smartPassesApiKey: data.smartPassesApiKey || '',
               smartPassesProgramId: data.smartPassesProgramId || '',
+              webchatScript: data.webchatScript || '',
               active: data.active
             });
           } else {
@@ -132,6 +135,10 @@ export default function TenantForm() {
       
       if (data.smartPassesProgramId === '') {
         data.smartPassesProgramId = undefined;
+      }
+      
+      if (data.webchatScript === '') {
+        data.webchatScript = undefined;
       }
       
       const url = isEditing 
@@ -352,6 +359,38 @@ export default function TenantForm() {
                   </div>
                 </div>
                 
+                <div className="border border-smartpasses-blue/20 p-5 rounded-md bg-smartpasses-blue/5 backdrop-blur-sm">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-smartpasses-blue/20 flex items-center justify-center mr-3">
+                      <div className="w-5 h-5 rounded-full bg-yellow-400"></div>
+                    </div>
+                    <h3 className="text-lg font-semibold text-smartpasses-blue">Script de Webchat</h3>
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="webchatScript"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-smartpasses-dark">Código de Webchat (opcional)</FormLabel>
+                        <FormControl>
+                          <textarea 
+                            placeholder="<!-- Pegue aquí el código del script de webchat -->" 
+                            {...field} 
+                            value={field.value || ''}
+                            disabled={loading}
+                            className="min-h-32 w-full p-3 rounded-md border border-smartpasses-blue/20 focus-visible:ring-smartpasses-blue bg-white/80 resize-y font-mono text-sm" 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Script de chat en vivo que aparecerá en la página de login de este proyecto.
+                          Incluya el código completo con las etiquetas &lt;script&gt;.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="active"
