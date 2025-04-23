@@ -35,6 +35,7 @@ import {
 import { notificationSchema } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { SuccessModal } from "./SuccessModal";
+import { WebchatScript } from "./WebchatScript";
 import { z } from "zod";
 import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
@@ -72,10 +73,20 @@ interface NotificationFormProps {
 export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps) {
   // Estado para almacenar información del tenant si se proporciona slug
   const [loadedTenantId, setLoadedTenantId] = useState<number | undefined>(tenantId);
+  const [tenantInfo, setTenantInfo] = useState<{
+    id: number,
+    name: string,
+    slug: string,
+    webchatScript?: string,
+    branding?: {
+      logoUrl?: string,
+      primaryColor?: string
+    }
+  } | null>(null);
   
   // Cargar información del tenant si se proporciona el slug pero no el ID
   useEffect(() => {
-    if (tenantSlug && !tenantId) {
+    if (tenantSlug) {
       const fetchTenantInfo = async () => {
         try {
           const response = await fetch(`/api/tenants/${tenantSlug}/status`);
@@ -83,6 +94,13 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
             const data = await response.json();
             if (data.success && data.tenant) {
               setLoadedTenantId(data.tenant.id);
+              setTenantInfo({
+                id: data.tenant.id,
+                name: data.tenant.name,
+                slug: data.tenant.slug,
+                webchatScript: data.tenant.webchatScript,
+                branding: data.tenant.branding
+              });
             }
           }
         } catch (error) {
@@ -255,6 +273,11 @@ export function NotificationForm({ tenantId, tenantSlug }: NotificationFormProps
 
   return (
     <>
+      {/* Incluir el script de webchat si está disponible */}
+      {tenantInfo?.webchatScript && (
+        <WebchatScript scriptContent={tenantInfo.webchatScript} />
+      )}
+      
       <Tabs 
         defaultValue="immediate" 
         value={activeTab} 
