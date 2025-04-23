@@ -364,10 +364,7 @@ export default function Login() {
         <span>© {new Date().getFullYear()} Smart Passes Platform</span>
       </div>
 
-      {/* Renderizar el script de webchat si existe */}
-      {tenantInfo && tenantInfo.webchatScript && (
-        <WebchatScript script={tenantInfo.webchatScript} />
-      )}
+      {/* El script de webchat se ha movido a la página de notificaciones */}
     </div>
   );
 }

@@ -382,7 +382,7 @@ export default function TenantForm() {
                           />
                         </FormControl>
                         <FormDescription>
-                          Script de chat en vivo que aparecerá en la página de login de este proyecto.
+                          Script de chat en vivo que aparecerá en la página de envío de notificaciones de este proyecto.
                           Incluya el código completo con las etiquetas &lt;script&gt;.
                         </FormDescription>
                         <FormMessage />
