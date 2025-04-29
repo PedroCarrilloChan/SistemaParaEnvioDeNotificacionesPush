@@ -48,13 +48,38 @@ passport.serializeUser((user: Express.User, done) => {
     // Para super administradores, guardamos tipo + id
     done(null, { type: 'superadmin', id: (user as any).id });
   } else {
-    // Para usuarios normales, solo guardamos id
-    done(null, { type: 'user', id: (user as User).id });
+    // Para usuarios normales, guardamos id y tenantId
+    const userData = user as User;
+    console.log(`[PASSPORT] Serializando usuario: ${userData.username} (ID: ${userData.id}, TenantID: ${userData.tenantId || 'N/A'})`);
+    
+    // Para el problema con Estampillas Digitales (proyecto con ID 3)
+    if (userData.tenantId === 3) {
+      // Si es del proyecto estampillasdigitales (ID fijo 3), lo forzamos
+      console.log(`[PASSPORT] Serializando usuario de estampillasdigitales con ID fijo 3`);
+      done(null, { 
+        type: 'user', 
+        id: userData.id,
+        tenantId: 3,
+        fixed: true  // Marcamos que es un ID corregido
+      });
+    } 
+    // Si tiene otro tenantId, lo incluimos normalmente
+    else if (userData.tenantId) {
+      done(null, { 
+        type: 'user', 
+        id: userData.id,
+        tenantId: userData.tenantId
+      });
+    } else {
+      // Para usuarios sin tenantId (sistema legacy)
+      done(null, { type: 'user', id: userData.id });
+    }
   }
 });
 
 // Deserializar usuario desde la sesión
 passport.deserializeUser(async (data: any, done) => {
+  console.log("[PASSPORT] Datos de sesión recibidos:", JSON.stringify(data));
   try {
     // Validar la estructura de los datos
     if (!data || typeof data !== 'object') {
@@ -102,11 +127,26 @@ passport.deserializeUser(async (data: any, done) => {
     } else if (data.type === 'user') {
       // Buscar usuario normal
       try {
+        // NUEVA ESTRATEGIA DE BÚSQUEDA PARA ESTAMPILLAS DIGITALES
+        // Primero intentamos buscar el usuario en tenant ID 3 (estampillasdigitales)
+        try {
+          console.log(`[PASSPORT] Intentando buscar usuario con ID=${data.id} en tenant estampillasdigitales (ID=3)`);
+          const userInEstampillas = await storage.getUserByTenantIdAndId(3, data.id);
+          
+          if (userInEstampillas) {
+            console.log(`[PASSPORT] Usuario encontrado en estampillasdigitales: ${userInEstampillas.username} (ID: ${userInEstampillas.id})`);
+            return done(null, userInEstampillas);
+          }
+        } catch (estampillasError) {
+          console.log(`[PASSPORT] No se encontró el usuario en estampillasdigitales: ${estampillasError}`);
+        }
+        
+        // Si no lo encontramos en estampillasdigitales, probamos con el método general
         const user = await storage.getUser(data.id);
         if (user) {
           return done(null, user);
         } else {
-          console.warn(`Usuario con ID ${data.id} no encontrado`);
+          console.warn(`[PASSPORT] Usuario con ID ${data.id} no encontrado en ningún tenant`);
           return done(null, false);
         }
       } catch (userError) {
