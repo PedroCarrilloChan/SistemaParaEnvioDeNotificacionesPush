@@ -283,19 +283,34 @@ export function configureAuthRoutes(app: any) {
             });
           }
           
-          // Verificar que el usuario pertenece a este tenant
-          console.log(`[LOGIN] Verificando si el usuario ${user.username} pertenece al proyecto ${tenant.id} (${tenant.slug})`);
-          const tenantUser = await storage.getUserByTenantIdAndUsername(tenant.id, user.username);
+          // *** SOLUCIÓN CRÍTICA ***
+          // En lugar de buscar primero un usuario global y luego verificar,
+          // vamos a buscar directamente en el tenant correcto
+          console.log(`[LOGIN] Buscando directamente el usuario ${credentials.username} en el proyecto ${tenant.id} (${tenant.slug})`);
+          const tenantUser = await storage.getUserByTenantIdAndUsername(tenant.id, credentials.username);
           
           if (!tenantUser) {
-            console.log(`[LOGIN] Usuario ${user.username} no encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
-            return res.status(403).json({ 
+            console.log(`[LOGIN] Usuario ${credentials.username} no encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
+            return res.status(401).json({ 
               success: false, 
-              message: 'No tienes acceso a este proyecto' 
+              message: 'Usuario no encontrado' 
             });
           }
           
           console.log(`[LOGIN] Usuario ${tenantUser.username} (ID: ${tenantUser.id}) encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
+          
+          // Verificar la contraseña directamente
+          const isMatch = await bcrypt.compare(credentials.password, tenantUser.password);
+          
+          if (!isMatch) {
+            console.log(`[LOGIN] Contraseña incorrecta para usuario ${tenantUser.username}`);
+            return res.status(401).json({ 
+              success: false, 
+              message: 'Contraseña incorrecta' 
+            });
+          }
+          
+          console.log(`[LOGIN] Contraseña correcta para usuario ${tenantUser.username}`);
           
           
           req.logIn(tenantUser, (err) => {
