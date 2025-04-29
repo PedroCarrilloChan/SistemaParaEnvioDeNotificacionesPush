@@ -523,3 +523,40 @@ button:hover::after {
   background-color: rgba(0, 0, 0, 0.4) !important;
   backdrop-filter: blur(2px) !important;
 }
+
+/* Estilos específicos para select en modales */
+[data-radix-select-viewport] {
+  background-color: white !important;
+  border-radius: 6px !important;
+  padding: 5px !important;
+}
+
+[data-radix-select-content] {
+  z-index: 9999 !important;
+  overflow: visible !important;
+  background-color: white !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+[data-radix-select-item] {
+  cursor: pointer !important;
+  padding: 8px 10px !important;
+  margin: 2px 0 !important;
+  border-radius: 4px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+[data-radix-select-item]:hover {
+  background-color: rgba(0, 141, 210, 0.1) !important;
+}
+
+[data-radix-select-item][data-state="checked"] {
+  background-color: rgba(0, 141, 210, 0.15) !important;
+  font-weight: 500 !important;
+}
+
+/* Asegurar que los popover tengan el z-index correcto */
+[data-radix-popper-content-wrapper] {
+  z-index: 9999 !important;
+}

@@ -758,13 +758,13 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="bg-white border border-gray-300">
                           <SelectValue placeholder="Selecciona un rol" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrador</SelectItem>
-                        <SelectItem value="user">Usuario</SelectItem>
+                      <SelectContent className="bg-white border border-gray-200 shadow-lg z-[999]" position="popper">
+                        <SelectItem value="admin" className="cursor-pointer hover:bg-gray-100">Administrador</SelectItem>
+                        <SelectItem value="user" className="cursor-pointer hover:bg-gray-100">Usuario</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
