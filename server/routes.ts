@@ -23,78 +23,128 @@ async function sendPushNotification(message: string, tenantId?: number): Promise
     
     if (tenantId) {
       try {
-        const tenant = await storage.getTenant(tenantId);
-        if (tenant) {
-          // Verificar si el tenant tiene la configuración necesaria de SmartPasses
-          if (!tenant.smartPassesApiKey || !tenant.smartPassesProgramId) {
-            throw new Error("Este proyecto no tiene configurada la API de SmartPasses. Por favor, configure la API Key y el ID de Programa en la configuración del proyecto.");
-          }
+        // Obtener el tenant con manejo de errores más robusto
+        const tenant = await storage.getTenant(tenantId)
+          .catch(err => {
+            console.error(`Error al consultar información del tenant ${tenantId}:`, err);
+            return null;
+          });
           
-          // Usar la configuración del tenant
-          apiToken = tenant.smartPassesApiKey;
-          programId = tenant.smartPassesProgramId;
-          apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
-          
-          console.log(`Usando configuración de SmartPasses para tenant ${tenant.name} (ID: ${tenant.id})`);
+        if (!tenant) {
+          const error = { success: false, message: `No se pudo encontrar información del proyecto (ID: ${tenantId})` };
+          console.error(error.message);
+          return error;
         }
+        
+        // Verificar si el tenant tiene la configuración necesaria de SmartPasses
+        if (!tenant.smartPassesApiKey || !tenant.smartPassesProgramId) {
+          const error = { 
+            success: false, 
+            message: "Este proyecto no tiene configurada la API de SmartPasses. Por favor, configure la API Key y el ID de Programa en la configuración del proyecto."
+          };
+          console.error(`${error.message} (Tenant ID: ${tenantId})`);
+          return error;
+        }
+        
+        // Usar la configuración del tenant
+        apiToken = tenant.smartPassesApiKey;
+        programId = tenant.smartPassesProgramId;
+        apiUrl = SMARTPASS_API_BASE_URL + programId + "/broadcast";
+        
+        // Log con información parcial para evitar exponer datos sensibles
+        const maskedToken = apiToken.substring(0, 4) + "..." + apiToken.slice(-4);
+        console.log(`Usando configuración para tenant ${tenant.name} (ID: ${tenant.id}), Token: ${maskedToken}, Programa: ${programId}`);
       } catch (error) {
         console.error(`Error al obtener configuración de SmartPasses para tenant ${tenantId}:`, error);
-        // Propagar el error para mejor manejo en el cliente
-        throw error;
+        // No propagar el error, devolver respuesta estructurada
+        return { success: false, message: "Error al obtener configuración del proyecto" };
       }
     }
     
     console.log(`Enviando notificación a SmartPasses: ${apiUrl}`);
     
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": apiToken
-      },
-      body: JSON.stringify({
-        message: message
-      })
-    });
+    // Usar un timeout para la solicitud HTTP
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 segundos de timeout
     
-    // Capturar el texto de la respuesta primero
-    const text = await response.text();
-    
-    // Verificar el código de estado
-    if (!response.ok) {
-      // Intentar parsear el JSON si hay texto
-      if (text && text.trim() !== '') {
-        try {
-          const errorData = JSON.parse(text);
-          throw new Error(`Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`);
-        } catch (jsonError) {
-          // Si falla el parseo, usar el texto tal cual
-          console.error("Error al parsear respuesta de error:", jsonError);
-          throw new Error(`Error enviando notificación: ${response.status} ${text || response.statusText}`);
-        }
-      } else {
-        // No hay texto, solo usar el código de estado
-        throw new Error(`Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`);
-      }
-    }
-    
-    // Para respuestas exitosas
-    if (!text || text.trim() === '') {
-      console.warn("API devolvió respuesta vacía pero exitosa");
-      return { success: true, message: "Notificación enviada" };
-    }
-    
-    // Intentar parsear la respuesta como JSON
     try {
-      return JSON.parse(text);
-    } catch (jsonError) {
-      console.warn("Respuesta de API no es JSON válido:", text);
-      // Si la respuesta es OK pero no es JSON válido, asumir éxito
-      return { success: true, message: "Notificación enviada" };
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": apiToken
+        },
+        body: JSON.stringify({
+          message: message
+        }),
+        signal: controller.signal
+      });
+      
+      // Limpiamos el timeout ya que la solicitud completó
+      clearTimeout(timeoutId);
+      
+      // Capturar el texto de la respuesta primero
+      const text = await response.text();
+      
+      // Verificar el código de estado
+      if (!response.ok) {
+        // Intentar parsear el JSON si hay texto
+        if (text && text.trim() !== '') {
+          try {
+            const errorData = JSON.parse(text);
+            const errorMessage = `Error enviando notificación: ${response.status} ${errorData.message || response.statusText}`;
+            console.error(errorMessage);
+            return { success: false, message: errorMessage };
+          } catch (jsonError) {
+            // Si falla el parseo, usar el texto tal cual
+            console.error("Error al parsear respuesta de error:", jsonError);
+            const errorMessage = `Error enviando notificación: ${response.status} ${text || response.statusText}`;
+            return { success: false, message: errorMessage };
+          }
+        } else {
+          // No hay texto, solo usar el código de estado
+          const errorMessage = `Error enviando notificación: ${response.status} ${response.statusText || 'Error desconocido'}`;
+          console.error(errorMessage);
+          return { success: false, message: errorMessage };
+        }
+      }
+      
+      // Para respuestas exitosas
+      if (!text || text.trim() === '') {
+        console.warn("API devolvió respuesta vacía pero exitosa");
+        return { success: true, message: "Notificación enviada" };
+      }
+      
+      // Intentar parsear la respuesta como JSON
+      try {
+        const result = JSON.parse(text);
+        return { success: true, ...result };
+      } catch (jsonError) {
+        console.warn("Respuesta de API no es JSON válido:", text);
+        // Si la respuesta es OK pero no es JSON válido, asumir éxito
+        return { success: true, message: "Notificación enviada" };
+      }
+    } catch (error) {
+      clearTimeout(timeoutId);
+      
+      // Manejar errores específicos de fetch
+      const fetchError = error as { name?: string };
+      if (fetchError && fetchError.name === 'AbortError') {
+        console.error("Timeout al conectar con API de SmartPasses");
+        return { success: false, message: "Tiempo de espera agotado al conectar con el servicio de notificaciones" };
+      }
+      
+      console.error("Error de red al enviar notificación:", fetchError);
+      return { success: false, message: "Error de conexión con el servicio de notificaciones" };
     }
   } catch (error) {
-    console.error("Error al enviar notificación:", error);
-    throw error;
+    // Capturar cualquier error inesperado
+    console.error("Error inesperado al enviar notificación:", error);
+    return { 
+      success: false, 
+      message: "Error inesperado al procesar la notificación",
+      error: process.env.NODE_ENV === 'development' ? String(error) : undefined
+    };
   }
 }
 
@@ -106,15 +156,15 @@ function setupScheduler() {
       
       // Procesar notificaciones antiguas sin tenant
       for (const notification of legacyPendingNotifications) {
-        try {
-          // Enviar la notificación usando la API de SmartPass con valores por defecto
-          await sendPushNotification(notification.message);
-          
+        // Enviar la notificación usando la API de SmartPass con valores por defecto
+        const pushResult = await sendPushNotification(notification.message);
+        
+        if (pushResult.success) {
           // Marcar la notificación como enviada (método compatible)
           await storage.markNotificationAsSentCompat(notification.id);
           console.log(`Notificación programada (legacy) enviada: ${notification.id}`);
-        } catch (sendError) {
-          console.error(`Error al enviar notificación programada (legacy) ${notification.id}:`, sendError);
+        } else {
+          console.error(`Error al enviar notificación programada (legacy) ${notification.id}:`, pushResult.message);
         }
       }
       
@@ -128,15 +178,15 @@ function setupScheduler() {
           const tenantPendingNotifications = await storage.getPendingScheduledNotifications(tenant.id);
           
           for (const notification of tenantPendingNotifications) {
-            try {
-              // Enviar la notificación usando la API de SmartPass
-              await sendPushNotification(notification.message, tenant.id);
-              
+            // Enviar la notificación usando la API de SmartPass con nuevo formato de respuesta
+            const pushResult = await sendPushNotification(notification.message, tenant.id);
+            
+            if (pushResult.success) {
               // Marcar la notificación como enviada
               await storage.markNotificationAsSent(tenant.id, notification.id);
               console.log(`Notificación programada enviada para tenant ${tenant.name} (ID: ${tenant.id}): ${notification.id}`);
-            } catch (sendError) {
-              console.error(`Error al enviar notificación programada ${notification.id} para tenant ${tenant.id}:`, sendError);
+            } else {
+              console.error(`Error al enviar notificación programada ${notification.id} para tenant ${tenant.id}:`, pushResult.message);
             }
           }
         } catch (tenantError) {
@@ -204,20 +254,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Si no es programada, enviar inmediatamente a través de la API de SmartPass
       if (!result.data.isScheduled) {
-        try {
-          await sendPushNotification(result.data.message, result.data.tenantId);
-          // Marcar como enviada - usar método compatible con tenant o sin tenant
+        // Manejar el nuevo formato de respuesta de sendPushNotification
+        const pushResult = await sendPushNotification(result.data.message, result.data.tenantId);
+        
+        // Verificar si fue exitoso
+        if (pushResult.success) {
+          console.log("Notificación enviada exitosamente:", pushResult.message || "OK");
+          
+          // Marcar como enviada
           if (result.data.tenantId) {
             await storage.markNotificationAsSent(result.data.tenantId, notification.id);
           } else {
             await storage.markNotificationAsSentCompat(notification.id);
           }
-        } catch (sendError) {
-          console.error("Error al enviar notificación inmediata:", sendError);
+        } else {
+          // Hubo un error pero la función no lanzó excepción
+          console.error("Error al enviar notificación inmediata:", pushResult.message);
           
-          // Propagar el error al cliente para mejor manejo de UX
-          return res.status(500).json({
-            message: sendError instanceof Error ? sendError.message : "Error al enviar la notificación",
+          // Retornar respuesta al cliente con el error
+          return res.status(200).json({
+            success: false,
+            message: pushResult.message || "Error al enviar la notificación",
             notification: notification, // Devolver la notificación de todos modos
             stored: true // Indicar que fue almacenada pero no enviada
           });
