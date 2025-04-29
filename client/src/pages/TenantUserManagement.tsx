@@ -686,10 +686,10 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
       
       {/* Diálogo de edición de usuario */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-white border-2 shadow-lg">
           <DialogHeader>
-            <DialogTitle>Editar Usuario</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-gray-900">Editar Usuario</DialogTitle>
+            <DialogDescription className="text-gray-600">
               Modifica los datos del usuario {selectedUser?.name}.
             </DialogDescription>
           </DialogHeader>
@@ -794,10 +794,10 @@ export default function TenantUserManagement({ tenantSlug, tenantId }: TenantUse
       
       {/* Diálogo de confirmación para eliminar usuario */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="bg-white border-2 shadow-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-gray-900">¿Estás seguro?</AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-600">
               Esta acción no se puede deshacer. Se eliminará permanentemente el usuario 
               <span className="font-semibold">
                 {selectedUser ? ` ${selectedUser.name}` : ''}

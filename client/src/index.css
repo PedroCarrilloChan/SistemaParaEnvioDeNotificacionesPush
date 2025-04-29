@@ -490,3 +490,36 @@ button:hover::after {
   );
   border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 }
+
+/* Mejoras para modales de diálogo */
+[role="dialog"] {
+  z-index: 999 !important;
+}
+
+[data-radix-dialog-content],
+[data-radix-alert-dialog-content] {
+  background-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+  border-radius: 8px !important;
+  color: #333333 !important;
+  overflow: hidden !important;
+}
+
+[data-radix-dialog-title],
+[data-radix-alert-dialog-title] {
+  color: #333333 !important;
+  font-weight: 600 !important;
+}
+
+[data-radix-dialog-description],
+[data-radix-alert-dialog-description] {
+  color: #666666 !important;
+}
+
+/* Asegurar que el fondo del overlay sea visible */
+[data-radix-dialog-overlay],
+[data-radix-alert-dialog-overlay] {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(2px) !important;
+}
