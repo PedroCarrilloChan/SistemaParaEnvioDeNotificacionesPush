@@ -68,11 +68,12 @@ export default function Login() {
           if (response.ok) {
             const data = await response.json();
             if (data.success && data.tenant) {
+              // NO incluimos webchatScript en la página de login
               setTenantInfo({
                 name: data.tenant.name,
                 slug: data.tenant.slug,
-                webchatScript: data.tenant.webchatScript,
                 branding: data.tenant.branding
+                // Nota: webchatScript se omite intencionalmente aquí
               });
             } else {
               toast({
