@@ -2,8 +2,31 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    try {
+      // Intentar obtener el contenido como JSON
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        const data = await res.json();
+        throw new Error(data.message || `Error del servidor: ${res.status}`);
+      } else {
+        // Si no es JSON, obtener como texto
+        const text = await res.text();
+        
+        // Si es un error de "Service Unavailable", personalizar el mensaje
+        if (text.includes('Service Unavailable')) {
+          throw new Error('El servicio de base de datos no está disponible. Por favor, inténtalo más tarde.');
+        } else {
+          throw new Error(`${res.status}: ${text || res.statusText}`);
+        }
+      }
+    } catch (error) {
+      // Si hay un error al procesar la respuesta
+      if (error instanceof Error) {
+        throw error; // Reenviar el error si ya es una instancia de Error
+      } else {
+        throw new Error(`Error del servidor: ${res.status} ${res.statusText}`);
+      }
+    }
   }
 }
 
