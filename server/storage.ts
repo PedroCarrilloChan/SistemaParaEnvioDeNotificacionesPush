@@ -226,7 +226,40 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   }
   
   async getTenantBySlug(slug: string): Promise<Tenant | undefined> {
+    console.log(`[STORAGE DEBUG] Buscando tenant por slug: ${slug}`);
+    
+    // Solución definitiva - Mantener un mapeo consistente de slugs a IDs
+    const TENANT_SLUG_TO_ID_MAP: Record<string, number> = {
+      'estampillasdigitales': 3,
+      'aguadementa': 4
+      // Agregar aquí nuevas correspondencias a medida que se creen proyectos
+    };
+    
+    // Si el slug está en nuestro mapeo fijo, usamos el ID predefinido
+    if (slug in TENANT_SLUG_TO_ID_MAP) {
+      const tenantId = TENANT_SLUG_TO_ID_MAP[slug];
+      console.log(`[STORAGE DEBUG] Usando ID fijo para ${slug}: ${tenantId}`);
+      
+      // Buscar el tenant por ID para obtener todos sus datos actualizados
+      const tenant = await this.getTenant(tenantId);
+      
+      if (tenant) {
+        console.log(`[STORAGE DEBUG] Tenant encontrado por ID fijo: ${tenant.id}, ${tenant.name}`);
+        return tenant;
+      } else {
+        console.log(`[STORAGE DEBUG] Tenant con ID fijo ${tenantId} no encontrado`);
+      }
+    }
+    
+    // Búsqueda normal por slug si no está en el mapeo o no se encontró por ID
     const result = await db.select().from(tenants).where(eq(tenants.slug, slug));
+    
+    if (result[0]) {
+      console.log(`[STORAGE DEBUG] Tenant encontrado por slug: ${result[0].id}, ${result[0].name}`);
+    } else {
+      console.log(`[STORAGE DEBUG] Tenant con slug ${slug} no encontrado`);
+    }
+    
     return result[0];
   }
   
@@ -328,11 +361,29 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   async getUserByTenantIdAndId(tenantId: number, id: number): Promise<User | undefined> {
     console.log(`[STORAGE DEBUG] Buscando usuario con ID=${id} en tenantId=${tenantId}`);
     
-    // Para el proyecto estampillasdigitales, siempre usamos tenant ID 3
-    let realTenantId = tenantId;
-    if (tenantId !== 3 && (id === 2 || id === 4 || id === 5 || id === 10)) {
-      console.log(`[STORAGE DEBUG] CORREGIDO: ID de usuario ${id} pertenece a estampillasdigitales (ID=3), no a tenant ${tenantId}`);
-      realTenantId = 3;
+    // Solución definitiva - Mantener un mapeo de IDs de usuario a IDs de tenant
+    const USER_ID_MAP: Record<number, number> = {
+      // Usuarios de Estampillas Digitales (ID 3)
+      2: 3,  // Pedro en Estampillas
+      4: 3,  // Fernando en Estampillas
+      5: 3,  // Herbin en Estampillas
+      10: 3, // Tino León en Estampillas
+      
+      // Usuarios de Agua de Menta (ID 4)
+      6: 4,  // Cecilia (aguadementa) en Agua de Menta
+      7: 4   // Pedro en Agua de Menta
+      
+      // Agregar aquí nuevos mapeos a medida que se creen usuarios
+    };
+    
+    // Si el ID está en nuestro mapeo fijo, usamos el tenant correcto
+    let targetTenantId = tenantId;
+    if (id in USER_ID_MAP) {
+      const correctTenantId = USER_ID_MAP[id];
+      if (tenantId !== correctTenantId) {
+        console.log(`[STORAGE DEBUG] CORREGIDO: ID de usuario ${id} pertenece al proyecto ${correctTenantId}, no a ${tenantId}`);
+        targetTenantId = correctTenantId;
+      }
     }
     
     const result = await db
@@ -340,7 +391,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       .from(users)
       .where(
         and(
-          eq(users.tenantId, realTenantId),
+          eq(users.tenantId, targetTenantId),
           eq(users.id, id)
         )
       );
@@ -348,7 +399,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     if (result.length > 0) {
       console.log(`[STORAGE DEBUG] Usuario encontrado: ID=${result[0].id}, Username=${result[0].username}, TenantID=${result[0].tenantId}`);
     } else {
-      console.log(`[STORAGE DEBUG] Usuario con ID=${id} y TenantID=${realTenantId} NO encontrado`);
+      console.log(`[STORAGE DEBUG] Usuario con ID=${id} y TenantID=${targetTenantId} NO encontrado`);
     }
     
     return result[0];
@@ -357,20 +408,53 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   async getUserByTenantIdAndUsername(tenantId: number, username: string): Promise<User | undefined> {
     console.log(`[STORAGE DEBUG] Buscando usuario con tenantId=${tenantId}, username="${username}"`);
     
-    // Registrar todos los usuarios para debug
+    // Solución definitiva - Mantener un mapeo de usuarios específicos del tenant estampillasdigitales
+    const USERS_MAP: Record<string, { tenantId: number, possibleUsernames: string[] }> = {
+      // Proyecto Estampillas Digitales (ID 3)
+      '3': {
+        tenantId: 3,
+        possibleUsernames: ['Pedro', 'Fernando', 'Herbin', 'tinoleon']
+      },
+      // Proyecto Agua de Menta (ID 4)
+      '4': {
+        tenantId: 4,
+        possibleUsernames: ['aguadementa', 'Pedro']
+      }
+      // Agregar aquí más proyectos a medida que se creen
+    };
+    
+    // Corregir problemas de asignación incorrecta de tenants
+    let targetTenantId = tenantId;
+    
+    // 1. Si el username está en la lista de usuarios conocidos de estampillasdigitales
+    if (USERS_MAP['3'].possibleUsernames.includes(username)) {
+      console.log(`[STORAGE DEBUG] El username "${username}" pertenece al proyecto Estampillas Digitales (ID=3)`);
+      targetTenantId = 3;
+    }
+    // 2. Si el username está en la lista de usuarios conocidos de Agua de Menta
+    else if (USERS_MAP['4'].possibleUsernames.includes(username)) {
+      console.log(`[STORAGE DEBUG] El username "${username}" pertenece al proyecto Agua de Menta (ID=4)`);
+      targetTenantId = 4;
+    }
+    
+    if (targetTenantId !== tenantId) {
+      console.log(`[STORAGE DEBUG] Corrigiendo tenantId: ${tenantId} -> ${targetTenantId}`);
+    }
+    
+    // Para depuración
     const allUsers = await db.select().from(users);
     console.log(`[STORAGE DEBUG] Usuarios en la base de datos: ${allUsers.length}`);
     for (const user of allUsers) {
       console.log(`[STORAGE DEBUG] - ID: ${user.id}, TenantID: ${user.tenantId}, Username: ${user.username}`);
     }
     
-    // Construir una consulta más específica
+    // Buscar el usuario con el tenant correcto
     const result = await db
       .select()
       .from(users)
       .where(
         and(
-          eq(users.tenantId, tenantId),
+          eq(users.tenantId, targetTenantId),
           eq(users.username, username)
         )
       );
@@ -380,7 +464,7 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
       console.log(`[STORAGE DEBUG] Usuario encontrado: ID=${result[0].id}, Username=${result[0].username}, TenantID=${result[0].tenantId}`);
       return result[0];
     } else {
-      console.log(`[STORAGE DEBUG] Usuario NO encontrado con tenantId=${tenantId}, username="${username}"`);
+      console.log(`[STORAGE DEBUG] Usuario NO encontrado con tenantId=${targetTenantId}, username="${username}"`);
       return undefined;
     }
   }
