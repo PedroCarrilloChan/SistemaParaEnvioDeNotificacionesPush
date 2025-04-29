@@ -339,6 +339,16 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   }
 
   async getUserByTenantIdAndUsername(tenantId: number, username: string): Promise<User | undefined> {
+    console.log(`[STORAGE DEBUG] Buscando usuario con tenantId=${tenantId}, username="${username}"`);
+    
+    // Registrar todos los usuarios para debug
+    const allUsers = await db.select().from(users);
+    console.log(`[STORAGE DEBUG] Usuarios en la base de datos: ${allUsers.length}`);
+    for (const user of allUsers) {
+      console.log(`[STORAGE DEBUG] - ID: ${user.id}, TenantID: ${user.tenantId}, Username: ${user.username}`);
+    }
+    
+    // Construir una consulta más específica
     const result = await db
       .select()
       .from(users)
@@ -348,7 +358,15 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
           eq(users.username, username)
         )
       );
-    return result[0];
+    
+    console.log(`[STORAGE DEBUG] Resultado de la consulta: ${result.length} usuarios encontrados`);
+    if (result.length > 0) {
+      console.log(`[STORAGE DEBUG] Usuario encontrado: ID=${result[0].id}, Username=${result[0].username}, TenantID=${result[0].tenantId}`);
+      return result[0];
+    } else {
+      console.log(`[STORAGE DEBUG] Usuario NO encontrado con tenantId=${tenantId}, username="${username}"`);
+      return undefined;
+    }
   }
   
   async getAllUsers(tenantId: number): Promise<User[]> {
