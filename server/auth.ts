@@ -10,24 +10,32 @@ import { db } from './db';
 passport.use(new LocalStrategy(
   async (username, password, done) => {
     try {
+      console.log(`[AUTH] Intento de inicio de sesión para el usuario: ${username}`);
+      
       // Buscar el usuario por nombre de usuario
       const user = await storage.getUserByUsername(username);
       
       // Si no existe el usuario
       if (!user) {
+        console.log(`[AUTH] Usuario no encontrado: ${username}`);
         return done(null, false, { message: 'Usuario no encontrado' });
       }
+      
+      console.log(`[AUTH] Usuario encontrado: ${username}, ID: ${user.id}, TenantID: ${user.tenantId || 'N/A'}`);
       
       // Verificar la contraseña
       const isMatch = await bcrypt.compare(password, user.password);
       
       if (!isMatch) {
+        console.log(`[AUTH] Contraseña incorrecta para usuario: ${username}`);
         return done(null, false, { message: 'Contraseña incorrecta' });
       }
       
+      console.log(`[AUTH] Autenticación exitosa para usuario: ${username}`);
       // Autenticación exitosa
       return done(null, user);
     } catch (error) {
+      console.error(`[AUTH ERROR] Error en autenticación para usuario ${username}:`, error);
       return done(error);
     }
   }
@@ -236,19 +244,26 @@ export function configureAuthRoutes(app: any) {
     // Extraer tenantSlug si está presente
     const { tenantSlug, ...credentials } = req.body;
     
+    console.log(`[LOGIN] Intento de inicio de sesión - Usuario: ${credentials.username}, TenantSlug: ${tenantSlug || 'N/A'}`);
+    
     // Si hay tenantSlug, buscamos primero el tenant
     if (tenantSlug) {
       try {
+        console.log(`[LOGIN] Buscando proyecto con slug: ${tenantSlug}`);
         const tenant = await storage.getTenantBySlug(tenantSlug);
         
         if (!tenant) {
+          console.log(`[LOGIN] Proyecto no encontrado: ${tenantSlug}`);
           return res.status(404).json({
             success: false,
             message: 'Proyecto no encontrado'
           });
         }
         
+        console.log(`[LOGIN] Proyecto encontrado - ID: ${tenant.id}, Nombre: ${tenant.name}, Activo: ${tenant.active}`);
+        
         if (!tenant.active) {
+          console.log(`[LOGIN] Proyecto desactivado: ${tenantSlug}`);
           return res.status(403).json({
             success: false,
             message: 'El acceso a este proyecto está desactivado'
@@ -269,14 +284,19 @@ export function configureAuthRoutes(app: any) {
           }
           
           // Verificar que el usuario pertenece a este tenant
+          console.log(`[LOGIN] Verificando si el usuario ${user.username} pertenece al proyecto ${tenant.id} (${tenant.slug})`);
           const tenantUser = await storage.getUserByTenantIdAndUsername(tenant.id, user.username);
           
           if (!tenantUser) {
+            console.log(`[LOGIN] Usuario ${user.username} no encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
             return res.status(403).json({ 
               success: false, 
               message: 'No tienes acceso a este proyecto' 
             });
           }
+          
+          console.log(`[LOGIN] Usuario ${tenantUser.username} (ID: ${tenantUser.id}) encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
+          
           
           req.logIn(tenantUser, (err) => {
             if (err) {
