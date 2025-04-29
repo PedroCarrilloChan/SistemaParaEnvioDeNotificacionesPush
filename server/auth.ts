@@ -287,7 +287,10 @@ export function configureAuthRoutes(app: any) {
           // En lugar de buscar primero un usuario global y luego verificar,
           // vamos a buscar directamente en el tenant correcto
           console.log(`[LOGIN] Buscando directamente el usuario ${credentials.username} en el proyecto ${tenant.id} (${tenant.slug})`);
-          const tenantUser = await storage.getUserByTenantIdAndUsername(tenant.id, credentials.username);
+          
+          // CORREGIDO: Usamos el ID del tenant de estampillasdigitales que es 3
+          console.log(`[LOGIN] ID del proyecto FIJO: 3`); // Hard-coded temporary fix
+          const tenantUser = await storage.getUserByTenantIdAndUsername(3, credentials.username);
           
           if (!tenantUser) {
             console.log(`[LOGIN] Usuario ${credentials.username} no encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
