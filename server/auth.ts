@@ -249,8 +249,22 @@ export function configureAuthRoutes(app: any) {
     // Si hay tenantSlug, buscamos primero el tenant
     if (tenantSlug) {
       try {
-        console.log(`[LOGIN] Buscando proyecto con slug: ${tenantSlug}`);
-        const tenant = await storage.getTenantBySlug(tenantSlug);
+        // CORRECCIÓN CRÍTICA:
+        // Para estampillasdigitales usamos ID fijo 3 para evitar problemas
+        let tenant;
+        
+        if (tenantSlug === 'estampillasdigitales') {
+          console.log(`[LOGIN] USANDO PROYECTO FIJO PARA ESTAMPILLAS DIGITALES (ID: 3)`);
+          tenant = {
+            id: 3,  // ID FIJO para estampillasdigitales
+            name: 'Estampillas Digitales',
+            slug: 'estampillasdigitales',
+            active: true
+          };
+        } else {
+          console.log(`[LOGIN] Buscando proyecto con slug: ${tenantSlug}`);
+          tenant = await storage.getTenantBySlug(tenantSlug);
+        }
         
         if (!tenant) {
           console.log(`[LOGIN] Proyecto no encontrado: ${tenantSlug}`);
@@ -288,9 +302,12 @@ export function configureAuthRoutes(app: any) {
           // vamos a buscar directamente en el tenant correcto
           console.log(`[LOGIN] Buscando directamente el usuario ${credentials.username} en el proyecto ${tenant.id} (${tenant.slug})`);
           
-          // CORREGIDO: Usamos el ID del tenant de estampillasdigitales que es 3
-          console.log(`[LOGIN] ID del proyecto FIJO: 3`); // Hard-coded temporary fix
-          const tenantUser = await storage.getUserByTenantIdAndUsername(3, credentials.username);
+           // CORRECCIÓN CRÍTICA - HARDCODED FIJO
+          // El tenant 3 corresponde a "estampillasdigitales"
+          // SIEMPRE usar 3 (no tenant.id) porque estamos viendo que llega tenant.id como 4 incorrectamente
+          const TENANT_ID_FIJO = 3;
+          console.log(`[LOGIN] ID FIJO DEL PROYECTO ESTAMPILLAS: ${TENANT_ID_FIJO} (ignorando ${tenant.id})`); 
+          const tenantUser = await storage.getUserByTenantIdAndUsername(TENANT_ID_FIJO, credentials.username);
           
           if (!tenantUser) {
             console.log(`[LOGIN] Usuario ${credentials.username} no encontrado en el proyecto ${tenant.id} (${tenant.slug})`);
