@@ -46,28 +46,73 @@ passport.serializeUser((user: Express.User, done) => {
 });
 
 // Deserializar usuario desde la sesión
-passport.deserializeUser(async (data: { type: string, id: number }, done) => {
+passport.deserializeUser(async (data: any, done) => {
   try {
+    // Validar la estructura de los datos
+    if (!data || typeof data !== 'object') {
+      console.warn("Formato de datos de sesión inválido:", data);
+      return done(null, false); // No lanzar error, simplemente indicar que no hay usuario
+    }
+
+    // Manejar formato antiguo (solo ID)
+    if (typeof data === 'number' || (!data.type && data.id)) {
+      const userId = typeof data === 'number' ? data : data.id;
+      try {
+        const user = await storage.getUser(userId);
+        if (user) {
+          return done(null, user);
+        } else {
+          console.warn(`Usuario con ID ${userId} no encontrado en sesión antigua`);
+          return done(null, false);
+        }
+      } catch (userError) {
+        console.error("Error recuperando usuario de formato antiguo:", userError);
+        return done(null, false);
+      }
+    }
+
+    // Formato nuevo con tipo
     if (data.type === 'superadmin') {
       // Buscar super administrador
-      const admin = await storage.getSuperAdmin(data.id);
-      if (admin) {
-        // Marcar como super admin
-        const adminWithFlag = {
-          ...admin,
-          isSuperAdmin: true
-        };
-        done(null, adminWithFlag);
-      } else {
-        done(new Error("Super administrador no encontrado"), null);
+      try {
+        const admin = await storage.getSuperAdmin(data.id);
+        if (admin) {
+          // Marcar como super admin
+          const adminWithFlag = {
+            ...admin,
+            isSuperAdmin: true
+          };
+          return done(null, adminWithFlag);
+        } else {
+          console.warn(`Super administrador con ID ${data.id} no encontrado`);
+          return done(null, false);
+        }
+      } catch (adminError) {
+        console.error("Error recuperando super administrador:", adminError);
+        return done(null, false);
+      }
+    } else if (data.type === 'user') {
+      // Buscar usuario normal
+      try {
+        const user = await storage.getUser(data.id);
+        if (user) {
+          return done(null, user);
+        } else {
+          console.warn(`Usuario con ID ${data.id} no encontrado`);
+          return done(null, false);
+        }
+      } catch (userError) {
+        console.error("Error recuperando usuario:", userError);
+        return done(null, false);
       }
     } else {
-      // Buscar usuario normal
-      const user = await storage.getUser(data.id);
-      done(null, user);
+      console.warn(`Tipo de usuario desconocido en sesión: ${data.type}`);
+      return done(null, false);
     }
   } catch (error) {
-    done(error, null);
+    console.error("Error grave en deserializeUser:", error);
+    // No propagar el error, simplemente indicar que no hay usuario autenticado
+    return done(null, false);
   }
 });
 

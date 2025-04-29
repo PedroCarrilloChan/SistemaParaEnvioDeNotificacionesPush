@@ -36,6 +36,43 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
+// Middleware para manejar sesiones corruptas
+app.use((req, res, next) => {
+  // Función original para limpiar la sesión
+  const cleanupSession = () => {
+    if (req.session) {
+      // Destruir la sesión actual
+      req.session.destroy((err) => {
+        if (err) {
+          console.error("Error al limpiar sesión:", err);
+        }
+      });
+    }
+    // Limpiar cookie de sesión
+    res.clearCookie('connect.sid');
+  };
+
+  // Verificar si hay un error de deserialización (indicado por una flag en la solicitud)
+  const deserializeError = (req as any)._passport?.instance?._deserializeError;
+  if (deserializeError) {
+    console.warn("Detectada sesión corrupta, limpiando...");
+    cleanupSession();
+    // Ya que estamos limpiando, no necesitamos hacer más verificaciones
+    return next();
+  }
+
+  // Si detectamos errores de sesión al solicitar recursos estáticos, limpiar la sesión
+  if (req.path.endsWith('.ico') || req.path.endsWith('.png') || req.path.endsWith('.js') || req.path.endsWith('.css')) {
+    if (!req.isAuthenticated() && req.session) {
+      // Si hay una sesión pero no autenticación, probablemente está corrupta
+      cleanupSession();
+    }
+  }
+
+  next();
+});
+
+// Middleware para logging
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -110,6 +147,13 @@ process.on('unhandledRejection', (reason, promise) => {
     // Continuamos a pesar del error para que la aplicación siga funcionando
     console.warn("La aplicación continuará, pero algunas funcionalidades relacionadas con la base de datos pueden no estar disponibles.");
   }
+
+  // Manejador especial para favicon.ico para evitar errores
+  app.get('/favicon.ico', (req, res) => {
+    // Enviamos un favicon vacío con cache de larga duración
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.status(204).end(); // No Content
+  });
 
   // Configurar rutas de autenticación
   configureAuthRoutes(app);
