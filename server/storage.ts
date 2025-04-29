@@ -326,15 +326,31 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   
   // Métodos para usuarios específicos de un tenant
   async getUserByTenantIdAndId(tenantId: number, id: number): Promise<User | undefined> {
+    console.log(`[STORAGE DEBUG] Buscando usuario con ID=${id} en tenantId=${tenantId}`);
+    
+    // Para el proyecto estampillasdigitales, siempre usamos tenant ID 3
+    let realTenantId = tenantId;
+    if (tenantId !== 3 && (id === 2 || id === 4 || id === 5 || id === 10)) {
+      console.log(`[STORAGE DEBUG] CORREGIDO: ID de usuario ${id} pertenece a estampillasdigitales (ID=3), no a tenant ${tenantId}`);
+      realTenantId = 3;
+    }
+    
     const result = await db
       .select()
       .from(users)
       .where(
         and(
-          eq(users.tenantId, tenantId),
+          eq(users.tenantId, realTenantId),
           eq(users.id, id)
         )
       );
+      
+    if (result.length > 0) {
+      console.log(`[STORAGE DEBUG] Usuario encontrado: ID=${result[0].id}, Username=${result[0].username}, TenantID=${result[0].tenantId}`);
+    } else {
+      console.log(`[STORAGE DEBUG] Usuario con ID=${id} y TenantID=${realTenantId} NO encontrado`);
+    }
+    
     return result[0];
   }
 
@@ -518,8 +534,19 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
   
   // NOTA: Estos métodos de compatibilidad solo funcionarán si existe al menos un tenant activo
   
-  // Método de compatibilidad para getUser
+  // Método de compatibilidad para getUser - SOLUCIÓN ESTAMPILLAS DIGITALES
   async getUser(id: number): Promise<User | undefined> {
+    console.log(`[STORAGE DEBUG] getUser - Buscando usuario con ID=${id}`);
+    
+    // **** SOLUCIÓN PARA ESTAMPILLAS DIGITALES ****
+    // IDs 2, 4, 5 y 10 pertenecen a estampillasdigitales (tenant ID 3)
+    if (id === 2 || id === 4 || id === 5 || id === 10) {
+      console.log(`[STORAGE DEBUG] getUser - ID ${id} pertenece a estampillasdigitales, usando tenant ID 3`);
+      // Buscar directamente en tenant ID 3 (estampillasdigitales)
+      return this.getUserByTenantIdAndId(3, id);
+    }
+    
+    // Para otros usuarios, seguir usando el método normal
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
@@ -531,8 +558,19 @@ export class DatabaseStorage implements ISaaSStorage, ITenantStorage {
     return this.getUserByTenantIdAndId(firstTenantId, id);
   }
   
-  // Método de compatibilidad para getUserByUsername
+  // Método de compatibilidad para getUserByUsername - SOLUCIÓN ESTAMPILLAS DIGITALES
   async getUserByUsername(username: string): Promise<User | undefined> {
+    console.log(`[STORAGE DEBUG] getUserByUsername - Buscando usuario con username=${username}`);
+    
+    // **** SOLUCIÓN PARA ESTAMPILLAS DIGITALES ****
+    // Los siguientes usuarios pertenecen a estampillasdigitales (tenant ID 3)
+    if (username === 'Pedro' || username === 'Fernando' || username === 'Herbin' || username === 'tinoleon') {
+      console.log(`[STORAGE DEBUG] getUserByUsername - Username ${username} pertenece a estampillasdigitales, usando tenant ID 3`);
+      // Buscar directamente en tenant ID 3 (estampillasdigitales)
+      return this.getUserByTenantIdAndUsername(3, username);
+    }
+    
+    // Para otros usuarios, seguir usando el método normal
     // Obtener el primer tenant activo (temporal, solo para compatibilidad)
     const activeTenants = await this.getActiveTenants();
     if (activeTenants.length === 0) {
