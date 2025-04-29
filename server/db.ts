@@ -16,7 +16,11 @@ if (!databaseUrl) {
 console.log("Conectando a la base de datos PostgreSQL...");
 export const pool = new Pool({
   connectionString: databaseUrl,
-  ssl: { rejectUnauthorized: false } // Necesario para conexiones seguras a Supabase
+  ssl: { rejectUnauthorized: false }, // Necesario para conexiones seguras a Supabase
+  max: 10,                           // Limitar el número máximo de conexiones
+  idleTimeoutMillis: 30000,          // Cerrar conexiones inactivas después de 30s
+  connectionTimeoutMillis: 10000,    // Timeout de conexión de 10s
+  statement_timeout: 10000           // Timeout para consultas SQL de 10s
 });
 
 // Verificar la conexión inmediatamente

@@ -66,14 +66,49 @@ app.use((req, res, next) => {
   next();
 });
 
+// Función para realizar intentos de operaciones de base de datos con reintentos
+async function withRetry<T>(operation: () => Promise<T>, maxRetries = 3, delay = 2000): Promise<T> {
+  let lastError;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      console.error(`Intento ${attempt + 1}/${maxRetries} falló:`, error);
+      if (attempt < maxRetries - 1) {
+        console.log(`Reintentando en ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        // Aumentar el tiempo de espera exponencialmente para cada reintento
+        delay = delay * 2;
+      }
+    }
+  }
+  throw lastError;
+}
+
+// Manejo de errores no capturados para evitar que la aplicación se detenga
+process.on('uncaughtException', (err) => {
+  console.error('Excepción no capturada:', err);
+  // No terminamos el proceso para que la aplicación siga funcionando
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Promesa rechazada no manejada:', reason);
+  // No terminamos el proceso para que la aplicación siga funcionando
+});
+
 (async () => {
   try {
-    // Inicializar esquema de base de datos
+    // Inicializar esquema de base de datos con reintentos
     console.log("Inicializando esquema de base de datos...");
-    await storage.initializeSchema();
-    console.log("Esquema de base de datos inicializado correctamente");
+    await withRetry(async () => {
+      await storage.initializeSchema();
+      console.log("Esquema de base de datos inicializado correctamente");
+    });
   } catch (error) {
-    console.error("Error al inicializar esquema de base de datos:", error);
+    console.error("Error al inicializar esquema de base de datos después de múltiples intentos:", error);
+    // Continuamos a pesar del error para que la aplicación siga funcionando
+    console.warn("La aplicación continuará, pero algunas funcionalidades relacionadas con la base de datos pueden no estar disponibles.");
   }
 
   // Configurar rutas de autenticación
@@ -85,12 +120,35 @@ app.use((req, res, next) => {
   // Configurar el resto de rutas
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  // Middleware para manejar errores de forma robusta
+  app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+    // Registrar el error con detalles para debugging
+    console.error(`Error en ruta ${req.method} ${req.path}:`, err);
+    
+    // Determinar el código de estado apropiado
     const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    throw err;
+    
+    // Formatear y sanitizar el mensaje de error
+    let message = err.message || "Error interno del servidor";
+    
+    // En producción, ocultar detalles técnicos para errores del servidor
+    if (status >= 500 && process.env.NODE_ENV === 'production') {
+      message = "Error interno del servidor. Por favor, inténtelo más tarde.";
+    }
+    
+    // Detectar errores específicos de base de datos
+    if (err.code && ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND'].includes(err.code)) {
+      message = "Error de conexión a la base de datos. Por favor, inténtelo más tarde.";
+    }
+    
+    // Enviar respuesta al cliente
+    res.status(status).json({ 
+      success: false,
+      message,
+      errorId: Date.now().toString(36) // Identificador único para ayudar en debugging
+    });
+    
+    // No lanzamos la excepción de nuevo para evitar que la aplicación se detenga
   });
 
   // importantly only setup vite in development and after
