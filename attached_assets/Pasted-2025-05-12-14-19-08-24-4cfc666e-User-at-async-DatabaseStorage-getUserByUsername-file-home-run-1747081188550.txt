@@ -1,0 +1,178 @@
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at async DatabaseStorage.getUserByUsername (file:///home/runner/workspace/dist/index.js:610:27)
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at async Strategy._verify (file:///home/runner/workspace/dist/index.js:679:20) {
+2025-05-12 14:19:08.24
+4cfc666e
+User
+length: 71,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+severity: 'ERROR',
+2025-05-12 14:19:08.24
+4cfc666e
+User
+code: 'XX000',
+2025-05-12 14:19:08.24
+4cfc666e
+User
+detail: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+hint: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+position: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+internalPosition: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+internalQuery: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+where: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+schema: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+table: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+column: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+dataType: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+constraint: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+file: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+line: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+routine: undefined
+2025-05-12 14:19:08.24
+4cfc666e
+User
+}
+2025-05-12 14:19:08.24
+4cfc666e
+User
+Error en ruta POST /api/auth/login: error: Control plane request failed: endpoint is disabled
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at /home/runner/workspace/node_modules/pg-pool/index.js:45:11
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at async file:///home/runner/workspace/node_modules/drizzle-orm/node-postgres/session.js:83:22
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at async DatabaseStorage.getUserByUsername (file:///home/runner/workspace/dist/index.js:610:27)
+2025-05-12 14:19:08.24
+4cfc666e
+User
+at async Strategy._verify (file:///home/runner/workspace/dist/index.js:679:20) {
+2025-05-12 14:19:08.24
+4cfc666e
+User
+length: 71,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+severity: 'ERROR',
+2025-05-12 14:19:08.24
+4cfc666e
+User
+code: 'XX000',
+2025-05-12 14:19:08.24
+4cfc666e
+User
+detail: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+hint: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+position: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+internalPosition: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+internalQuery: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+where: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+schema: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+table: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+column: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+dataType: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+constraint: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+file: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+line: undefined,
+2025-05-12 14:19:08.24
+4cfc666e
+User
+routine: undefined
+2025-05-12 14:19:08.24
+4cfc666e
+User
+}
+2025-05-12 14:19:08.24
+4cfc666e
